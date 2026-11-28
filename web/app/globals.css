@@ -1313,3 +1313,136 @@ html {
 @media (min-width: 640px) { .rn { min-width: 4.2rem; height: 3.6rem; font-size: 1.8rem; } }
 .nav-rn { font-size: .78em; color: #2fd9ff; margin-right: .4em; letter-spacing: .02em; }
 [aria-current="true"] .nav-rn { color: #0a5cff; }
+
+
+/* ---------- Kartu arcana (Referensi): bingkai periwinkle, jendela berlian, tepi terbakar ---------- */
+.tc { perspective: 1200px; position: relative; max-width: 19rem; margin-inline: auto; }
+.tc-inner { display: grid; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+.tc:has(input:checked) .tc-inner { transform: rotateY(180deg); }
+.tc-face { grid-area: 1 / 1; position: relative; aspect-ratio: 5 / 8; min-height: 100%; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s .3s; cursor: pointer; }
+.tc-back { transform: rotateY(180deg); visibility: hidden; cursor: default; }
+.tc:has(input:checked) .tc-front { visibility: hidden; }
+.tc:has(input:checked) .tc-back { visibility: visible; }
+.tc:has(input:focus-visible) .tc-front, .tc:has(input:focus-visible) .tc-back { outline: 3px solid #2fd9ff; outline-offset: 6px; }
+
+/* lapisan bingkai yang "dibakar": siluet dirusak filter, tepi arang gelap, bara cyan */
+.tc-burn {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(55% 38% at 0% 0%, rgba(4,6,20,.9), transparent 72%),
+    radial-gradient(48% 34% at 100% 6%, rgba(4,6,20,.85), transparent 72%),
+    radial-gradient(60% 40% at 0% 100%, rgba(4,6,20,.9), transparent 72%),
+    radial-gradient(52% 36% at 100% 100%, rgba(4,6,20,.9), transparent 72%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px),
+    linear-gradient(165deg, #8189dc 0%, #5560b8 48%, #343b88 100%);
+  box-shadow: inset 0 0 0 3px #0a0d26, inset 0 0 22px 8px rgba(3,5,18,.85);
+  filter: url(#tc-burn) drop-shadow(0 0 5px rgba(47,217,255,.75));
+  transition: filter .3s;
+}
+.tc:hover .tc-burn { filter: url(#tc-burn) drop-shadow(0 0 11px rgba(47,217,255,.95)); }
+.tc-back .tc-burn { background:
+    radial-gradient(55% 38% at 0% 0%, rgba(4,6,20,.9), transparent 72%),
+    radial-gradient(48% 34% at 100% 6%, rgba(4,6,20,.85), transparent 72%),
+    radial-gradient(60% 40% at 0% 100%, rgba(4,6,20,.9), transparent 72%),
+    radial-gradient(52% 36% at 100% 100%, rgba(4,6,20,.9), transparent 72%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px),
+    linear-gradient(165deg, #4c56ad 0%, #2f3a8c 55%, #1c2466 100%); }
+.tc-embers { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.tc-embers i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #bff6ff; box-shadow: 0 0 8px 3px rgba(47,217,255,.9); animation: tc-ember 2.6s ease-in-out infinite; }
+@keyframes tc-ember { 0%,100% { opacity: .15; transform: translateY(0) scale(.7); } 50% { opacity: 1; transform: translateY(-5px) scale(1.2); } }
+
+/* jendela dalam: gradasi + pola berlian */
+.tc-win {
+  position: absolute; z-index: 2; inset: 6.5% 8% 6.5% 8%; overflow: hidden; display: block;
+  box-shadow: 0 0 0 2px #eaf2ff, 0 0 0 5px #3a4190, 0 0 0 6.5px rgba(234,242,255,.8);
+}
+.tc-win::before { content: ""; position: absolute; inset: -30%; transform: rotate(45deg);
+  background:
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.22) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.22) 75%);
+  background-size: 44px 44px; background-position: 0 0, 22px 22px; }
+.tc-win.is-light { background: radial-gradient(circle at 50% 42%, #f3f6ff 0%, #a9b0d6 52%, #3f4684 100%); color: #1c2260; }
+.tc-win.is-dark { background: radial-gradient(circle at 50% 30%, #3a44a0 0%, #222a75 60%, #121743 100%); color: #eaf2ff; }
+.tc-win.is-dark::before { opacity: .45; }
+.tc-win > * { position: relative; }
+.tc-num { position: absolute !important; left: 0; right: 0; top: 4%; text-align: center; font: 700 italic 1.05rem/1 Georgia, "Times New Roman", serif; letter-spacing: .08em; opacity: .9; }
+.tc-emblem { position: absolute !important; left: 50%; top: 47%; width: 62%; translate: -50% -50%; color: #1c2260; filter: drop-shadow(0 3px 6px rgba(10,13,38,.45)); transition: transform .4s; }
+.tc:hover .tc-emblem { transform: rotate(8deg) scale(1.05); }
+.tc-orn { position: absolute !important; width: 22%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,.7); border-radius: 0 100% 0 100%; opacity: .6; }
+.tc-o1 { left: 4%; top: 5%; } .tc-o2 { right: 4%; bottom: 5%; rotate: 180deg; }
+.tc-cap { position: absolute; z-index: 3; left: 8%; right: 8%; bottom: 5.5%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 0 2%; color: #eaf2ff; text-shadow: 0 1px 4px rgba(6,10,40,.9); }
+.tc-cap b { font: 700 italic .95rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+.tc-cap small { font: 600 .72rem/1.2 system-ui, sans-serif; opacity: .85; }
+.tc-cap em { margin-top: .25rem; font: 800 italic .6rem/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #5ee7ff; }
+.tc-win.is-light { padding-bottom: 0; }
+.tc-front .tc-win { inset: 6.5% 8% 28% 8%; }
+.tc-back .tc-win { inset: 6.5% 8% 12% 8%; }
+.tc-back .tc-win { padding: 2.1rem .9rem 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; }
+.tc-role { text-align: center; font: 800 italic .68rem/1.2 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #5ee7ff; }
+.tc-back blockquote { font: italic 600 .9rem/1.4 Georgia, "Times New Roman", serif; text-align: center; margin: 0; }
+.tc-who { align-self: center; padding: .2rem .8rem; background: #eaf2ff; color: #061a44; font: 900 italic .78rem/1.2 "Arial Black", Impact, sans-serif; transform: skewX(-10deg); text-transform: uppercase; }
+.tc-flipback { position: absolute; z-index: 3; left: 50%; bottom: 2.6%; translate: -50% 0; cursor: pointer; padding: .15rem .9rem; font: 900 italic .66rem/1.3 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #eaf2ff; border: 2px solid #5ee7ff; transform: skewX(-10deg); background: rgba(6,26,68,.7); }
+.tc-flipback:hover { background: #2fd9ff; color: #061a44; }
+@media (prefers-reduced-motion: reduce) { .tc-inner { transition: none; } .tc-embers i { animation: none; opacity: .6; } }
+
+
+/* ---------- Kartu nama = kartu arcana: tepi terbakar beranimasi (menimpa gaya .hc-* lama) ---------- */
+.hero-card .hc-back { border: 0; box-shadow: none; overflow: visible; background: none; display: block; padding: 0; transform: rotateY(180deg); }
+.hc-halo, .hc-burn { position: absolute; inset: 0; z-index: 0; }
+.hc-halo { background: #2fd9ff; filter: url(#hc-burn) blur(7px); opacity: .5; animation: hc-pulse 1.6s ease-in-out infinite; }
+@keyframes hc-pulse { 0%,100% { opacity: .35; } 50% { opacity: .85; } }
+.hc-burn {
+  background:
+    radial-gradient(55% 38% at 0% 0%, rgba(4,6,20,.92), transparent 72%),
+    radial-gradient(48% 34% at 100% 6%, rgba(4,6,20,.88), transparent 72%),
+    radial-gradient(60% 40% at 0% 100%, rgba(4,6,20,.92), transparent 72%),
+    radial-gradient(52% 36% at 100% 100%, rgba(4,6,20,.92), transparent 72%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px),
+    linear-gradient(165deg, #8189dc 0%, #5560b8 48%, #343b88 100%);
+  box-shadow: inset 0 0 0 3px #0a0d26, inset 0 0 24px 9px rgba(3,5,18,.88);
+  filter: url(#hc-burn);
+}
+.hc-back .hc-burn { background:
+    radial-gradient(55% 38% at 0% 0%, rgba(4,6,20,.92), transparent 72%),
+    radial-gradient(48% 34% at 100% 6%, rgba(4,6,20,.88), transparent 72%),
+    radial-gradient(60% 40% at 0% 100%, rgba(4,6,20,.92), transparent 72%),
+    radial-gradient(52% 36% at 100% 100%, rgba(4,6,20,.92), transparent 72%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px),
+    linear-gradient(165deg, #4c56ad 0%, #2f3a8c 55%, #1c2466 100%); }
+.hc-embers { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hc-embers i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #d8fbff; box-shadow: 0 0 8px 3px rgba(47,217,255,.95); animation: hc-rise 1.9s ease-out infinite; }
+@keyframes hc-rise { 0% { opacity: 0; transform: translateY(4px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) translateX(6px) scale(1.1); } }
+.hc-win { position: absolute; z-index: 2; inset: 6% 8% 6% 8%; overflow: hidden; box-shadow: 0 0 0 2px #eaf2ff, 0 0 0 5px #3a4190, 0 0 0 6.5px rgba(234,242,255,.8); }
+.hc-win::before { content: ""; position: absolute; inset: -30%; transform: rotate(45deg);
+  background:
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.22) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.22) 75%);
+  background-size: 40px 40px; background-position: 0 0, 20px 20px; }
+.hc-win.is-dark { background: radial-gradient(circle at 50% 38%, #4a55b8 0%, #262e7c 58%, #121743 100%); color: #eaf2ff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; padding-top: 1.1rem; }
+.hc-win.is-dark::before { opacity: .45; }
+.hc-win > * { position: relative; }
+.hc-num { position: absolute !important; left: 0; right: 0; top: 4%; text-align: center; font: 700 italic .8rem/1 Georgia, "Times New Roman", serif; letter-spacing: .3em; text-transform: uppercase; color: #eaf2ff; opacity: .9; }
+.hero-card .hc-take { font-size: 2.5rem; margin-top: .2rem; }
+.hero-card .hc-take span:nth-child(2) { color: #0a5cff; }
+@media (prefers-reduced-motion: reduce) { .hc-halo { animation: none; } .hc-embers i { animation: none; opacity: .6; } }
+
+
+
+.hc-back .hc-win { inset: 6% 8% 14% 8%; }
+.hc-sun { width: 66%; aspect-ratio: 1; filter: drop-shadow(0 4px 10px rgba(5,8,30,.6)); }
+.hc-sun svg { width: 100%; height: 100%; overflow: visible; }
+.hero-card .hc-take { font-size: 2.1rem; margin-top: .15rem; }
+.hero-card .hc-take span:nth-child(2) { color: #0a5cff; }
+.hc-mori { position: absolute; z-index: 3; left: 0; right: 0; bottom: 3.8%; text-align: center; font: 700 italic .95rem/1 Georgia, "Times New Roman", serif; letter-spacing: .04em; color: #eaf2ff; text-shadow: 0 1px 4px rgba(6,10,40,.95); }
+
+/* kobaran api biru di balik kartu belakang */
+.hc-flames { position: absolute; z-index: 0; left: -10%; right: -10%; top: -11%; bottom: -8%; width: 120%; height: 119%; overflow: visible; filter: drop-shadow(0 0 7px rgba(47,217,255,.95)) drop-shadow(0 0 16px rgba(10,92,255,.8)); pointer-events: none; }
+.hc-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: hc-flick .7s ease-in-out infinite alternate; }
+@keyframes hc-flick { 0% { transform: scale(.82, .78) skewX(-7deg); opacity: .85; } 50% { transform: scale(1.04, 1.12) skewX(5deg); opacity: 1; } 100% { transform: scale(.92, 1.28) skewX(-3deg); opacity: .92; } }
+@media (prefers-reduced-motion: reduce) { .hc-fl { animation: none; } }
+
+/* ---------- Latar hero: bulan berbintik, menara bertingkat, gedung sekolah ---------- */
+.p3-moon { position: absolute; right: 5%; top: -17%; width: min(58vw, 46rem); height: auto; aspect-ratio: 1; background: none !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1; filter: drop-shadow(0 0 46px rgba(140, 205, 255, .5)); }
+.p3-tower { right: 24% !important; bottom: 7.2rem !important; height: min(88%, 46rem) !important; width: min(24vw, 15rem) !important; opacity: 1 !important; transform: rotate(-2.5deg); transform-origin: 50% 100%; }
+.p3-bldg { position: absolute; right: 0; bottom: 3rem; width: min(86vw, 72rem); height: auto; -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); }
+@media (max-width: 1023px) { .p3-bldg { width: 120vw; right: -10vw; opacity: .9; } .p3-tower { right: 6% !important; opacity: .8 !important; } }

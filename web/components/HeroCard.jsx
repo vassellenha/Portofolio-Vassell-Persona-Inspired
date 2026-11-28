@@ -5,6 +5,58 @@
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
 
+
+const EMBERS = [
+  ["5%", "34%", 0], ["2%", "66%", 0.9], ["96%", "26%", 0.5], ["98%", "58%", 1.4], ["90%", "97%", 0.2], ["10%", "99%", 1.1], ["48%", "1%", 0.7], ["74%", "99%", 1.7], ["30%", "99%", 0.4], ["60%", "0%", 1.3],
+];
+// Lapisan bingkai yang terbakar: siluet dirusak filter animasi (nyala berkedip), halo bara, percikan naik
+function Burn() {
+  return (
+    <>
+      <span aria-hidden="true" className="hc-halo" />
+      <span aria-hidden="true" className="hc-burn" />
+      <span aria-hidden="true" className="hc-embers">
+        {EMBERS.map(([x, y, d], i) => (
+          <i key={i} style={{ left: x, top: y, animationDelay: `${d}s` }} />
+        ))}
+      </span>
+    </>
+  );
+}
+
+// Lidah api biru yang menyala di sekeliling kartu belakang (SVG, tiap lidah berkedip sendiri)
+const FLAMES = (() => {
+  const out = [];
+  const top = [28, 46, 64, 82, 100, 118, 136, 154, 172];
+  top.forEach((x, i) => out.push({ x, y: 50, r: (i % 3 - 1) * 7, k: 1.5 + ((i * 7) % 5) * 0.28, d: (i * 0.17) % 0.9 }));
+  [96, 138, 180, 222, 262].forEach((y, i) => {
+    out.push({ x: 26, y, r: -62 + (i % 2) * 14, k: 1.1 + ((i * 3) % 4) * 0.25, d: 0.1 + i * 0.21 });
+    out.push({ x: 174, y, r: 62 - (i % 2) * 14, k: 1.1 + ((i * 5) % 4) * 0.25, d: 0.3 + i * 0.19 });
+  });
+  [44, 100, 156].forEach((x, i) => out.push({ x, y: 284, r: 180 + (i - 1) * 16, k: 0.9, d: 0.2 * i }));
+  return out;
+})();
+
+function Flames() {
+  return (
+    <svg className="hc-flames" viewBox="0 0 200 310" aria-hidden="true">
+      <defs>
+        <linearGradient id="hcf-g" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox">
+          <stop offset="0" stopColor="#0a3fd0" />
+          <stop offset=".45" stopColor="#2fd9ff" />
+          <stop offset=".85" stopColor="#e8ffff" />
+        </linearGradient>
+        <path id="hcf-p" d="M-11 0 C-15 -12 -6 -22 -7 -34 C-3 -28 -1 -24 0 -18 C1 -30 6 -38 3 -52 C12 -40 17 -26 12 -12 C13 -6 11 -2 8 0 Z" />
+      </defs>
+      {FLAMES.map((f, i) => (
+        <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.r}) scale(${f.k})`}>
+          <use href="#hcf-p" fill="url(#hcf-g)" className="hc-fl" style={{ animationDelay: `-${f.d}s`, animationDuration: `${0.55 + (i % 4) * 0.13}s` }} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function HeroCard({ name, role }) {
   const stage = useRef(null);
   const holder = useRef(null);
@@ -15,6 +67,10 @@ export default function HeroCard({ name, role }) {
   const photo = useRef(null);
   const ctl = useRef({});
   const [noPhoto, setNoPhoto] = useState(false);
+  const [flame, setFlame] = useState(false);
+  useEffect(() => {
+    setFlame(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   // Gambar bisa gagal dimuat sebelum React terpasang, jadi cek ulang setelah mount.
   useEffect(() => {
@@ -170,9 +226,21 @@ export default function HeroCard({ name, role }) {
 
   return (
     <div ref={stage} className="lanyard-stage">
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        <defs>
+          <filter id="hc-burn" x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="3" result="n">
+              {flame && <animate attributeName="seed" values="3;8;14;5;19;11;2;16" dur="1.1s" calcMode="discrete" repeatCount="indefinite" />}
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G">
+              {flame && <animate attributeName="scale" values="16;24;18;26;16" dur="2.2s" repeatCount="indefinite" />}
+            </feDisplacementMap>
+          </filter>
+        </defs>
+      </svg>
       <svg className="lanyard-svg" aria-hidden="true">
-        <path ref={strapEdge} fill="none" stroke="#050a15" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
-        <path ref={strap} fill="none" stroke="#004dd1" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={strapEdge} fill="none" stroke="#061a44" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={strap} fill="none" stroke="#0a5cff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div ref={holder} className="lanyard-holder">
         <span className="lanyard-clip" aria-hidden="true" />
@@ -184,7 +252,7 @@ export default function HeroCard({ name, role }) {
           aria-label={`Kartu nama ${name}, ${role}. Tarik untuk mengayun, tekan Enter untuk membalik.`}
           onKeyDown={onKey}
         >
-          {/* DEPAN */}
+          {/* DEPAN: desain asli (foto + tinta) */}
           <div className="hc-face hc-front">
             <div className="hc-photo">
               {noPhoto ? (
@@ -207,20 +275,39 @@ export default function HeroCard({ name, role }) {
               Portofolio // 2026
             </span>
           </div>
-          {/* BELAKANG */}
+          {/* BELAKANG: Memento mori, kobaran api biru */}
           <div className="hc-face hc-back" aria-hidden="true">
-            <svg viewBox="0 0 200 150" className="hc-hat">
-              <g stroke="#ecf3fe" strokeWidth="5" strokeLinejoin="round">
-                <path d="M18 104c30 16 134 16 164-2l-10-12c-36 12-108 12-144 2z" fill="#004dd1" />
-                <path d="M52 92 62 30c24-10 56-10 78 2l8 58c-28 10-68 10-96 2z" fill="#004dd1" />
-                <path d="M54 80c28 9 62 9 92-1l2 13c-28 10-68 10-96 2z" fill="#050a15" />
-              </g>
-              <path d="M150 34c16-14 34-10 38 4-10-4-18 2-22 12-2-8-8-14-16-16z" fill="#ecf3fe" />
-              <path d="M70 112c10 14 40 22 62 2-8 20-22 30-36 32-12-4-22-16-26-34z" fill="#ecf3fe" stroke="#050a15" strokeWidth="3" />
-            </svg>
-            <p className="hc-take">
-              <span>Hire</span> <span>Me</span>
-            </p>
+            <Flames />
+            <Burn />
+            <div className="hc-win is-dark">
+              <span className="hc-num">Open to work</span>
+              <div className="hc-sun">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <clipPath id="hcs-r"><rect x="60" y="0" width="60" height="120" /></clipPath>
+                  </defs>
+                  <circle cx="60" cy="60" r="50" fill="#eaf2ff" />
+                  <circle cx="60" cy="60" r="50" fill="#061a44" clipPath="url(#hcs-r)" />
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#eaf2ff" strokeWidth="3" />
+                  <g fill="#061a44" stroke="#061a44" strokeWidth="1">
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <path key={i} transform={`rotate(${i * 15} 60 60)`} d="M56 6 L60 -6 L64 6 Z" />
+                    ))}
+                  </g>
+                  <g transform="translate(60 62) scale(.5) translate(-100 -75)">
+                    <g stroke="#0a5cff" strokeWidth="6" strokeLinejoin="round">
+                      <path d="M18 104c30 16 134 16 164-2l-10-12c-36 12-108 12-144 2z" fill="#0a5cff" />
+                      <path d="M52 92 62 30c24-10 56-10 78 2l8 58c-28 10-68 10-96 2z" fill="#0a5cff" />
+                    </g>
+                    <path d="M54 80c28 9 62 9 92-1l2 13c-28 10-68 10-96 2z" fill="#eaf2ff" />
+                  </g>
+                </svg>
+              </div>
+              <p className="hc-take">
+                <span>Hire</span> <span>Me</span>
+              </p>
+            </div>
+            <span className="hc-mori" aria-hidden="true">Memento mori</span>
           </div>
           <div ref={shine} className="hc-shine" aria-hidden="true" />
         </div>

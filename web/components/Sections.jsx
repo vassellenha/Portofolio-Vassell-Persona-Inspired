@@ -1,5 +1,5 @@
 import Slash from "./Slash";
-import FlipCard from "./FlipCard";
+import TarotCard, { BurnDefs } from "./TarotCard";
 import SocialStats from "./SocialStats";
 import MissionLogs from "./MissionLogs";
 import PlaygroundLoader from "./PlaygroundLoader";
@@ -31,32 +31,98 @@ function SectionTitle({ id, children, kicker, n }) {
   );
 }
 
-/* Menara siluet orisinal (rangka baja bersekat) untuk latar hero */
+/* Menara bertingkat orisinal: tiang, pelataran yang melebar ke bawah, kaki berbracing, jarum di puncak */
 function Tower() {
-  const rows = 11;
+  const tiers = [
+    [110, 22], [172, 30], [242, 40], [320, 52], [404, 66],
+  ];
+  const legs = [];
+  tiers.forEach(([y, w], i) => {
+    const next = tiers[i + 1] ?? [490, 80];
+    const [y2, w2] = next;
+    legs.push(
+      <g key={i}>
+        <path d={`M${100 - w + 4} ${y + 8} L${100 - w2 + 6} ${y2} M${100 + w - 4} ${y + 8} L${100 + w2 - 6} ${y2}`} />
+        <path d={`M${100 - w + 4} ${y + 8} L${100 + w2 - 6} ${y2} M${100 + w - 4} ${y + 8} L${100 - w2 + 6} ${y2}`} opacity=".7" />
+      </g>,
+    );
+  });
   return (
     <svg viewBox="0 0 200 520" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
-      <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
-        <path d="M100 6 L100 70" />
-        <path d="M100 70 L72 520 M100 70 L128 520" />
-        <path d="M86 300 L114 300 M80 380 L120 380 M76 450 L124 450" />
-        {Array.from({ length: rows }, (_, i) => {
-          const y = 90 + i * 38;
-          const w = 8 + ((y - 70) / 450) * 20;
-          const y2 = y + 38;
-          const w2 = 8 + ((y2 - 70) / 450) * 20;
-          return (
-            <g key={i}>
-              <path d={`M${100 - w} ${y} L${100 + w2} ${y2} M${100 + w} ${y} L${100 - w2} ${y2}`} />
-              <path d={`M${100 - w} ${y} L${100 + w} ${y}`} />
-            </g>
-          );
-        })}
-      </g>
+      <g fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round">{legs}</g>
       <g fill="currentColor">
-        <rect x="88" y="62" width="24" height="14" rx="2" />
-        <circle cx="100" cy="6" r="4" />
+        <path d="M100 4 L106 96 L94 96 Z" />
+        <path d="M94 96 L106 96 L112 112 L88 112 Z" />
+        {tiers.map(([y, w], i) => (
+          <g key={i}>
+            <path d={`M${100 - w} ${y + 10} L${100 - w + 6} ${y - 2} L${100 + w - 6} ${y - 2} L${100 + w} ${y + 10} L${100 + w - 4} ${y + 18} L${100 - w + 4} ${y + 18} Z`} />
+            <rect x={100 - w + 8} y={y + 18} width={2 * w - 16} height="6" />
+          </g>
+        ))}
+        <rect x="64" y="486" width="72" height="34" />
       </g>
+    </svg>
+  );
+}
+
+/* Bulan: bercak biru-putih dari noise fraktal (dua oktaf) di atas cakram terang */
+function Moon() {
+  return (
+    <svg viewBox="0 0 400 400" className="p3-moon" aria-hidden="true">
+      <defs>
+        <clipPath id="p3m-clip"><circle cx="200" cy="200" r="197" /></clipPath>
+        <radialGradient id="p3m-base" cx="38%" cy="32%" r="80%">
+          <stop offset="0" stopColor="#f6fcff" />
+          <stop offset=".55" stopColor="#cfeaff" />
+          <stop offset="1" stopColor="#8fc6ff" />
+        </radialGradient>
+        <filter id="p3m-big" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="5" seed="12" />
+          <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .72  0 0 0 0 1  8 0 0 0 -4.3" />
+        </filter>
+        <filter id="p3m-fine" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" />
+          <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .38  0 0 0 0 .9  10 0 0 0 -5.9" />
+        </filter>
+      </defs>
+      <g clipPath="url(#p3m-clip)">
+        <circle cx="200" cy="200" r="198" fill="url(#p3m-base)" />
+        <rect width="400" height="400" filter="url(#p3m-big)" opacity=".5" />
+        <rect width="400" height="400" filter="url(#p3m-fine)" opacity=".3" />
+        <circle cx="200" cy="200" r="198" fill="none" stroke="rgba(10,60,170,.35)" strokeWidth="14" />
+      </g>
+    </svg>
+  );
+}
+
+/* Gedung sekolah: atap miring berpagar, jendela berkisi, jendela bulat berpalang */
+function Building() {
+  const wins = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) wins.push([36 + c * 44, 120 + r * 48]);
+  return (
+    <svg viewBox="-360 0 1000 230" className="p3-bldg" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
+      <path d="M-360 120 L0 78 L640 14 L640 230 L-360 230 Z" fill="#06246b" />
+      <path d="M-360 112 L0 70 L640 6" stroke="#7fc0ff" strokeWidth="3" fill="none" />
+      <path d="M-360 120 L0 78 L640 14" stroke="#7fc0ff" strokeWidth="2" fill="none" opacity=".7" />
+      <g stroke="#7fc0ff" strokeWidth="1.6" opacity=".75">
+        {Array.from({ length: 50 }, (_, i) => (
+          <path key={i} d={`M${-360 + i * 20} ${112 - i * 1.7 + (i > 18 ? 0 : 0)} v8`} />
+        ))}
+      </g>
+      <rect x="318" y="38" width="322" height="192" fill="#08308f" />
+      <path d="M318 38 L640 12" stroke="#a7d4ff" strokeWidth="2" opacity=".6" />
+      {wins.map(([x, y], i) => (
+        <g key={i}>
+          <rect x={x} y={y} width="22" height="28" fill="#cfeeff" opacity={i % 5 === 3 ? 0.2 : 0.7} />
+          <path d={`M${x + 11} ${y} v28 M${x} ${y + 14} h22`} stroke="#06246b" strokeWidth="2" />
+        </g>
+      ))}
+      <g transform="translate(470 104)">
+        <circle r="38" fill="#0b3aa6" stroke="#9fd0ff" strokeWidth="5" />
+        <path d="M-38 0 H38 M0 -38 V38" stroke="#9fd0ff" strokeWidth="5" />
+        <circle r="10" fill="#cfeeff" />
+      </g>
+      <rect x="540" y="60" width="70" height="140" fill="#06246b" opacity=".55" />
     </svg>
   );
 }
@@ -69,11 +135,12 @@ export function Hero({ profile }) {
 
   return (
     <section id="home" aria-labelledby="hero-title" className="p5-dark p3-sky relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-hidden">
-      {/* Bulan raksasa + menara + pita diagonal (dekoratif) */}
-      <div aria-hidden="true" className="p3-moon" />
-      <div aria-hidden="true" className="p3-tower text-[#1a56d6]">
+      {/* Bulan + menara + gedung + pita diagonal (dekoratif) */}
+      <Moon />
+      <div aria-hidden="true" className="p3-tower text-[#0b3399]">
         <Tower />
       </div>
+      <Building />
       <svg aria-hidden="true" viewBox="0 0 400 900" preserveAspectRatio="none" className="p3-sweep">
         <path d="M0 160 C 150 330 160 600 0 880 L 0 690 C 70 560 60 400 0 300 Z" fill="#2fd9ff" />
         <path d="M0 330 C 100 430 110 600 0 760 L 0 720 C 60 600 50 470 0 380 Z" fill="#7fe9ff" opacity=".55" />
@@ -333,42 +400,14 @@ export function Heists({ heists }) {
 export function Confidant({ confidants }) {
   return (
     <section id="references" aria-labelledby="references-title" className="mx-auto max-w-6xl px-4 py-20">
-      <SectionTitle n={4} id="references-title" kicker="Relasi profesional — klik kartu untuk membaca testimoni">
+      <SectionTitle n={4} id="references-title" kicker="Relasi profesional - klik kartu untuk membaca testimoni">
         Referensi
       </SectionTitle>
-      <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <BurnDefs />
+      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {confidants.map((c, ci) => (
-          <li key={c.name}>
-            <FlipCard
-              id={`ref-${ci}`}
-              shadow="red"
-              label={`Balik kartu ${c.role}: ${c.name}`}
-              front={
-                <div className="flex min-h-64 flex-col justify-between">
-                  <div>
-                    <p className="font-display text-6xl font-black italic leading-none text-rt" aria-hidden="true">
-                      {String(ci + 1).padStart(2, "0")}
-                    </p>
-                    <p className="mt-3 text-xl font-black uppercase italic leading-tight tracking-tighter">{c.role}</p>
-                    <p className="mt-1 text-sm font-bold text-mu">{c.name}</p>
-                  </div>
-                  <p className="text-xs font-black uppercase italic tracking-tighter text-mu">Klik untuk membaca</p>
-                </div>
-              }
-              back={
-                <div className="flex min-h-64 flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-black uppercase italic tracking-tighter text-rt">{c.role}</p>
-                    <blockquote className="mt-3 text-sm font-bold leading-snug">“{c.quote}”</blockquote>
-                  </div>
-                  <p className="mt-3">
-                    <Slash tone="w" className="text-sm">
-                      {c.name}
-                    </Slash>
-                  </p>
-                </div>
-              }
-            />
+          <li key={c.name} className={ci % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"}>
+            <TarotCard id={`ref-${ci}`} index={ci} role={c.role} name={c.name} quote={c.quote} />
           </li>
         ))}
       </ul>
