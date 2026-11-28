@@ -1436,7 +1436,7 @@ html {
 .hc-mori { position: absolute; z-index: 3; left: 0; right: 0; bottom: 3.8%; text-align: center; font: 700 italic .95rem/1 Georgia, "Times New Roman", serif; letter-spacing: .04em; color: #eaf2ff; text-shadow: 0 1px 4px rgba(6,10,40,.95); }
 
 /* kobaran api biru di balik kartu belakang */
-.hc-flames { position: absolute; z-index: 0; left: -10%; right: -10%; top: -11%; bottom: -8%; width: 120%; height: 119%; overflow: visible; filter: drop-shadow(0 0 7px rgba(47,217,255,.95)) drop-shadow(0 0 16px rgba(10,92,255,.8)); pointer-events: none; }
+.hc-flames { position: absolute; z-index: 0; left: -10%; right: -10%; top: -11%; bottom: -8%; width: 120%; height: 119%; overflow: visible; filter: drop-shadow(0 0 3px rgba(47,217,255,.95)) drop-shadow(0 0 7px rgba(10,92,255,.8)); pointer-events: none; }
 .hc-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: hc-flick .7s ease-in-out infinite alternate; }
 @keyframes hc-flick { 0% { transform: scale(.82, .78) skewX(-7deg); opacity: .85; } 50% { transform: scale(1.04, 1.12) skewX(5deg); opacity: 1; } 100% { transform: scale(.92, 1.28) skewX(-3deg); opacity: .92; } }
 @media (prefers-reduced-motion: reduce) { .hc-fl { animation: none; } }
@@ -1446,3 +1446,11 @@ html {
 .p3-tower { right: 24% !important; bottom: 7.2rem !important; height: min(88%, 46rem) !important; width: min(24vw, 15rem) !important; opacity: 1 !important; transform: rotate(-2.5deg); transform-origin: 50% 100%; }
 .p3-bldg { position: absolute; right: 0; bottom: 3rem; width: min(86vw, 72rem); height: auto; -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); }
 @media (max-width: 1023px) { .p3-bldg { width: 120vw; right: -10vw; opacity: .9; } .p3-tower { right: 6% !important; opacity: .8 !important; } }
+
+
+/* api tipis yang membakar tepi kartu (depan dan belakang) */
+.hero-card .hc-front { overflow: visible; }
+.hc-aura { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: url(#hc-aura);
+  box-shadow: 0 0 3px 3px #f0ffff, 0 0 9px 6px #5fe6ff, 0 0 18px 10px rgba(10,60,220,.95); animation: hc-aura .8s ease-in-out infinite alternate; }
+@keyframes hc-aura { from { opacity: .75; transform: scale(1); } to { opacity: 1; transform: scale(1.018, 1.03); } }
+@media (prefers-reduced-motion: reduce) { .hc-aura { animation: none; } }

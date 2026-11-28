@@ -49,7 +49,7 @@ function Flames() {
         <path id="hcf-p" d="M-11 0 C-15 -12 -6 -22 -7 -34 C-3 -28 -1 -24 0 -18 C1 -30 6 -38 3 -52 C12 -40 17 -26 12 -12 C13 -6 11 -2 8 0 Z" />
       </defs>
       {FLAMES.map((f, i) => (
-        <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.r}) scale(${f.k})`}>
+        <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.r}) scale(${(f.k * 0.34).toFixed(3)})`}>
           <use href="#hcf-p" fill="url(#hcf-g)" className="hc-fl" style={{ animationDelay: `-${f.d}s`, animationDuration: `${0.55 + (i % 4) * 0.13}s` }} />
         </g>
       ))}
@@ -228,6 +228,12 @@ export default function HeroCard({ name, role }) {
     <div ref={stage} className="lanyard-stage">
       <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
         <defs>
+          <filter id="hc-aura" x="-25%" y="-25%" width="150%" height="150%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.17" numOctaves="2" seed="5" result="n">
+              {flame && <animate attributeName="seed" values="5;12;3;18;8;15;1;10" dur="0.8s" calcMode="discrete" repeatCount="indefinite" />}
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
           <filter id="hc-burn" x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="3" result="n">
               {flame && <animate attributeName="seed" values="3;8;14;5;19;11;2;16" dur="1.1s" calcMode="discrete" repeatCount="indefinite" />}
@@ -254,6 +260,7 @@ export default function HeroCard({ name, role }) {
         >
           {/* DEPAN: desain asli (foto + tinta) */}
           <div className="hc-face hc-front">
+            <span className="hc-aura" aria-hidden="true" />
             <div className="hc-photo">
               {noPhoto ? (
                 <div className="hc-nophoto">
@@ -277,6 +284,7 @@ export default function HeroCard({ name, role }) {
           </div>
           {/* BELAKANG: Memento mori, kobaran api biru */}
           <div className="hc-face hc-back" aria-hidden="true">
+            <span className="hc-aura" aria-hidden="true" />
             <Flames />
             <Burn />
             <div className="hc-win is-dark">
