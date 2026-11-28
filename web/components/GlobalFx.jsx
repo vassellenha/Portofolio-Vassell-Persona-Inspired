@@ -94,7 +94,7 @@ export default function GlobalFx() {
         onClick={openWheel}
         aria-label="Buka menu cepat (tombol M)"
         aria-haspopup="dialog"
-        className="fixed bottom-4 left-4 z-50 grid h-14 w-14 -skew-x-12 place-items-center border-[3px] border-fg bg-bg font-display text-xl font-black italic transition-colors duration-100 hover:bg-red hover:text-[#f5f5f5]"
+        className="fixed bottom-4 left-4 z-50 grid h-14 w-14 -skew-x-12 place-items-center border-[3px] border-fg bg-bg font-display text-xl font-black italic transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe]"
       >
         <span className="skew-x-12">M</span>
       </button>

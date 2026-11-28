@@ -13,11 +13,11 @@ export default function Image() {
   );
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", background: "#0f0f0f", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, position: "relative", fontFamily: "sans-serif" }}>
-        <div style={{ position: "absolute", right: 0, top: 0, width: 520, height: 630, background: "#dc0000", clipPath: "polygon(38% 0, 100% 0, 100% 72%, 80% 100%, 64% 52%)" }} />
-        {box("#f5f5f5", "#0f0f0f", "VASSELL ENHA", 110, -1)}
-        {box("#dc0000", "#f5f5f5", "ATTHAYYA", 110, 1)}
-        {box("#f5f5f5", "#0f0f0f", "FULL STACK DEVELOPER", 44)}
+      <div style={{ width: "100%", height: "100%", background: "#050a15", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, position: "relative", fontFamily: "sans-serif" }}>
+        <div style={{ position: "absolute", right: 0, top: 0, width: 520, height: 630, background: "#004dd1", clipPath: "polygon(38% 0, 100% 0, 100% 72%, 80% 100%, 64% 52%)" }} />
+        {box("#ecf3fe", "#050a15", "VASSELL ENHA", 110, -1)}
+        {box("#004dd1", "#ecf3fe", "ATTHAYYA", 110, 1)}
+        {box("#ecf3fe", "#050a15", "FULL STACK DEVELOPER", 44)}
       </div>
     ),
     size

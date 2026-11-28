@@ -11,43 +11,88 @@ const TONES = ["w", "r", "k"];
 const ROTS = [-1.5, 1, -0.5];
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-function SectionTitle({ id, children, kicker }) {
+function SectionTitle({ id, children, kicker, n }) {
   return (
     <div className="mb-8 sm:mb-12">
       {kicker && <p className="mb-2 text-xs font-black uppercase italic tracking-tighter text-rt sm:text-sm">{kicker}</p>}
-      <h2 id={id} className="text-4xl leading-none sm:text-6xl">
-        <Slash tone="r" rot={-1}>
-          {children}
-        </Slash>
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {n ? (
+          <span aria-hidden="true" className="rn" title={`Bagian ${n}`}>
+            <span>{ROMAN[n]}</span>
+          </span>
+        ) : null}
+        <h2 id={id} className="text-4xl leading-none sm:text-6xl">
+          <Slash tone="r" rot={-1}>
+            {children}
+          </Slash>
+        </h2>
+      </div>
     </div>
+  );
+}
+
+/* Menara siluet orisinal (rangka baja bersekat) untuk latar hero */
+function Tower() {
+  const rows = 11;
+  return (
+    <svg viewBox="0 0 200 520" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+      <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
+        <path d="M100 6 L100 70" />
+        <path d="M100 70 L72 520 M100 70 L128 520" />
+        <path d="M86 300 L114 300 M80 380 L120 380 M76 450 L124 450" />
+        {Array.from({ length: rows }, (_, i) => {
+          const y = 90 + i * 38;
+          const w = 8 + ((y - 70) / 450) * 20;
+          const y2 = y + 38;
+          const w2 = 8 + ((y2 - 70) / 450) * 20;
+          return (
+            <g key={i}>
+              <path d={`M${100 - w} ${y} L${100 + w2} ${y2} M${100 + w} ${y} L${100 - w2} ${y2}`} />
+              <path d={`M${100 - w} ${y} L${100 + w} ${y}`} />
+            </g>
+          );
+        })}
+      </g>
+      <g fill="currentColor">
+        <rect x="88" y="62" width="24" height="14" rx="2" />
+        <circle cx="100" cy="6" r="4" />
+      </g>
+    </svg>
   );
 }
 
 /* ---------------- HERO ---------------- */
 export function Hero({ profile }) {
   const words = profile.name.split(" ");
-  const ticker = Array.from({ length: 6 }, () => `${profile.title} // ${profile.nickname} // Sistem Informasi — Telkom University`);
+  const HT = ["w", "c", "w"];
+  const ticker = Array.from({ length: 4 }, () => `Sistem Informasi — Telkom University  /  ${profile.title} // ${profile.nickname}  /`);
 
   return (
-    <section id="home" aria-labelledby="hero-title" className="relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-hidden">
-      <div aria-hidden="true" className="shard-a absolute -right-6 -top-4 h-[55vw] max-h-[26rem] w-[60vw] max-w-[30rem] bg-red" />
-      <div aria-hidden="true" className="shard-b absolute -left-4 bottom-24 h-[40vw] max-h-72 w-[40vw] max-w-72 bg-fg opacity-10" />
+    <section id="home" aria-labelledby="hero-title" className="p5-dark p3-sky relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-hidden">
+      {/* Bulan raksasa + menara + pita diagonal (dekoratif) */}
+      <div aria-hidden="true" className="p3-moon" />
+      <div aria-hidden="true" className="p3-tower text-[#1a56d6]">
+        <Tower />
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 400 900" preserveAspectRatio="none" className="p3-sweep">
+        <path d="M0 160 C 150 330 160 600 0 880 L 0 690 C 70 560 60 400 0 300 Z" fill="#2fd9ff" />
+        <path d="M0 330 C 100 430 110 600 0 760 L 0 720 C 60 600 50 470 0 380 Z" fill="#7fe9ff" opacity=".55" />
+      </svg>
+      <div aria-hidden="true" className="p3-ghost">VEA</div>
 
       {/* Kartu nama yang digantung dengan lanyard: bisa ditarik, diayun, dibalik */}
       <div className="pointer-events-none relative z-20 px-4 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[38%]">
         <HeroCard name={profile.name} role="Fullstack Developer · Cloud Engineer" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:pt-12 lg:pt-20">
-        <p className="mb-4">
-          <Slash tone="k" className="text-xs sm:text-sm">
-            Portofolio // 2026
-          </Slash>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:pt-12 lg:pt-16">
+        <p className="mb-4 flex items-center gap-3">
+          <span className="text-sm font-bold italic tracking-wide text-[#bfe9ff] sm:text-lg">PORTOFOLIO // 2026</span>
+          <span aria-hidden="true" className="p3-bars"><i /><i /><i /></span>
         </p>
-        <h1 id="hero-title" className="flex flex-wrap items-start gap-x-2 gap-y-2 text-[clamp(2.4rem,11vw,6.5rem)] leading-[0.95] lg:max-w-[62%]">
+        <h1 id="hero-title" className="flex flex-col items-start gap-y-1 text-[clamp(2.8rem,10.5vw,8rem)] leading-[0.9] lg:max-w-[64%]">
           {words.map((w, i) => (
-            <Slash key={w + i} tone={TONES[i % 3]} rot={ROTS[i % 3]}>
+            <Slash key={w + i} tone={HT[i % 3]} rot={0} className={i === 1 ? "ml-[0.35em]" : i === 2 ? "-ml-[0.05em]" : ""}>
               {w}
             </Slash>
           ))}
@@ -58,12 +103,12 @@ export function Hero({ profile }) {
           </Slash>
           <span className="text-sm font-black uppercase italic tracking-tighter sm:text-lg">a.k.a. “{profile.nickname}”</span>
         </p>
-        <p className="mt-6 max-w-xl border-l-[6px] border-red bg-bg py-1 pl-4 text-base font-bold sm:text-lg">{profile.tagline}</p>
+        <p className="mt-6 max-w-xl border-l-[6px] border-[#2fd9ff] py-1 pl-4 text-base font-bold sm:text-lg">{profile.tagline}</p>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             href="#projects"
-            className="-skew-x-12 bg-red px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#f5f5f5] transition-colors duration-100 hover:bg-fg hover:text-bg"
+            className="-skew-x-12 bg-[#2fd9ff] px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#061a44] transition-colors duration-100 hover:bg-fg hover:text-bg"
           >
             <span className="inline-block skew-x-12">Lihat Proyek</span>
           </a>
@@ -76,17 +121,26 @@ export function Hero({ profile }) {
         </div>
       </div>
 
-      {/* Marquee: dekoratif, murni CSS */}
-      <div aria-hidden="true" className="relative -skew-y-1 overflow-hidden border-y-[3px] border-fg bg-fg py-2 text-bg">
-        <div className="marquee flex w-max whitespace-nowrap font-display text-lg font-black uppercase italic tracking-tighter sm:text-2xl">
-          {[0, 1].map((k) => (
-            <span key={k} className="flex shrink-0 gap-8 pr-8">
-              {ticker.map((t, i) => (
-                <span key={i}>{t}</span>
-              ))}
-            </span>
-          ))}
+      {/* Pita putih berjalan: dekoratif, murni CSS */}
+      <div aria-hidden="true" className="p3-strip relative z-10">
+        <span className="p3-slashes"><i /><i /><i /></span>
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <div className="marquee flex w-max whitespace-nowrap font-display text-base font-black uppercase italic tracking-tighter text-[#061a44] sm:text-2xl">
+            {[0, 1].map((k) => (
+              <span key={k} className="flex shrink-0 gap-8 pr-8">
+                {ticker.map((t, i) => (
+                  <span key={i}>{t}</span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
+        <svg className="p3-emblem" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="#061a44" strokeWidth="4" />
+          <path d="M24 3v42M3 24h42" stroke="#061a44" strokeWidth="4" />
+          <path d="M24 3a21 21 0 0 1 21 21H24z M24 45A21 21 0 0 1 3 24h21z" fill="#2fd9ff" />
+        </svg>
+        <span className="p3-slashes"><i /><i /><i /></span>
       </div>
     </section>
   );
@@ -97,7 +151,7 @@ export function Profile({ profile }) {
   return (
     <section id="profile" aria-labelledby="profile-title" className="p5-dark torn -mt-5 pb-20 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle id="profile-title" kicker="Ringkasan profil — social stats">
+        <SectionTitle n={1} id="profile-title" kicker="Ringkasan profil — social stats">
           Profil
         </SectionTitle>
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
@@ -121,7 +175,7 @@ export function Profile({ profile }) {
 export function Skills({ profile }) {
   return (
     <section id="skills" aria-labelledby="skills-title" className="mx-auto max-w-6xl px-4 py-20">
-      <SectionTitle id="skills-title" kicker="Keahlian & teknologi">
+      <SectionTitle n={2} id="skills-title" kicker="Keahlian & teknologi">
         Skills
       </SectionTitle>
       <div className="grid gap-8 md:grid-cols-2">
@@ -136,7 +190,7 @@ export function Skills({ profile }) {
               {g.items.map((it) => (
                 <li
                   key={it}
-                  className="-skew-x-12 border-[3px] border-fg px-3 py-1 text-sm font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-red hover:text-[#f5f5f5]"
+                  className="-skew-x-12 border-[3px] border-fg px-3 py-1 text-sm font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe]"
                 >
                   <span className="inline-block skew-x-12">{it}</span>
                 </li>
@@ -179,7 +233,7 @@ export function Heists({ heists }) {
   return (
     <section id="projects" aria-labelledby="projects-title" className="inv torn -mt-5 pb-24 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle id="projects-title" kicker="Proyek — klik berkas untuk membuka detail">
+        <SectionTitle n={3} id="projects-title" kicker="Proyek — klik berkas untuk membuka detail">
           Proyek
         </SectionTitle>
 
@@ -279,7 +333,7 @@ export function Heists({ heists }) {
 export function Confidant({ confidants }) {
   return (
     <section id="references" aria-labelledby="references-title" className="mx-auto max-w-6xl px-4 py-20">
-      <SectionTitle id="references-title" kicker="Relasi profesional — klik kartu untuk membaca testimoni">
+      <SectionTitle n={4} id="references-title" kicker="Relasi profesional — klik kartu untuk membaca testimoni">
         Referensi
       </SectionTitle>
       <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -327,7 +381,7 @@ export function Playground() {
   return (
     <section id="playground" aria-labelledby="playground-title" className="inv torn -mt-5 pb-20 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle id="playground-title" kicker="Mini-game & alat">
+        <SectionTitle n={5} id="playground-title" kicker="Mini-game & alat">
           Playground
         </SectionTitle>
         <p className="mb-8 max-w-xl font-bold">
@@ -350,14 +404,14 @@ const SOCIALS = [
 export function Contact({ profile }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-6xl px-4 pb-28 pt-20">
-      <SectionTitle id="contact-title" kicker="Hubungi saya">
+      <SectionTitle n={6} id="contact-title" kicker="Hubungi saya">
         Kontak
       </SectionTitle>
       <p className="mb-8 max-w-xl text-lg font-bold">Tertarik berkolaborasi atau punya pertanyaan? Silakan hubungi saya, akan saya balas secepatnya.</p>
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <a
           href={`mailto:${profile.email}`}
-          className="-skew-x-12 bg-red px-5 py-3 text-base font-black uppercase italic tracking-tighter text-[#f5f5f5] transition-colors duration-100 hover:bg-fg hover:text-bg"
+          className="-skew-x-12 bg-red px-5 py-3 text-base font-black uppercase italic tracking-tighter text-[#ecf3fe] transition-colors duration-100 hover:bg-fg hover:text-bg"
         >
           <span className="inline-block skew-x-12">{profile.email}</span>
         </a>
@@ -379,7 +433,7 @@ export function Contact({ profile }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${label} (buka di tab baru)`}
-              className="flex -skew-x-6 items-center gap-4 border-[3px] border-fg bg-bg p-5 shadow-[6px_6px_0_var(--red)] transition-colors duration-100 hover:bg-red hover:text-[#f5f5f5] hover:shadow-[6px_6px_0_var(--fg)]"
+              className="flex -skew-x-6 items-center gap-4 border-[3px] border-fg bg-bg p-5 shadow-[6px_6px_0_var(--red)] transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe] hover:shadow-[6px_6px_0_var(--fg)]"
             >
               <Icon className="h-8 w-8 shrink-0" />
               <span className="text-xl font-black uppercase italic tracking-tighter">{label}</span>

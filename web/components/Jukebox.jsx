@@ -47,7 +47,7 @@ const toSeconds = (d) => {
 };
 
 const CTRL =
-  "grid h-11 w-11 -skew-x-12 place-items-center border-[3px] border-[#f5f5f5] bg-[#0f0f0f] text-[#f5f5f5] transition-colors duration-100 hover:bg-[#f5f5f5] hover:text-[#0f0f0f]";
+  "grid h-11 w-11 -skew-x-12 place-items-center border-[3px] border-[#ecf3fe] bg-[#050a15] text-[#ecf3fe] transition-colors duration-100 hover:bg-[#ecf3fe] hover:text-[#050a15]";
 
 export default function Jukebox({ tracks, autoStart = false, initialOpen = false }) {
   const n = tracks.length;
@@ -251,13 +251,13 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
             aria-label="Jukebox"
             className="absolute -left-3 -top-7 z-10 flex items-end font-display font-black uppercase italic leading-none tracking-tighter"
           >
-            <span aria-hidden="true" className="-rotate-3 -skew-x-12 bg-[#f5f5f5] px-3 py-1 text-3xl text-[#0f0f0f] shadow-[3px_3px_0_#dc0000]">
+            <span aria-hidden="true" className="-rotate-3 -skew-x-12 bg-[#ecf3fe] px-3 py-1 text-3xl text-[#050a15] shadow-[3px_3px_0_#004dd1]">
               Juke
             </span>
-            <span aria-hidden="true" className="-ml-1 rotate-2 -skew-x-12 bg-[#0f0f0f] px-3 py-1 text-3xl text-[#f5f5f5] shadow-[3px_3px_0_#dc0000]">
+            <span aria-hidden="true" className="-ml-1 rotate-2 -skew-x-12 bg-[#050a15] px-3 py-1 text-3xl text-[#ecf3fe] shadow-[3px_3px_0_#004dd1]">
               Box
             </span>
-            <span aria-hidden="true" className="-ml-1 -rotate-1 -skew-x-12 bg-[#f5f5f5] px-2 py-0.5 font-sans text-[11px] font-black text-[#0f0f0f] shadow-[2px_2px_0_#dc0000]">
+            <span aria-hidden="true" className="-ml-1 -rotate-1 -skew-x-12 bg-[#ecf3fe] px-2 py-0.5 font-sans text-[11px] font-black text-[#050a15] shadow-[2px_2px_0_#004dd1]">
               BGM
             </span>
           </h2>
@@ -265,7 +265,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Tutup Jukebox"
-            className="absolute -right-2 -top-5 z-10 grid h-10 w-10 -skew-x-12 place-items-center border-[3px] border-[#f5f5f5] bg-[#0f0f0f] text-[#f5f5f5] transition-colors duration-100 hover:bg-[#f5f5f5] hover:text-[#0f0f0f]"
+            className="absolute -right-2 -top-5 z-10 grid h-10 w-10 -skew-x-12 place-items-center border-[3px] border-[#ecf3fe] bg-[#050a15] text-[#ecf3fe] transition-colors duration-100 hover:bg-[#ecf3fe] hover:text-[#050a15]"
           >
             <span className="skew-x-12">
               <IconClose />
@@ -275,7 +275,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
           <div className="jb-body max-h-[calc(100svh-8rem)] overflow-y-auto px-6 pb-8 pt-9">
             {empty ? (
               <div className="py-4">
-                <p className="inline-block -skew-x-12 bg-[#0f0f0f] px-3 py-1 font-display text-2xl font-black uppercase italic tracking-tighter">
+                <p className="inline-block -skew-x-12 bg-[#050a15] px-3 py-1 font-display text-2xl font-black uppercase italic tracking-tighter">
                   <span className="inline-block skew-x-12">No tracks yet</span>
                 </p>
                 <p className="mt-3 text-sm font-bold">
@@ -284,7 +284,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
               </div>
             ) : (
               <>
-                <span className="inline-block -skew-x-12 bg-[#f5f5f5] px-2 py-0.5 text-[11px] font-black uppercase italic tracking-tighter text-[#0f0f0f]">
+                <span className="inline-block -skew-x-12 bg-[#ecf3fe] px-2 py-0.5 text-[11px] font-black uppercase italic tracking-tighter text-[#050a15]">
                   <span className="inline-block skew-x-12">{playing ? "Now playing" : "Paused"}</span>
                 </span>
                 <div className="mt-2 flex items-center gap-3">
@@ -295,15 +295,15 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                       width={56}
                       height={56}
                       unoptimized
-                      className="h-14 w-14 shrink-0 border-[3px] border-[#f5f5f5] object-cover"
+                      className="h-14 w-14 shrink-0 border-[3px] border-[#ecf3fe] object-cover"
                     />
                   )}
-                  <div className="min-w-0 flex-1 -skew-x-12 bg-[#0f0f0f] px-4 py-2 shadow-[5px_5px_0_#f5f5f5]">
-                    <p className="skew-x-12 truncate font-display text-xl font-black uppercase italic leading-tight tracking-tighter text-[#f5f5f5]">
+                  <div className="min-w-0 flex-1 -skew-x-12 bg-[#050a15] px-4 py-2 shadow-[5px_5px_0_#ecf3fe]">
+                    <p className="skew-x-12 truncate font-display text-xl font-black uppercase italic leading-tight tracking-tighter text-[#ecf3fe]">
                       {track.title}
                     </p>
                     {track.artist && (
-                      <p className="skew-x-12 truncate text-xs font-bold uppercase tracking-tight text-[#f5f5f5]/80">
+                      <p className="skew-x-12 truncate text-xs font-bold uppercase tracking-tight text-[#ecf3fe]/80">
                         {track.artist}
                       </p>
                     )}
@@ -343,7 +343,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                     type="button"
                     onClick={() => toggle()}
                     aria-label={playing ? "Jeda" : "Putar"}
-                    className={`${CTRL} !h-12 !w-16 !border-[#0f0f0f] !bg-[#f5f5f5] !text-[#0f0f0f] hover:!border-[#f5f5f5] hover:!bg-[#0f0f0f] hover:!text-[#f5f5f5]`}
+                    className={`${CTRL} !h-12 !w-16 !border-[#050a15] !bg-[#ecf3fe] !text-[#050a15] hover:!border-[#ecf3fe] hover:!bg-[#050a15] hover:!text-[#ecf3fe]`}
                   >
                     <span className="skew-x-12">{playing ? <IconPause /> : <IconPlay />}</span>
                   </button>
@@ -357,7 +357,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                     onClick={toggleShuffle}
                     aria-label="Acak urutan lagu"
                     aria-pressed={shuffleOn}
-                    className={`${CTRL} ${shuffleOn ? "!bg-[#f5f5f5] !text-[#0f0f0f]" : ""}`}
+                    className={`${CTRL} ${shuffleOn ? "!bg-[#ecf3fe] !text-[#050a15]" : ""}`}
                   >
                     <span className="skew-x-12">
                       <IconShuffle />
@@ -390,8 +390,8 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                       setSfxOn(v);
                       if (v) playSfx("click");
                     }}
-                    className={`shrink-0 -skew-x-12 border-[3px] border-[#f5f5f5] px-3 py-1 text-xs font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-[#f5f5f5] hover:text-[#0f0f0f] ${
-                      sfx ? "bg-[#f5f5f5] text-[#0f0f0f]" : "bg-[#0f0f0f] text-[#f5f5f5]"
+                    className={`shrink-0 -skew-x-12 border-[3px] border-[#ecf3fe] px-3 py-1 text-xs font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-[#ecf3fe] hover:text-[#050a15] ${
+                      sfx ? "bg-[#ecf3fe] text-[#050a15]" : "bg-[#050a15] text-[#ecf3fe]"
                     }`}
                   >
                     <span className="inline-block skew-x-12">SFX {sfx ? "ON" : "OFF"}</span>
@@ -412,13 +412,13 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                           aria-current={active ? "true" : undefined}
                           className={`flex w-full -skew-x-12 items-center gap-3 px-3 py-2 text-left font-display text-sm font-black uppercase italic tracking-tighter transition-[background-color,color,transform] duration-100 ${
                             active
-                              ? "translate-x-2 bg-[#0f0f0f] text-[#f5f5f5] shadow-[4px_4px_0_#f5f5f5]"
-                              : "text-[#f5f5f5] hover:translate-x-1 hover:bg-[#f5f5f5] hover:text-[#0f0f0f]"
+                              ? "translate-x-2 bg-[#050a15] text-[#ecf3fe] shadow-[4px_4px_0_#ecf3fe]"
+                              : "text-[#ecf3fe] hover:translate-x-1 hover:bg-[#ecf3fe] hover:text-[#050a15]"
                           } ${bad ? "line-through opacity-50" : ""}`}
                         >
                           <span
                             className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] tabular-nums ${
-                              active ? "bg-[#dc0000] text-[#f5f5f5]" : "bg-[#f5f5f5] text-[#0f0f0f]"
+                              active ? "bg-[#004dd1] text-[#ecf3fe]" : "bg-[#ecf3fe] text-[#050a15]"
                             }`}
                           >
                             <span className="skew-x-12">{i + 1}</span>

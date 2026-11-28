@@ -115,23 +115,23 @@ export default function SocialStats({ stats }) {
         <svg viewBox="0 0 600 600" className="ss-svg" aria-hidden="true" focusable="false">
           {/* bintang abu besar + lapisan bersarang (tiap lapis bergeser sedikit beda -> kesan kedalaman) */}
           <g className="ss-l1">
-            <polygon points={starPath(292, 0.42)} fill="#3b3b3b" />
+            <polygon points={starPath(292, 0.42)} fill="#2a354c" />
           </g>
           <g className="ss-l2">
-            <polygon points={starPath(R + 34)} fill="#101010" />
-            <polygon points={starPath(R + 14)} fill="#454545" />
-            <polygon points={starPath(R)} fill="#101010" />
+            <polygon points={starPath(R + 34)} fill="#050a16" />
+            <polygon points={starPath(R + 14)} fill="#323e58" />
+            <polygon points={starPath(R)} fill="#050a16" />
           </g>
           <g className="ss-l3">
             {[0.78, 0.56, 0.34].map((f, i) => (
-              <polygon key={f} points={starPath(R0 + (R - R0) * f)} fill={i % 2 ? "#101010" : "#3b3b3b"} stroke="#5a5a5a" strokeWidth="1.5" />
+              <polygon key={f} points={starPath(R0 + (R - R0) * f)} fill={i % 2 ? "#050a16" : "#2a354c"} stroke="#415173" strokeWidth="1.5" />
             ))}
             {/* titik level di sepanjang tiap lengan */}
             {list.map((s, i) =>
               Array.from({ length: MAX }, (_, n) => {
                 const [x, y] = pt(ANG[i], R0 + ((R - R0) * (n + 1)) / MAX);
                 const on = n < s.level * k;
-                return <circle key={`${i}-${n}`} cx={x} cy={y} r={on ? 4.2 : 3} fill={on ? "#0b0b0b" : "#8a8a8a"} stroke={on ? "#ffd400" : "none"} strokeWidth="1.5" />;
+                return <circle key={`${i}-${n}`} cx={x} cy={y} r={on ? 4.2 : 3} fill={on ? "#04070f" : "#697eab"} stroke={on ? "#05d5ff" : "none"} strokeWidth="1.5" />;
               })
             )}
           </g>
@@ -146,15 +146,15 @@ export default function SocialStats({ stats }) {
                   const f = (q) => q.map((n) => n.toFixed(1)).join(",");
                   return (
                     <g key={s.key} className={sel === i ? "ss-arm is-on" : "ss-arm"}>
-                      <polygon points={`${f(C)} ${f(a)} ${f(tip)}`} fill="#ffd400" />
-                      <polygon points={`${f(C)} ${f(tip)} ${f(b)}`} fill="#c99700" />
+                      <polygon points={`${f(C)} ${f(a)} ${f(tip)}`} fill="#05d5ff" />
+                      <polygon points={`${f(C)} ${f(tip)} ${f(b)}`} fill="#00abcd" />
                     </g>
                   );
                 })}
                 <polygon
                   points={list.map((s, i) => [pt(ANG[i], tipR[i]), pt(ANG[i] + TAU / 10, innerR)]).flat().map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ")}
                   fill="none"
-                  stroke="#0b0b0b"
+                  stroke="#04070f"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />

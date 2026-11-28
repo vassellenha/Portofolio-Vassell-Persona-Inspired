@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generator README + aset SVG animasi bertema Persona 5.
+// Generator README + aset SVG animasi bertema Persona 3.
 //
 //   npm run readme
 //
@@ -37,11 +37,11 @@ const loadFont = (name) => {
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 
-const RED = "#dc0000";
-const RT = "#ff5252";
-const BLK = "#0f0f0f";
-const WHT = "#f5f5f5";
-const MUT = "#b5b5b5";
+const RED = "#0a5cff";
+const RT = "#5ee7ff";
+const BLK = "#061a44";
+const WHT = "#eaf2ff";
+const MUT = "#a9c3ef";
 
 // Satu font saja (Inter Black Italic, lisensi OFL): heavy-italic yang tegas & bersih — gaya Persona datang dari kotak miring & warna.
 const MARKIN = loadFont("inter-black-italic.otf");
@@ -52,7 +52,8 @@ const has = (font, ch) => font.charToGlyphIndex(ch) > 0;
 
 // Teks -> satu path. Karakter yang tidak ada di font utama (mis. & / @ di Persona 5 Menu) jatuh ke Markin.
 function text(fontKey, str, size, { ls = 0, upper = true } = {}) {
-  const s = upper ? String(str).toUpperCase() : String(str);
+  const s0 = upper ? String(str).toUpperCase() : String(str);
+  const s = s0.replaceAll("\u2014", "-");
   const main = F[fontKey];
   let x = 0;
   const parts = [];
@@ -150,6 +151,7 @@ ${body}
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const write = (name, content) => {
   fs.mkdirSync(P("assets"), { recursive: true });
+  content = content.replaceAll("\u2014", "-");
   fs.writeFileSync(P("assets", name), content);
   console.log(`  assets/${name}  ${(content.length / 1024).toFixed(0)} KB`);
 };
@@ -159,8 +161,8 @@ function backdrop(w, h, { shards = true, seed = 3 } = {}) {
   const rand = rng(seed);
   const sh = shards
     ? `<g class="a drift"><polygon points="${w - 380},0 ${w},0 ${w},${h * 0.62} ${w - 130},${h * 0.9} ${w - 250},${h * 0.5} ${w - 330},${h * 0.3}" fill="${RED}"/></g>
-<polygon points="0,${h * 0.78} ${w * 0.2},${h} 0,${h}" fill="#1c1c1c"/>
-<polygon points="0,0 ${w * 0.1},0 ${w * 0.04},${h * 0.2}" fill="#1c1c1c"/>`
+<polygon points="0,${h * 0.78} ${w * 0.2},${h} 0,${h}" fill="#091227"/>
+<polygon points="0,0 ${w * 0.1},0 ${w * 0.04},${h * 0.2}" fill="#091227"/>`
     : "";
   let dust = "";
   for (let i = 0; i < 14; i++) {
@@ -686,7 +688,7 @@ function build() {
     TRACK_COUNT: String(tracks.length),
     SECURED_COUNT: String(heistList.filter((h) => h.status === "Secured" || h.status === "Selesai").length),
   });
-  fs.writeFileSync(P("README.md"), out);
+  fs.writeFileSync(P("README.md"), out.replaceAll("\u2014", "-"));
   console.log(`README.md ditulis (${(out.length / 1024).toFixed(1)} KB)`);
 }
 

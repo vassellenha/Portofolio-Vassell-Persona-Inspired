@@ -103,7 +103,7 @@
   {
     "id": 6,
     "codename": "Portfolio",
-    "target": "Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 5, tanpa library animasi",
+    "target": "Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 3, tanpa library animasi",
     "loot": [
       "Next.js",
       "Express",

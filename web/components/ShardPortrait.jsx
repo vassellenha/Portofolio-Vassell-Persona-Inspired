@@ -73,8 +73,8 @@ export default function ShardPortrait({ src, alt, focusX = 0.62 }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, "#1a0000");
-      g.addColorStop(1, "#5c0000");
+      g.addColorStop(0, "#000a1a");
+      g.addColorStop(1, "#00225c");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
       const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
@@ -234,7 +234,7 @@ export default function ShardPortrait({ src, alt, focusX = 0.62 }) {
       {hint && (
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 right-3 -skew-x-12 bg-[#0f0f0f] px-3 py-1 text-[11px] font-black uppercase italic tracking-tighter text-[#f5f5f5] shadow-[3px_3px_0_#dc0000] motion-reduce:hidden"
+          className="pointer-events-none absolute bottom-3 right-3 -skew-x-12 bg-[#050a15] px-3 py-1 text-[11px] font-black uppercase italic tracking-tighter text-[#ecf3fe] shadow-[3px_3px_0_#004dd1] motion-reduce:hidden"
         >
           <span className="inline-block skew-x-12">Gerakkan kursor / klik kacanya</span>
         </p>

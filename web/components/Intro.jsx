@@ -18,8 +18,8 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeIn = (x) => x * x * x;
 const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
-const RED = "#f40000";
-const PANE = "#e8140a";
+const RED = "#0055e8";
+const PANE = "#0054e6";
 // Suara bawaan sengaja pelan; pengunjung bisa mengeraskan dari Jukebox.
 const SFX_GAIN = 0.3;
 const MUSIC_VOL = 0.4; // bawaan: nyala pelan di opening
@@ -124,7 +124,7 @@ function drawFig(ctx, x, y, h, p, o = {}) {
   if (o.rot) ctx.rotate(o.rot);
   ctx.scale((o.flip ? -1 : 1) * h, h);
   ctx.translate(0, -ground);
-  ctx.fillStyle = ctx.strokeStyle = o.color || "#080000";
+  ctx.fillStyle = ctx.strokeStyle = o.color || "#000308";
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   const limb = (a, b, w) => {
@@ -384,7 +384,7 @@ export default function Intro({ cue = null, theme = null }) {
         i.onerror = () => res(null);
         i.src = url;
       });
-    const ready = Promise.all([load("/oc.jpg"), load("/oc-cut.webp")]).then(([oc, cut]) => {
+    const ready = Promise.all([load("/oc-blue.jpg"), load("/oc-cut-blue.webp")]).then(([oc, cut]) => {
       imgs.oc = oc;
       imgs.cut = cut;
       if (cut) {
@@ -394,7 +394,7 @@ export default function Intro({ cue = null, theme = null }) {
         const x = c.getContext("2d");
         x.drawImage(cut, 0, 0);
         x.globalCompositeOperation = "source-atop";
-        x.fillStyle = "rgba(0,0,0,0.86)";
+        x.fillStyle = "rgba(0, 0, 0,0.86)";
         x.fillRect(0, 0, c.width, c.height);
         darkCut = c;
       }
@@ -526,7 +526,7 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.fillStyle = `hsl(4 92% ${c.shade}%)`;
         ctx.fill();
       });
-      ctx.fillStyle = ctx.strokeStyle = "#140000";
+      ctx.fillStyle = ctx.strokeStyle = "#000714";
       ctx.lineWidth = 1.1 * U;
       G.segs.forEach((s) => {
         const dx = s.b[0] - s.a[0];
@@ -593,7 +593,7 @@ export default function Intro({ cue = null, theme = null }) {
           const bx = p.x + Math.cos(b.a) * p.r * b.d * grow;
           const by = p.y + Math.sin(b.a) * p.r * b.d * 0.55 * grow - k * H * 0.02;
           const br = p.r * b.s * grow;
-          ctx.fillStyle = bi === 0 && erode < 0.3 ? "#ffd2cf" : "#ffffff";
+          ctx.fillStyle = bi === 0 && erode < 0.3 ? "#b8d2ff" : "#ffffff";
           ctx.beginPath();
           for (let i = 0; i < 9; i++) {
             const a = (i / 9) * TAU;
@@ -613,10 +613,10 @@ export default function Intro({ cue = null, theme = null }) {
         const cx = lerp(W * 0.02, W * 0.48, k);
         const cy = lerp(H * 1.0, H * 0.5, k);
         const R = lerp(G.D * 0.1, G.D * 0.86, k);
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#ffffff";
         blobPath(ctx, cx, cy, R, 0.4 + t * 6, 6, 0.34);
         ctx.fill();
-        ctx.strokeStyle = "#0b0000";
+        ctx.strokeStyle = "#00040b";
         ctx.lineWidth = 5 * U;
         ctx.lineCap = "round";
         for (let i = 0; i < 6; i++) {
@@ -635,13 +635,13 @@ export default function Intro({ cue = null, theme = null }) {
       const cy = lerp(H * 0.45, H * 0.1, k) - kk * H * 0.1;
       const phi = 0.3 + t * 3.2;
       const bg = t < T.crack ? RED : PANE;
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#ffffff";
       blobPath(ctx, cx, cy, R, phi, 7, 0.32);
       ctx.fill();
       ctx.fillStyle = bg;
       blobPath(ctx, cx - R * lerp(0.42, 0.1, k), cy + R * 0.06, R * lerp(0.36, 0.74, k), phi * 1.4 + 1, 6, 0.36);
       ctx.fill();
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#ffffff";
       blobPath(ctx, cx - R * lerp(0.46, 0.16, k), cy + R * 0.02, R * lerp(0.2, 0.42, k) * (1 - k * 0.5), -phi, 5, 0.4);
       ctx.fill();
       ctx.fillStyle = bg;
@@ -650,11 +650,11 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     /* ----- kolase ----- */
-    const TONES = ["#a80b08", "#7c0705", "#d9160d", "#c00f0a", "#5a0403", "#ea2012", "#930907"];
+    const TONES = ["#0041b0", "#05317c", "#0050da", "#0046c0", "#03235a", "#0058ef", "#00389a"];
     function collage(t) {
       const k = easeIn(seg(t, T.shatter, T.black));
       const settle = 1 + 0.07 * (1 - easeOut(seg(t, T.collage, T.collage + 0.08))) + 0.03 * seg(t, T.collage, T.shatter) + k * 4.5;
-      fillAll("#120000");
+      fillAll("#000712");
       ctx.save();
       ctx.translate(G.C[0], G.C[1]);
       ctx.scale(settle, settle);
@@ -672,14 +672,14 @@ export default function Intro({ cue = null, theme = null }) {
           path(c.poly);
           ctx.fillStyle = TONES[Math.floor(c.tone * TONES.length)];
           ctx.fill();
-          ctx.strokeStyle = "#100000";
+          ctx.strokeStyle = "#000610";
           ctx.lineWidth = 3 * U;
           ctx.lineJoin = "round";
           ctx.stroke();
           if (i % 3 === 0) {
             ctx.save();
             ctx.clip();
-            ctx.fillStyle = "rgba(255,90,70,0.25)";
+            ctx.fillStyle = "rgba(54, 128, 255,0.25)";
             ctx.fillRect(c.cx - W, c.cy - H * 0.04, W * 2, H * 0.08);
             ctx.restore();
           }
@@ -690,7 +690,7 @@ export default function Intro({ cue = null, theme = null }) {
           path(p.poly);
           ctx.save();
           ctx.clip();
-          ctx.fillStyle = "#b30d0a";
+          ctx.fillStyle = "#0042b4";
           ctx.fillRect(-W, -H, W * 3, H * 3);
           if (imgs.oc) {
             const s = Math.max(W / ART.w, H / ART.h) * p.z;
@@ -702,7 +702,7 @@ export default function Intro({ cue = null, theme = null }) {
           }
           const g = seg(t, T.glint + i * 0.02, T.glint + 0.14 + i * 0.02);
           if (g > 0 && g < 1) {
-            ctx.fillStyle = "rgba(255,255,255,0.8)";
+            ctx.fillStyle = "rgba(255, 255, 255,0.8)";
             const x = lerp(-0.5, 1.2, g) * W;
             ctx.beginPath();
             ctx.moveTo(x, 0);
@@ -713,7 +713,7 @@ export default function Intro({ cue = null, theme = null }) {
           }
           ctx.restore();
           path(p.poly);
-          ctx.strokeStyle = "#0c0000";
+          ctx.strokeStyle = "#00040c";
           ctx.lineWidth = 4 * U;
           ctx.lineJoin = "round";
           ctx.stroke();
@@ -759,7 +759,7 @@ export default function Intro({ cue = null, theme = null }) {
         head = p;
         ang = a;
       }
-      ctx.fillStyle = ctx.strokeStyle = "#060000";
+      ctx.fillStyle = ctx.strokeStyle = "#000206";
       path(L.concat(Rr.reverse()));
       ctx.fill();
       // serat kuas kering di sisi sapuan
@@ -816,7 +816,7 @@ export default function Intro({ cue = null, theme = null }) {
       const grow = easeOut(clamp(k / 0.3));
       const thin = 1 - easeIn(k);
       // percikan + cincin kuning
-      ctx.strokeStyle = "#ffe340";
+      ctx.strokeStyle = "#46e0ff";
       ctx.lineCap = "round";
       ctx.lineWidth = Math.max(1, 2.2 * U * thin);
       const n = f.strong ? 12 : 7;
@@ -838,7 +838,7 @@ export default function Intro({ cue = null, theme = null }) {
           ctx.stroke();
         }
       }
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#ffffff";
       star(f.x, f.y, f.L * (0.35 + 0.65 * grow), f.L * 0.075 * thin + 1, f.rot, f.six);
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.L * 0.1 * thin + 2, 0, TAU);
@@ -853,11 +853,11 @@ export default function Intro({ cue = null, theme = null }) {
       if (t < T.attack) {
         const k = seg(t, T.redIn, T.attack);
         const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, `rgb(${Math.round(lerp(40, 190, k))},0,0)`);
-        g.addColorStop(1, `rgb(${Math.round(lerp(90, 150, k))},0,0)`);
+        g.addColorStop(0, `rgb(0,${Math.round(lerp(40, 120, k))},${Math.round(lerp(60, 190, k))})`);
+        g.addColorStop(1, `rgb(0,${Math.round(lerp(30, 70, k))},${Math.round(lerp(90, 150, k))})`);
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "#050000";
+        ctx.fillStyle = "#000205";
         ctx.beginPath();
         ctx.ellipse(W * 0.52, H * (1.5 - 0.42 * easeOut(k)), W * 0.62, H * 0.62, 0, 0, TAU);
         ctx.fill();
@@ -872,14 +872,14 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.translate(Math.sin(t * 131) * sh * H * 0.016, Math.cos(t * 113) * sh * H * 0.016);
       fillAll(RED);
       if (t < T.attack + 0.25) {
-        ctx.fillStyle = "#6e0000";
+        ctx.fillStyle = "#00286e";
         ctx.beginPath();
         ctx.ellipse(W * 0.72, H * 0.78, W * 0.2, H * 0.1, -0.1, 0, TAU);
         ctx.fill();
       }
       // garis kuning tipis melintang
       const r = rng(Math.floor(t * 12) + 7);
-      ctx.strokeStyle = "#ffd91f";
+      ctx.strokeStyle = "#25dbff";
       ctx.lineWidth = 1.6 * U;
       for (let i = 0; i < 2; i++) {
         const skip = r() < 0.4;
@@ -916,8 +916,8 @@ export default function Intro({ cue = null, theme = null }) {
       if (t < T.white) {
         // bintang putih raksasa menelan layar
         const k = easeIn(seg(t, T.giant, T.white));
-        ctx.fillStyle = "#fff";
-        ctx.strokeStyle = "#fff";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = lerp(6 * U, G.D * 0.4, k);
         ctx.beginPath();
         ctx.arc(W * 0.42, H * 0.46, lerp(H * 0.3, G.D * 0.9, k), 0, TAU);
@@ -925,15 +925,15 @@ export default function Intro({ cue = null, theme = null }) {
         star(W * 0.42, H * 0.46, lerp(H * 0.6, G.D * 3, k), lerp(H * 0.08, G.D * 1.4, k), 0.55, false);
         return;
       }
-      fillAll("#fff");
+      fillAll("#ffffff");
       if (t < T.rstar) return;
       const k = easeIn(seg(t, T.rburst, T.red2));
       const R = lerp(H * 0.17, G.D * 2.6, k);
       const rot = -0.5 + k * 0.5;
       const x = lerp(W * 0.62, W * 0.5, k);
       const y = H * 0.5;
-      petalStar(x, y, R * 1.09, rot, "#ffd61f");
-      petalStar(x, y, R * 1.045, rot, "#ff7a00");
+      petalStar(x, y, R * 1.09, rot, "#25dbff");
+      petalStar(x, y, R * 1.045, rot, "#05d5ff");
       petalStar(x, y, R, rot, RED);
     }
 
@@ -941,7 +941,7 @@ export default function Intro({ cue = null, theme = null }) {
     function ground(t) {
       const k = easeOut(seg(t, T.land - 0.035, T.land + 0.05));
       const yL = lerp(H * 1.08, H * 0.585, k);
-      ctx.fillStyle = "#000";
+      ctx.fillStyle = "#000000";
       ctx.beginPath();
       ctx.moveTo(-W, yL - H * 0.1);
       ctx.lineTo(W * 2, yL + H * 0.2);
@@ -971,7 +971,7 @@ export default function Intro({ cue = null, theme = null }) {
       if (t < T.land) {
         const k = seg(t, T.fall, T.land);
         if (k > 0.75) ground(t);
-        drawFall(ctx, W * 0.52 + (1 - k) * W * 0.02, lerp(-H * 0.35, H * 0.5, k), H * 0.78, "#080000");
+        drawFall(ctx, W * 0.52 + (1 - k) * W * 0.02, lerp(-H * 0.35, H * 0.5, k), H * 0.78, "#000308");
         return;
       }
       const bump = (1 - easeOut(seg(t, T.land, T.land + 0.22))) * H * 0.03;
@@ -980,7 +980,7 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.translate(0, bump);
       ground(t);
       const sink = easeIn(seg(t, T.rise, T.rise + 0.16));
-      if (sink < 1) drawFig(ctx, W * 0.53, H * (0.93 + sink * 0.5), H * 0.74, POSE.crouch, { color: "#141212", coatLen: 0.42, flip: true });
+      if (sink < 1) drawFig(ctx, W * 0.53, H * (0.93 + sink * 0.5), H * 0.74, POSE.crouch, { color: "#060c1a", coatLen: 0.42, flip: true });
       const up = easeOut(seg(t, T.rise + 0.02, T.stand));
       if (up > 0) {
         const over = Math.sin(up * Math.PI) * H * 0.012;
@@ -1020,12 +1020,12 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.restore();
         return bh;
       };
-      const h1 = box("Vassell Enha Atthayya", fs1, y1, "#f5f5f5", "#0f0f0f", a);
-      box("Full Stack Developer", fs2, y1 + h1 + 8, "#dc0000", "#f5f5f5", b);
+      const h1 = box("Vassell Enha Atthayya", fs1, y1, "#ecf3fe", "#050a15", a);
+      box("Full Stack Developer", fs2, y1 + h1 + 8, "#004dd1", "#ecf3fe", b);
     }
     function finale(t) {
       if (t < T.art) {
-        fillAll("#000");
+        fillAll("#000000");
         ctx.globalAlpha = 0.5;
         drawCut(imgs.cut, 1.2);
         ctx.globalAlpha = 1;
@@ -1047,7 +1047,7 @@ export default function Intro({ cue = null, theme = null }) {
 
     function draw(t) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fillAll("#0b0000");
+      fillAll("#00040b");
       if (t < T.red) {
         ink(t);
       } else if (t < T.collage) {
@@ -1062,7 +1062,7 @@ export default function Intro({ cue = null, theme = null }) {
       } else if (t < T.black) {
         collage(t);
       } else if (t < T.redIn) {
-        fillAll("#000");
+        fillAll("#000000");
       } else if (t < T.giant) {
         attack(t);
       } else if (t < T.red2) {

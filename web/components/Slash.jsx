@@ -1,7 +1,8 @@
 // Potongan teks majalah: kotak miring + teks italic tegak (inner di-unskew supaya terbaca di layar kecil).
 const TONES = {
   w: "bg-fg text-bg", // hitam di putih / putih di hitam, ikut tema
-  r: "bg-red text-[#f5f5f5]", // putih di merah
+  r: "bg-red text-[#ecf3fe]", // putih di merah
+  c: "bg-[#2fd9ff] text-[#061a44]", // cyan es, teks navy
   k: "bg-bg text-fg border-[3px] border-fg", // outline
 };
 

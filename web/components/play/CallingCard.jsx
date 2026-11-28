@@ -55,21 +55,21 @@ function wrap(ctx, text, maxW, size) {
 function draw(canvas, name, msg) {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#0f0f0f";
+  ctx.fillStyle = "#050a15";
   ctx.fillRect(0, 0, W, H);
-  poly(ctx, [[W * 0.42, 0], [W, 0], [W, H * 0.72], [W * 0.82, H], [W * 0.66, H * 0.55], [W * 0.54, H * 0.36]], "#dc0000");
-  poly(ctx, [[0, H * 0.7], [W * 0.26, H * 0.58], [W * 0.2, H * 0.82], [W * 0.1, H]], "#f5f5f5");
-  poly(ctx, [[W * 0.84, H * 0.08], [W * 0.96, H * 0.02], [W * 0.92, H * 0.3]], "#f5f5f5");
+  poly(ctx, [[W * 0.42, 0], [W, 0], [W, H * 0.72], [W * 0.82, H], [W * 0.66, H * 0.55], [W * 0.54, H * 0.36]], "#004dd1");
+  poly(ctx, [[0, H * 0.7], [W * 0.26, H * 0.58], [W * 0.2, H * 0.82], [W * 0.1, H]], "#ecf3fe");
+  poly(ctx, [[W * 0.84, H * 0.08], [W * 0.96, H * 0.02], [W * 0.92, H * 0.3]], "#ecf3fe");
 
   let y = 50;
-  y += slash(ctx, "PESAN UNTUKMU", 56, y, 54, "#f5f5f5", "#0f0f0f", -1.5) + 16;
-  y += slash(ctx, `TO: ${(name || "???").toUpperCase().slice(0, 24)}`, 70, y, 38, "#dc0000", "#f5f5f5", 1) + 22;
+  y += slash(ctx, "PESAN UNTUKMU", 56, y, 54, "#ecf3fe", "#050a15", -1.5) + 16;
+  y += slash(ctx, `TO: ${(name || "???").toUpperCase().slice(0, 24)}`, 70, y, 38, "#004dd1", "#ecf3fe", 1) + 22;
 
   const lines = wrap(ctx, (msg || "Your heart will be mine.").toUpperCase(), 640, 34);
   lines.forEach((l, i) => {
-    y += slash(ctx, l, 60 + (i % 2) * 24, y, 34, i % 2 ? "#f5f5f5" : "#0f0f0f", i % 2 ? "#0f0f0f" : "#f5f5f5", i % 2 ? 0.8 : -0.6) + (i % 2 ? 8 : 10);
+    y += slash(ctx, l, 60 + (i % 2) * 24, y, 34, i % 2 ? "#ecf3fe" : "#050a15", i % 2 ? "#050a15" : "#ecf3fe", i % 2 ? 0.8 : -0.6) + (i % 2 ? 8 : 10);
   });
-  slash(ctx, "— VASSELL ENHA ATTHAYYA", 56, H - 78, 28, "#dc0000", "#f5f5f5", -1);
+  slash(ctx, "— VASSELL ENHA ATTHAYYA", 56, H - 78, 28, "#004dd1", "#ecf3fe", -1);
 }
 
 export default function CallingCard() {
@@ -129,7 +129,7 @@ export default function CallingCard() {
           <textarea className={field} rows={3} value={msg} maxLength={90} onChange={(e) => setMsg(e.target.value)} placeholder="Tulis pesanmu" />
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={download} aria-label="Unduh kartu sebagai PNG" className={`${btn} bg-red text-[#f5f5f5] hover:bg-fg hover:text-bg`}>
+          <button type="button" onClick={download} aria-label="Unduh kartu sebagai PNG" className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg`}>
             <span className="inline-block skew-x-12">Download PNG</span>
           </button>
           {canShare && (

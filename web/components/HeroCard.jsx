@@ -171,8 +171,8 @@ export default function HeroCard({ name, role }) {
   return (
     <div ref={stage} className="lanyard-stage">
       <svg className="lanyard-svg" aria-hidden="true">
-        <path ref={strapEdge} fill="none" stroke="#0f0f0f" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
-        <path ref={strap} fill="none" stroke="#dc0000" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={strapEdge} fill="none" stroke="#050a15" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={strap} fill="none" stroke="#004dd1" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div ref={holder} className="lanyard-holder">
         <span className="lanyard-clip" aria-hidden="true" />
@@ -196,7 +196,7 @@ export default function HeroCard({ name, role }) {
                   <span>taruh foto di web/public/foto.jpg</span>
                 </div>
               ) : (
-                <img ref={photo} src="/foto.jpg" alt={`Foto ${name}`} draggable={false} onError={() => setNoPhoto(true)} />
+                <img ref={photo} src="/foto-blue.jpg" alt={`Foto ${name}`} draggable={false} onError={() => setNoPhoto(true)} />
               )}
             </div>
             <div className="hc-info">
@@ -210,13 +210,13 @@ export default function HeroCard({ name, role }) {
           {/* BELAKANG */}
           <div className="hc-face hc-back" aria-hidden="true">
             <svg viewBox="0 0 200 150" className="hc-hat">
-              <g stroke="#f5f5f5" strokeWidth="5" strokeLinejoin="round">
-                <path d="M18 104c30 16 134 16 164-2l-10-12c-36 12-108 12-144 2z" fill="#dc0000" />
-                <path d="M52 92 62 30c24-10 56-10 78 2l8 58c-28 10-68 10-96 2z" fill="#dc0000" />
-                <path d="M54 80c28 9 62 9 92-1l2 13c-28 10-68 10-96 2z" fill="#0f0f0f" />
+              <g stroke="#ecf3fe" strokeWidth="5" strokeLinejoin="round">
+                <path d="M18 104c30 16 134 16 164-2l-10-12c-36 12-108 12-144 2z" fill="#004dd1" />
+                <path d="M52 92 62 30c24-10 56-10 78 2l8 58c-28 10-68 10-96 2z" fill="#004dd1" />
+                <path d="M54 80c28 9 62 9 92-1l2 13c-28 10-68 10-96 2z" fill="#050a15" />
               </g>
-              <path d="M150 34c16-14 34-10 38 4-10-4-18 2-22 12-2-8-8-14-16-16z" fill="#f5f5f5" />
-              <path d="M70 112c10 14 40 22 62 2-8 20-22 30-36 32-12-4-22-16-26-34z" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
+              <path d="M150 34c16-14 34-10 38 4-10-4-18 2-22 12-2-8-8-14-16-16z" fill="#ecf3fe" />
+              <path d="M70 112c10 14 40 22 62 2-8 20-22 30-36 32-12-4-22-16-26-34z" fill="#ecf3fe" stroke="#050a15" strokeWidth="3" />
             </svg>
             <p className="hc-take">
               <span>Hire</span> <span>Me</span>

@@ -18,7 +18,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label="Ganti tema terang atau gelap"
       title="Ganti tema"
-      className="grid h-11 w-11 shrink-0 -skew-x-12 place-items-center bg-red text-[#f5f5f5] transition-colors duration-100 hover:bg-fg hover:text-bg"
+      className="grid h-11 w-11 shrink-0 -skew-x-12 place-items-center bg-[#2fd9ff] text-[#061a44] transition-colors duration-100 hover:bg-[#eaf2ff]"
     >
       <span className="skew-x-12">
         <IconSun className="hidden dark:block" />

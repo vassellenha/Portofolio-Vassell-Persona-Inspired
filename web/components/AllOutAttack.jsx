@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { isSfxOn } from "../lib/sfx";
 
 const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
-const RED = "#f40000";
+const RED = "#0055e8";
 const TAU = Math.PI * 2;
 // Garis waktu (detik) — selisihnya sama dengan bagian "attack" di opening,
 // jadi potongan public/sfx/intro.mp3 mulai detik 2.396 pas dengan gambarnya.
@@ -51,7 +51,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
     let closed = false;
 
     const img = new Image();
-    img.src = "/oc-cut.webp";
+    img.src = "/oc-cut-blue.webp";
 
     function build() {
       const r = rng(91);
@@ -166,7 +166,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
         head = p;
         ang = a;
       }
-      ctx.fillStyle = ctx.strokeStyle = "#060000";
+      ctx.fillStyle = ctx.strokeStyle = "#000206";
       ctx.beginPath();
       L.concat(Rr.reverse()).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
       ctx.closePath();
@@ -205,7 +205,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       const r = rng(f.seed);
       const grow = easeOut(clamp(k / 0.3));
       const thin = 1 - easeIn(k);
-      ctx.strokeStyle = "#ffe340";
+      ctx.strokeStyle = "#46e0ff";
       ctx.lineCap = "round";
       ctx.lineWidth = Math.max(1, 2.2 * U * thin);
       const n = f.strong ? 12 : 7;
@@ -227,7 +227,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
           ctx.stroke();
         }
       }
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#ffffff";
       star(f.x, f.y, f.L * (0.35 + 0.65 * grow), f.L * 0.075 * thin + 1, f.rot, f.six);
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.L * 0.1 * thin + 2, 0, TAU);
@@ -244,7 +244,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       ctx.translate(Math.sin(t * 131) * sh * H * 0.016, Math.cos(t * 113) * sh * H * 0.016);
       fillAll(RED);
       const r = rng(Math.floor(t * 12) + 7);
-      ctx.strokeStyle = "#ffd91f";
+      ctx.strokeStyle = "#25dbff";
       ctx.lineWidth = 1.6 * U;
       for (let i = 0; i < 2; i++) {
         const skip = r() < 0.4;
@@ -264,8 +264,8 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       if (t < T.white) {
         attack(t);
         const k = easeIn(seg(t, T.giant, T.white));
-        ctx.fillStyle = "#fff";
-        ctx.strokeStyle = "#fff";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = lerp(6 * U, D * 0.4, k);
         ctx.beginPath();
         ctx.arc(W * 0.42, H * 0.46, lerp(H * 0.3, D * 0.9, k), 0, TAU);
@@ -273,14 +273,14 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
         star(W * 0.42, H * 0.46, lerp(H * 0.6, D * 3, k), lerp(H * 0.08, D * 1.4, k), 0.55, false);
         return;
       }
-      fillAll("#fff");
+      fillAll("#ffffff");
       if (t < T.rstar) return;
       const k = easeIn(seg(t, T.rburst, T.red2));
       const R = lerp(H * 0.17, D * 2.6, k);
       const rot = -0.5 + k * 0.5;
       const x = lerp(W * 0.62, W * 0.5, k);
-      petalStar(x, H * 0.5, R * 1.09, rot, "#ffd61f");
-      petalStar(x, H * 0.5, R * 1.045, rot, "#ff7a00");
+      petalStar(x, H * 0.5, R * 1.09, rot, "#25dbff");
+      petalStar(x, H * 0.5, R * 1.045, rot, "#05d5ff");
       petalStar(x, H * 0.5, R, rot, RED);
     }
     function slab(text, x, y, px, bg, fg, rot, k) {
@@ -307,7 +307,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       ctx.translate(Math.sin(t * 140) * sh, Math.cos(t * 120) * sh);
       fillAll(RED);
       // pita hitam miring + serpihan
-      ctx.fillStyle = "#070000";
+      ctx.fillStyle = "#000307";
       ctx.beginPath();
       ctx.moveTo(-W * 0.1, H * 0.86);
       ctx.lineTo(W * 1.1, H * 0.52);
@@ -319,8 +319,8 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       ctx.lineTo(W * 0.3, 0);
       ctx.lineTo(W * 0.12, H * 0.2);
       ctx.fill();
-      petalStar(W * 0.9, H * 0.14, H * 0.11, 0.3 + t * 0.4, "#070000");
-      petalStar(W * 0.08, H * 0.7, H * 0.06, -0.2 - t * 0.5, "#fff");
+      petalStar(W * 0.9, H * 0.14, H * 0.11, 0.3 + t * 0.4, "#000307");
+      petalStar(W * 0.08, H * 0.7, H * 0.06, -0.2 - t * 0.5, "#ffffff");
       // potret
       if (img.complete && img.naturalWidth) {
         const portrait = W < H;
@@ -336,16 +336,16 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       const y0 = H * (portrait ? 0.16 : 0.3);
       const k1 = easeOut(seg(t, T.pose + 0.05, T.pose + 0.3));
       const k2 = easeOut(seg(t, T.pose + 0.15, T.pose + 0.4));
-      slab(title.toUpperCase(), x0, y0, px, "#fff", "#0a0a0a", -0.07, k1);
+      slab(title.toUpperCase(), x0, y0, px, "#ffffff", "#03060e", -0.07, k1);
       lines.forEach((ln, i) => {
         const kk = easeOut(seg(t, T.pose + 0.25 + i * 0.1, T.pose + 0.5 + i * 0.1));
-        slab(String(ln).toUpperCase(), x0 + px * 0.3 * (i + 1), y0 + px * 1.32 * (i + 1), px * (i ? 0.48 : 0.74), i ? "#fff" : "#070000", i ? "#0a0a0a" : "#fff", -0.07, i ? kk : k2);
+        slab(String(ln).toUpperCase(), x0 + px * 0.3 * (i + 1), y0 + px * 1.32 * (i + 1), px * (i ? 0.48 : 0.74), i ? "#ffffff" : "#000307", i ? "#03060e" : "#ffffff", -0.07, i ? kk : k2);
       });
       const a = seg(t, T.pose + 0.9, T.pose + 1.2) * (0.55 + 0.45 * Math.sin(t * 6));
       if (a > 0) {
         ctx.globalAlpha = a;
         ctx.font = `italic 900 ${Math.max(11, px * 0.2)}px ${FONT}`;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#ffffff";
         ctx.fillText("KLIK UNTUK LANJUT", x0, portrait ? y0 + px * 4.3 : H * 0.95);
         ctx.globalAlpha = 1;
       }

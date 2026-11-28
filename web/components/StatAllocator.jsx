@@ -48,7 +48,7 @@ export default function StatAllocator({ stats }) {
                       <span
                         key={fx.n}
                         aria-hidden="true"
-                        className="rank-up -skew-x-12 bg-red px-2 py-0.5 text-xs text-[#f5f5f5]"
+                        className="rank-up -skew-x-12 bg-red px-2 py-0.5 text-xs text-[#ecf3fe]"
                       >
                         <span className="inline-block skew-x-12">LEVEL UP!</span>
                       </span>

@@ -8,12 +8,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { playSfx } from "../lib/sfx";
 
 const DAGGER = `<svg viewBox="0 0 60 220" width="60" height="220" aria-hidden="true">
-  <g stroke="#0b0b0b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-    <circle cx="30" cy="16" r="11" fill="#f5f5f5"/>
-    <path d="M23 26h14l-2 58H25z" fill="#f5f5f5"/>
+  <g stroke="#04070f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="30" cy="16" r="11" fill="#ecf3fe"/>
+    <path d="M23 26h14l-2 58H25z" fill="#ecf3fe"/>
     <path d="M24 38l12 7M24 50l12 7M24 62l12 7M25 74l10 6" fill="none" stroke-width="3"/>
-    <path d="M4 80c8-6 16 4 26 4s18-10 26-4c-3 9-12 14-26 14S7 89 4 80z" fill="#f5f5f5"/>
-    <path d="M21 94h18l-9 124z" fill="#f5f5f5"/>
+    <path d="M4 80c8-6 16 4 26 4s18-10 26-4c-3 9-12 14-26 14S7 89 4 80z" fill="#ecf3fe"/>
+    <path d="M21 94h18l-9 124z" fill="#ecf3fe"/>
     <path d="M30 98v104" fill="none" stroke-width="2.5"/>
   </g>
 </svg>`;
@@ -42,7 +42,7 @@ function blob(seed) {
     const dist = 95 + r() * 90;
     return `<circle cx="${(Math.cos(a) * dist).toFixed(1)}" cy="${(Math.sin(a) * dist).toFixed(1)}" r="${(4 + r() * 11).toFixed(1)}"/>`;
   }).join("");
-  return `<svg class="nf-splat" viewBox="-200 -200 400 400" width="400" height="400" aria-hidden="true"><g fill="#dc0000"><path d="${d}"/>${drops}</g></svg>`;
+  return `<svg class="nf-splat" viewBox="-200 -200 400 400" width="400" height="400" aria-hidden="true"><g fill="#004dd1"><path d="${d}"/>${drops}</g></svg>`;
 }
 
 export default function NavFx() {

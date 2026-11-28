@@ -95,7 +95,7 @@ export default async function ProjekDetail({ params }) {
             href={h.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center gap-2 -skew-x-12 bg-red px-5 py-3 text-sm font-black uppercase italic tracking-tighter text-[#f5f5f5] transition-opacity hover:opacity-90"
+            className="mt-8 inline-flex items-center gap-2 -skew-x-12 bg-red px-5 py-3 text-sm font-black uppercase italic tracking-tighter text-[#ecf3fe] transition-opacity hover:opacity-90"
           >
             <span className="inline-flex skew-x-12 items-center gap-2">
               <IconGithub width={16} height={16} /> Lihat Kode di GitHub

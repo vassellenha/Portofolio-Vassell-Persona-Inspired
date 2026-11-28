@@ -113,12 +113,12 @@ export default function GlassContact({ children }) {
     // ---------- gambar ----------
     function pane() {
       const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, "#f0111c");
-      g.addColorStop(0.55, "#d3000f");
-      g.addColorStop(1, "#9c000c");
+      g.addColorStop(0, "#005af4");
+      g.addColorStop(0.55, "#0049c8");
+      g.addColorStop(1, "#00399c");
       ctx.fillStyle = g;
       ctx.fillRect(-10, -10, W + 20, H + 20);
-      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.fillStyle = "rgba(255, 255, 255,0.1)";
       [
         [0.1, 0.1],
         [0.5, 0.05],
@@ -132,7 +132,7 @@ export default function GlassContact({ children }) {
         ctx.closePath();
         ctx.fill();
       });
-      ctx.strokeStyle = "#0f0f0f";
+      ctx.strokeStyle = "#050a15";
       ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, W - 6, H - 6);
     }
@@ -146,9 +146,9 @@ export default function GlassContact({ children }) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `900 ${fs}px ${fam()}`;
-      ctx.fillStyle = "#0f0f0f";
+      ctx.fillStyle = "#050a15";
       ctx.fillText("PECAHKAN KACA", 5, 5);
-      ctx.fillStyle = "#f5f5f5";
+      ctx.fillStyle = "#ecf3fe";
       ctx.fillText("PECAHKAN KACA", 0, 0);
       ctx.font = `900 ${Math.max(12, fs * 0.28)}px ${fam()}`;
       ctx.fillText("KLIK / KETUK 3×  •  KONTAK ADA DI BALIKNYA", 0, fs * 0.85);
@@ -159,7 +159,7 @@ export default function GlassContact({ children }) {
       for (let i = 0; i < NEED; i++) {
         ctx.save();
         ctx.transform(1, 0, -0.3, 1, 0, 0);
-        ctx.fillStyle = i < S.hits ? "#f5f5f5" : "rgba(15,15,15,0.7)";
+        ctx.fillStyle = i < S.hits ? "#ecf3fe" : "rgba(5, 10, 21,0.7)";
         ctx.fillRect(22 + i * 26 + 8, H - 34, 18, 12);
         ctx.restore();
       }
@@ -179,8 +179,8 @@ export default function GlassContact({ children }) {
         }
       };
       [
-        ["rgba(255,255,255,0.28)", 1, 1.2],
-        ["#150000", 0, 2.2],
+        ["rgba(255, 255, 255,0.28)", 1, 1.2],
+        ["#000815", 0, 2.2],
       ].forEach(([col, off, w]) => {
         ctx.save();
         ctx.translate(off, off);
@@ -230,7 +230,7 @@ export default function GlassContact({ children }) {
       S.pulses.forEach((p) => {
         const k = (t - p.t) / 0.35;
         ctx.globalAlpha = 1 - k;
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 8 * (1 - k) + 1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, easeOut(k) * Math.min(W, H) * 0.35, 0, TAU);
@@ -248,8 +248,8 @@ export default function GlassContact({ children }) {
         ctx.save();
         ctx.translate(c.x, c.y);
         ctx.rotate(c.rot);
-        ctx.fillStyle = "#c2000e";
-        ctx.strokeStyle = "#150000";
+        ctx.fillStyle = "#0044b8";
+        ctx.strokeStyle = "#000815";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(-c.r, c.r * 0.6);
@@ -278,7 +278,7 @@ export default function GlassContact({ children }) {
         ctx.closePath();
         ctx.fillStyle = `hsl(355 96% ${s.shade}%)`;
         ctx.fill();
-        ctx.strokeStyle = "#150000";
+        ctx.strokeStyle = "#000815";
         ctx.lineWidth = 2.4;
         ctx.lineJoin = "round";
         ctx.stroke();
@@ -287,7 +287,7 @@ export default function GlassContact({ children }) {
 
       if (age >= 0 && age < 0.16) {
         ctx.globalAlpha = 1 - age / 0.16;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(-10, -10, W + 20, H + 20);
         ctx.globalAlpha = 1;
       }

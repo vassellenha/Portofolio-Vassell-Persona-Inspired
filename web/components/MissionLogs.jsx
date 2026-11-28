@@ -14,18 +14,18 @@ const XP_KIND = { internship: "Magang", competition: "Kompetisi", photo: "Dokume
 // Van orisinal (tampak samping, menghadap kanan)
 const Van = () => (
   <svg viewBox="0 0 84 52" width="84" height="52" aria-hidden="true" focusable="false">
-    <g stroke="#f5f5f5" strokeWidth="2.5" strokeLinejoin="round">
-      <path d="M4 38V14c0-3 2-5 5-5h42c3 0 5 1 7 4l8 11 10 3c3 1 4 3 4 6v5H4z" fill="#dc0000" />
-      <path d="M48 14h4l8 11H48z" fill="#0b0b0b" />
-      <path d="M10 14h14v9H10zM28 14h14v9H28z" fill="#0b0b0b" />
+    <g stroke="#ecf3fe" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M4 38V14c0-3 2-5 5-5h42c3 0 5 1 7 4l8 11 10 3c3 1 4 3 4 6v5H4z" fill="#004dd1" />
+      <path d="M48 14h4l8 11H48z" fill="#04070f" />
+      <path d="M10 14h14v9H10zM28 14h14v9H28z" fill="#04070f" />
     </g>
-    <path d="M4 30h76" stroke="#0b0b0b" strokeWidth="4" />
-    <path d="M74 31h5v4h-5z" fill="#ffd400" />
-    <g fill="#0b0b0b" stroke="#f5f5f5" strokeWidth="2.5">
+    <path d="M4 30h76" stroke="#04070f" strokeWidth="4" />
+    <path d="M74 31h5v4h-5z" fill="#05d5ff" />
+    <g fill="#04070f" stroke="#ecf3fe" strokeWidth="2.5">
       <circle className="ml-wheel" cx="22" cy="40" r="8" />
       <circle className="ml-wheel" cx="62" cy="40" r="8" />
     </g>
-    <g fill="#f5f5f5">
+    <g fill="#ecf3fe">
       <circle cx="22" cy="40" r="2.5" />
       <circle cx="62" cy="40" r="2.5" />
     </g>
@@ -232,7 +232,7 @@ export default function MissionLogs({ items }) {
 
         {items.map((e, i) => {
           const Icon = XP_ICON[e.kind] ?? IconBriefcase;
-          const no = String(i + 1).padStart(2, "0");
+          const no = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][i] ?? String(i + 1);
           const on = !armed || i <= shown;
           return (
             <li key={i} className={`wx-row ${i % 2 ? "is-alt" : ""} ${on ? "is-shown" : ""}`}>
@@ -258,7 +258,7 @@ export default function MissionLogs({ items }) {
                   </div>
                   <h4 className="relative mt-4 font-display text-xl font-black uppercase italic leading-[1.05] tracking-tighter sm:text-2xl">{e.role}</h4>
                   <p className="relative mt-2">
-                    <span className="inline-block -skew-x-12 bg-red px-2 py-1 text-xs font-black tracking-tight text-[#f5f5f5] sm:text-sm">
+                    <span className="inline-block -skew-x-12 bg-red px-2 py-1 text-xs font-black tracking-tight text-[#ecf3fe] sm:text-sm">
                       <span className="inline-block skew-x-12">{e.org}</span>
                     </span>
                   </p>

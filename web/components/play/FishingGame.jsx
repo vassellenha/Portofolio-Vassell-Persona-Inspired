@@ -62,7 +62,7 @@ function write(key, v) {
 const FishIcon = ({ className }) => (
   <svg viewBox="0 0 64 32" className={className} aria-hidden="true" focusable="false">
     <path d="M2 16c8-10 22-14 36-8 5 2 9 5 12 8l12-9v18l-12-9c-3 3-7 6-12 8-14 6-28 2-36-8z" fill="currentColor" />
-    <circle cx="14" cy="13" r="2.4" fill="#0b0b0b" />
+    <circle cx="14" cy="13" r="2.4" fill="#04070f" />
   </svg>
 );
 
@@ -394,22 +394,22 @@ export default function FishingGame() {
 
       {/* kolam */}
       <div ref={pondRef} className={`fish-pond relative mt-4 overflow-hidden border-[3px] border-fg ${tut >= 0 ? "h-[23rem]" : "h-64 sm:h-80"} ${fighting ? "is-fight" : ""}`}>
-        {hurt > 0 && fighting && <span key={hurt} aria-hidden="true" className="flash-red pointer-events-none absolute inset-0 z-[4] bg-[#dc0000]" />}
+        {hurt > 0 && fighting && <span key={hurt} aria-hidden="true" className="flash-red pointer-events-none absolute inset-0 z-[4] bg-[#004dd1]" />}
         <span aria-hidden="true" className="fish-date">
           <b>Kolam</b> Pemancingan
         </span>
 
         {/* pemancing + joran + tali */}
         <svg className="fish-scene" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {live && <line ref={lineRef} x1="13" y1="38" x2="52" y2="26" stroke="#f5f5f5" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />}
+          {live && <line ref={lineRef} x1="13" y1="38" x2="52" y2="26" stroke="#ecf3fe" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />}
         </svg>
         <svg className="fish-angler" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
-          <path d="M0 132h78l8 18H0z" fill="#070707" />
-          <path d="M14 132c-2-22 4-40 20-44l16 2c10 6 12 22 10 42z" fill="#0b0b0b" />
-          <circle cx="42" cy="72" r="13" fill="#0b0b0b" />
-          <path d="M30 66c2-12 22-14 26-2-8-4-18-3-26 2z" fill="#dc0000" />
-          <path d="M52 100l22-14 3 5-20 17z" fill="#0b0b0b" />
-          <path className={live ? "fish-rod is-live" : "fish-rod"} d="M70 92L112 4" stroke="#f5f5f5" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          <path d="M0 132h78l8 18H0z" fill="#02040a" />
+          <path d="M14 132c-2-22 4-40 20-44l16 2c10 6 12 22 10 42z" fill="#04070f" />
+          <circle cx="42" cy="72" r="13" fill="#04070f" />
+          <path d="M30 66c2-12 22-14 26-2-8-4-18-3-26 2z" fill="#004dd1" />
+          <path d="M52 100l22-14 3 5-20 17z" fill="#04070f" />
+          <path className={live ? "fish-rod is-live" : "fish-rod"} d="M70 92L112 4" stroke="#ecf3fe" strokeWidth="2.6" strokeLinecap="round" fill="none" />
         </svg>
 
         {fighting && (
@@ -444,15 +444,15 @@ export default function FishingGame() {
         )}
 
         {phase === "idle" && (
-          <p className="absolute inset-0 z-[2] grid place-items-center px-6 text-center text-sm font-black uppercase italic tracking-tighter text-[#f5f5f5]">
-            <span className="-skew-x-12 bg-[#0a0a0a] px-4 py-2">
+          <p className="absolute inset-0 z-[2] grid place-items-center px-6 text-center text-sm font-black uppercase italic tracking-tighter text-[#ecf3fe]">
+            <span className="-skew-x-12 bg-[#03060e] px-4 py-2">
               <span className="inline-block skew-x-12">Lempar kail, tunggu tanda “!”, lalu tarik.</span>
             </span>
           </p>
         )}
         {phase === "lost" && (
           <p className="absolute inset-0 z-[2] grid place-items-center">
-            <span className="pop -skew-x-12 bg-[#0a0a0a] px-4 py-2 font-display text-2xl font-black uppercase italic tracking-tighter text-[#f5f5f5] sm:text-4xl">
+            <span className="pop -skew-x-12 bg-[#03060e] px-4 py-2 font-display text-2xl font-black uppercase italic tracking-tighter text-[#ecf3fe] sm:text-4xl">
               Lepas…
             </span>
           </p>
@@ -467,9 +467,9 @@ export default function FishingGame() {
                 <small>cm</small>
                 {(result.record || result.fresh) && <em>{result.fresh ? "Baru!" : "Rekor!"}</em>}
               </p>
-              <p className="mt-3 inline-block -skew-x-12 bg-[#0a0a0a] px-4 py-1.5 text-sm font-black uppercase italic tracking-tighter text-[#f5f5f5] sm:text-base">
+              <p className="mt-3 inline-block -skew-x-12 bg-[#03060e] px-4 py-1.5 text-sm font-black uppercase italic tracking-tighter text-[#ecf3fe] sm:text-base">
                 <span className="inline-block skew-x-12">
-                  Dapat <span className="text-[#ff2a1a]">{result.name}</span>!
+                  Dapat <span className="text-[#0c65ff]">{result.name}</span>!
                 </span>
               </p>
             </div>
@@ -528,7 +528,7 @@ export default function FishingGame() {
                 </button>
                 <span className="flex gap-2">
                   {tut > 0 && (
-                    <button type="button" onClick={() => setTut(tut - 1)} className="-skew-x-12 border-2 border-[#f5f5f5] px-3 py-1.5 text-xs font-black uppercase italic tracking-tighter">
+                    <button type="button" onClick={() => setTut(tut - 1)} className="-skew-x-12 border-2 border-[#ecf3fe] px-3 py-1.5 text-xs font-black uppercase italic tracking-tighter">
                       <span className="inline-block skew-x-12">◀ Balik</span>
                     </button>
                   )}
@@ -536,7 +536,7 @@ export default function FishingGame() {
                     type="button"
                     autoFocus
                     onClick={() => (tut + 1 < STEPS.length ? (setTut(tut + 1), playSfx("click")) : closeTut())}
-                    className="-skew-x-12 bg-[#dc0000] px-4 py-1.5 text-xs font-black uppercase italic tracking-tighter text-[#f5f5f5]"
+                    className="-skew-x-12 bg-[#004dd1] px-4 py-1.5 text-xs font-black uppercase italic tracking-tighter text-[#ecf3fe]"
                   >
                     <span className="inline-block skew-x-12">{tut + 1 < STEPS.length ? "Lanjut ▶" : "Paham, mulai!"}</span>
                   </button>
@@ -558,7 +558,7 @@ export default function FishingGame() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {!live && phase !== "attack" && (
-          <button type="button" onClick={cast} disabled={tut >= 0} className={`${btn} bg-red text-[#f5f5f5] hover:bg-fg hover:text-bg disabled:opacity-40`}>
+          <button type="button" onClick={cast} disabled={tut >= 0} className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg disabled:opacity-40`}>
             <span className="inline-block skew-x-12">{phase === "idle" ? "Lempar kail" : "Lempar lagi"}</span>
           </button>
         )}
@@ -573,7 +573,7 @@ export default function FishingGame() {
               onClick={pull}
               disabled={phase === "waiting"}
               aria-label="Pull! (Space atau Enter)"
-              className={`${btn} min-w-36 touch-manipulation bg-red text-[#f5f5f5] hover:bg-fg hover:text-bg disabled:opacity-40`}
+              className={`${btn} min-w-36 touch-manipulation bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg disabled:opacity-40`}
             >
               <span className="inline-block skew-x-12">{phase === "waiting" ? "Tunggu…" : "Pull!!"}</span>
             </button>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Vassell Enha Atthayya — Full Stack Developer" width="100%"/>
+<img src="assets/hero.svg" alt="Vassell Enha Atthayya - Full Stack Developer" width="100%"/>
 
 <br/>
 
@@ -18,7 +18,7 @@
 
 ## ◣ What is this?
 
-Portofolio **Vassell Enha Atthayya** (*Marcell*) — Full Stack Developer, Telkom University — Sistem Informasi.
+Portofolio **Vassell Enha Atthayya** (*Marcell*) - Full Stack Developer, Telkom University - Sistem Informasi.
 Konten dibuat formal dan profesional, sementara antarmukanya meminjam gaya visual **Persona 5**: kotak miring, merah-hitam-putih, menu perintah berbentuk kipas, intro kaca pecah, dan **Jukebox** dengan musik original (Suno).
 
 > _Membangun aplikasi web yang rapi, andal, dan mudah digunakan._
@@ -59,11 +59,11 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 | Proyek | Status | Deskripsi | Teknologi |
 |---|---|---|---|
 | **Enterprise Helpdesk 2.0 & E.V.A** | `SELESAI` | Sistem tiket helpdesk internal PT Adhi Karya + asisten virtual E.V.A (magang KPPM, Biro TI) | Next.js, Node.js, REST API, Tailwind CSS |
-| **AMANIN** | `BERJALAN` | Asisten AI anti-scam untuk melindungi masyarakat dari penipuan digital — RISE 2026 Business Plan Competition | AI Assistant, Business Plan, JavaScript |
+| **AMANIN** | `BERJALAN` | Asisten AI anti-scam untuk melindungi masyarakat dari penipuan digital - RISE 2026 Business Plan Competition | AI Assistant, Business Plan, JavaScript |
 | **Pharvia** | `BERJALAN` | Platform digital pharmaceutical take-back: mengembalikan obat sisa/kedaluwarsa dengan aman | Web Platform, HTML |
 | **KWU-BRREAD** | `BERJALAN` | Aplikasi manajemen toko roti all-in-one: storefront & keranjang online, sinkronisasi stok MRP, analitik penjualan (best seller & tren), buku kas dengan ekspor Excel, serta akses berbasis peran. | Laravel, Blade |
 | **Catch & Clash** | `BERJALAN` | Game multiplayer Roblox: pemain memancing, bertarung, dan mengumpulkan ikan unik dengan berbagai senjata, lalu bertanding PvP melawan pemain lain. | Roblox, Python, Lua |
-| **Portfolio** | `SELESAI` | Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 5, tanpa library animasi | Next.js, Express, Tailwind CSS, Vercel |
+| **Portfolio** | `SELESAI` | Situs portofolio pribadi yang sedang kamu lihat - ringan, bertema Persona 3, tanpa library animasi | Next.js, Express, Tailwind CSS, Vercel |
 
 </details>
 
@@ -74,7 +74,7 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 | Peran | Nama |
 |---|---|
 | **Dosen Pembimbing** | [EDIT] Nama Dosen Pembimbing |
-| **Supervisor — Biro TI Adhi Karya** | [EDIT] Nama Supervisor Lapangan |
+| **Supervisor - Biro TI Adhi Karya** | [EDIT] Nama Supervisor Lapangan |
 | **Mentor** | [EDIT] Nama Mentor |
 | **Rekan Tim AMANIN / Pharvia** | [EDIT] Nama Rekan Tim |
 
@@ -91,30 +91,30 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 
 ## ◣ Pengalaman
 
-- **Fullstack Developer — Intern (KPPM)** — PT Adhi Karya (Persero) Tbk — Biro Teknologi Informasi _(Juni 2026 – September 2026 (4 bulan))_
-- **Peserta — RISE 2026 Business Plan Competition** — Tim AMANIN _(2026)_
-- **Lead Photographer — WebVenture (Divisi PDD)** — Himpunan Mahasiswa Sistem Informasi (HIMSI) — Jakarta _(April 2025 – Oktober 2025 (7 bulan))_
-- **Research and Development Staff** — Himpunan Mahasiswa Sistem Informasi (HIMSI) — Jakarta _(Januari 2024 – Oktober 2025 (1 tahun 10 bulan))_
-- **Lead Photographer — Ramadhan Berbagi** — Kegiatan sosial kampus _(Maret 2024 – April 2024 (2 bulan))_
-- **Asisten Praktikum — Sistem Enterprise (SAP)** — Telkom University — Prodi S1 Sistem Informasi, Kampus Jakarta _(September 2024 – Februari 2025 (6 bulan))_
-- **Mahasiswa S1 Sistem Informasi** — Telkom University _(2023 – 2026)_
+- **Fullstack Developer - Intern (KPPM)** - PT Adhi Karya (Persero) Tbk - Biro Teknologi Informasi _(Juni 2026 – September 2026 (4 bulan))_
+- **Peserta - RISE 2026 Business Plan Competition** - Tim AMANIN _(2026)_
+- **Lead Photographer - WebVenture (Divisi PDD)** - Himpunan Mahasiswa Sistem Informasi (HIMSI) - Jakarta _(April 2025 – Oktober 2025 (7 bulan))_
+- **Research and Development Staff** - Himpunan Mahasiswa Sistem Informasi (HIMSI) - Jakarta _(Januari 2024 – Oktober 2025 (1 tahun 10 bulan))_
+- **Lead Photographer - Ramadhan Berbagi** - Kegiatan sosial kampus _(Maret 2024 – April 2024 (2 bulan))_
+- **Asisten Praktikum - Sistem Enterprise (SAP)** - Telkom University - Prodi S1 Sistem Informasi, Kampus Jakarta _(September 2024 – Februari 2025 (6 bulan))_
+- **Mahasiswa S1 Sistem Informasi** - Telkom University _(2023 – 2026)_
 
 ## ◣ Fitur interaktif
 
-- **Pembuka sinematik** — langsung diputar saat situs dibuka, kaca retak & pecah, serangan beruntun, lalu potret muncul tepat saat lagu masuk bagian puncak (canvas + SFX orisinal, sekali per sesi, bisa dilewati / tanpa suara)
-- **Stat Allocator** — alokasikan poin, naik level
-- **Menu cepat** — tekan `M` untuk menu perintah ala Persona
-- **Kartu nama lanyard** — kartu di Home tergantung di tali: tarik ke kiri-kanan untuk mengayun, klik untuk membalik (depan: foto & peran, belakang: "Hire Me")
-- **Playground** — mini-game & tools yang bisa dimainkan
-- **Jukebox** — shuffle, repeat, Media Session (kontrol dari lockscreen), preferensi tersimpan
-- **SFX** — efek suara Web Audio (klik, flip, buka panel), bisa dimatikan
-- **Dark / Light mode** — kontras hover diaudit di kedua tema
+- **Pembuka sinematik** - langsung diputar saat situs dibuka, kaca retak & pecah, serangan beruntun, lalu potret muncul tepat saat lagu masuk bagian puncak (canvas + SFX orisinal, sekali per sesi, bisa dilewati / tanpa suara)
+- **Stat Allocator** - alokasikan poin, naik level
+- **Menu cepat** - tekan `M` untuk menu perintah ala Persona
+- **Kartu nama lanyard** - kartu di Home tergantung di tali: tarik ke kiri-kanan untuk mengayun, klik untuk membalik (depan: foto & peran, belakang: "Hire Me")
+- **Playground** - mini-game & tools yang bisa dimainkan
+- **Jukebox** - shuffle, repeat, Media Session (kontrol dari lockscreen), preferensi tersimpan
+- **SFX** - efek suara Web Audio (klik, flip, buka panel), bisa dimatikan
+- **Dark / Light mode** - kontras hover diaudit di kedua tema
 
 ## ◣ Struktur
 
 ```
 .
-├── api/        Express 5 — membaca api/data/*.json (tanpa database)
+├── api/        Express 5 - membaca api/data/*.json (tanpa database)
 ├── web/        Next.js App Router + Tailwind 3 (fallback data di web/data)
 ├── scripts/    gen-readme.mjs · template · font untuk SVG
 ├── assets/     SVG animasi README (dibuat otomatis)
@@ -132,7 +132,7 @@ node dev.mjs           # api :4000 · web :3000
 
 ## ◣ Update README otomatis
 
-README ini **dibuat oleh generator** dari data proyek — jangan edit `README.md` langsung.
+README ini **dibuat oleh generator** dari data proyek - jangan edit `README.md` langsung.
 
 ```bash
 npm run readme   # regenerasi README.md + assets/*.svg

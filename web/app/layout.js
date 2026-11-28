@@ -13,7 +13,7 @@ import Intro from "../components/Intro";
 const fontExpose = localFont({ src: "./fonts/expose.woff2", variable: "--font-expose", display: "swap", weight: "400", preload: false });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://web-nu-wine-25.vercel.app";
-const DESC = "Portofolio Vassell Enha Atthayya (Marcell), Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 5.";
+const DESC = "Portofolio Vassell Enha Atthayya (Marcell), Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
 
 export const metadata = {
   metadataBase: new URL(SITE),
@@ -30,8 +30,8 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
+    { media: "(prefers-color-scheme: light)", color: "#ecf3fe" },
+    { media: "(prefers-color-scheme: dark)", color: "#061a44" },
   ],
 };
 
@@ -94,7 +94,7 @@ export default async function RootLayout({ children }) {
       <body className="min-h-screen bg-bg font-sans text-fg antialiased">
         <a
           href="#main"
-          className="absolute left-2 top-2 z-[60] -translate-y-20 bg-red px-4 py-2 font-black uppercase text-[#f5f5f5] focus:translate-y-0"
+          className="absolute left-2 top-2 z-[60] -translate-y-20 bg-red px-4 py-2 font-black uppercase text-[#ecf3fe] focus:translate-y-0"
         >
           Lewati ke konten
         </a>

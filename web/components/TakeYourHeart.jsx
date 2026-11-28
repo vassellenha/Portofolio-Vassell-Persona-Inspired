@@ -10,7 +10,7 @@ const SHARDS = Array.from({ length: 6 }, (_, i) => {
     dx: `${(i % 2 ? 1 : -1) * (30 + i * 8)}vw`,
     dy: `${i % 3 === 0 ? -80 : 80}vh`,
     r: `${(i % 2 ? 1 : -1) * (25 + i * 6)}deg`,
-    bg: i % 2 ? "#dc0000" : "#f5f5f5",
+    bg: i % 2 ? "#004dd1" : "#ecf3fe",
   };
 });
 
@@ -36,7 +36,7 @@ export default function TakeYourHeart({ onDone }) {
       aria-modal="true"
       aria-label="Tema rahasia"
       onClick={() => done.current()}
-      className="fixed inset-0 z-[300] grid place-items-center overflow-hidden bg-[#0f0f0f] text-[#f5f5f5]"
+      className="fixed inset-0 z-[300] grid place-items-center overflow-hidden bg-[#050a15] text-[#ecf3fe]"
     >
       <div className="relative text-center">
         <p
@@ -45,8 +45,8 @@ export default function TakeYourHeart({ onDone }) {
         >
           TEMA RAHASIA
         </p>
-        <p className="mt-6 text-sm font-black uppercase italic tracking-tighter text-[#dc0000] [text-shadow:0_0_0_#f5f5f5]">
-          <span className="bg-[#f5f5f5] px-3 py-1">Tema rahasia aktif — ulangi kode untuk mematikan</span>
+        <p className="mt-6 text-sm font-black uppercase italic tracking-tighter text-[#004dd1] [text-shadow:0_0_0_#ecf3fe]">
+          <span className="bg-[#ecf3fe] px-3 py-1">Tema rahasia aktif — ulangi kode untuk mematikan</span>
         </p>
       </div>
       {SHARDS.map((s, i) => (

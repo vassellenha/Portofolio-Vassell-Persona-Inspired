@@ -94,14 +94,14 @@ export default function CommandWheel({ onClose }) {
               <span aria-hidden="true" className={`cmd-shard absolute inset-0 translate-x-2 translate-y-1.5 transition-colors duration-100 ${active ? "bg-red" : "bg-red/70"}`} />
               <span
                 className={`cmd-bar relative block px-8 pb-2 pt-1.5 transition-colors duration-100 ${
-                  active ? "bg-[#f5f5f5] text-[#0f0f0f]" : "bg-[#0f0f0f] text-[#f5f5f5]"
+                  active ? "bg-[#ecf3fe] text-[#050a15]" : "bg-[#050a15] text-[#ecf3fe]"
                 }`}
               >
                 <span className="block font-display text-2xl font-black uppercase italic leading-none tracking-tighter sm:text-3xl">
-                  <span className={`text-[1.25em] ${active ? "text-[#dc0000]" : ""}`}>{label.slice(0, 1)}</span>
+                  <span className={`text-[1.25em] ${active ? "text-[#004dd1]" : ""}`}>{label.slice(0, 1)}</span>
                   {label.slice(1)}
                 </span>
-                <span className={`mt-1 block text-xs font-black italic tracking-tight ${active ? "text-[#dc0000]" : "text-[#f5f5f5]"}`}>{sub}</span>
+                <span className={`mt-1 block text-xs font-black italic tracking-tight ${active ? "text-[#004dd1]" : "text-[#ecf3fe]"}`}>{sub}</span>
               </span>
             </button>
           );

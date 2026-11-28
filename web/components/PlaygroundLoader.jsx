@@ -32,8 +32,8 @@ export default function PlaygroundLoader() {
                 }}
                 aria-expanded={on}
                 aria-controls="playground-panel"
-                className={`block w-full -skew-x-6 border-[3px] border-fg p-5 text-left shadow-[6px_6px_0_var(--red)] transition-colors duration-100 hover:bg-red hover:text-[#f5f5f5] hover:shadow-[6px_6px_0_var(--fg)] ${
-                  on ? "bg-red text-[#f5f5f5]" : "bg-bg"
+                className={`block w-full -skew-x-6 border-[3px] border-fg p-5 text-left shadow-[6px_6px_0_var(--red)] transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe] hover:shadow-[6px_6px_0_var(--fg)] ${
+                  on ? "bg-red text-[#ecf3fe]" : "bg-bg"
                 }`}
               >
                 <span className="block skew-x-6">

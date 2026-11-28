@@ -134,7 +134,7 @@ export default function TimingGame() {
       >
         {phase !== "idle" && phase !== "done" && (
           <div className="absolute inset-y-0 bg-red" style={{ left: `${zoneView.start * 100}%`, width: `${zoneView.w * 100}%` }}>
-            <div className="absolute inset-y-0 left-[35%] w-[30%] bg-[#f5f5f5]/40" />
+            <div className="absolute inset-y-0 left-[35%] w-[30%] bg-[#ecf3fe]/40" />
           </div>
         )}
         {phase === "playing" || phase === "between" ? (
@@ -148,7 +148,7 @@ export default function TimingGame() {
           >
             <span
               className={`pop -skew-x-12 px-3 py-1 font-display text-xl font-black uppercase italic tracking-tighter sm:text-3xl ${
-                fb.perfect ? "bg-[#f5f5f5] text-[#0f0f0f]" : "bg-fg text-bg"
+                fb.perfect ? "bg-[#ecf3fe] text-[#050a15]" : "bg-fg text-bg"
               }`}
             >
               {fb.text}
@@ -159,7 +159,7 @@ export default function TimingGame() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {(phase === "idle" || phase === "done") && (
-          <button type="button" onClick={start} className={`${btn} bg-red text-[#f5f5f5] hover:bg-fg hover:text-bg`}>
+          <button type="button" onClick={start} className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg`}>
             <span className="inline-block skew-x-12">{phase === "idle" ? "Mulai" : "Main lagi"}</span>
           </button>
         )}
@@ -169,7 +169,7 @@ export default function TimingGame() {
             type="button"
             onClick={steal}
             aria-label="Curi! (tekan Space atau Enter)"
-            className={`${btn} min-w-40 bg-red text-[#f5f5f5] hover:bg-fg hover:text-bg`}
+            className={`${btn} min-w-40 bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg`}
           >
             <span className="inline-block skew-x-12">TAP!</span>
           </button>
