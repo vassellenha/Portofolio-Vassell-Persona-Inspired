@@ -28,7 +28,7 @@ const RED = "#0055e8";
 const PANE = "#0054e6";
 // Suara bawaan sengaja pelan; pengunjung bisa mengeraskan dari Jukebox.
 const SFX_GAIN = 0.4;
-const MUSIC_VOL = 0.4; // bawaan: nyala pelan di opening
+const MUSIC_VOL = 0.28; // bawaan: nyala pelan di opening
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
 // t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); kartu pecah di ketukan ke-16 = 2:09.97.
@@ -494,6 +494,47 @@ export default function Intro({ cue = null, theme = null }) {
       }
       assets = true;
     });
+    // 24 frame animasi karakter (rambut, tangan, jas bergerak) untuk adegan tenggelam & akhir
+    const SINK_N = 24;
+    const sinkFrames = [];
+    const blueFrames = [];
+    const tintFrame = (img, col) => {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const x = c.getContext("2d");
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = "source-atop";
+      x.fillStyle = col;
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = "destination-in";
+      const fg = x.createLinearGradient(0, 0, 0, c.height);
+      fg.addColorStop(0.68, "rgba(0,0,0,1)");
+      fg.addColorStop(0.97, "rgba(0,0,0,0)");
+      x.fillStyle = fg;
+      x.fillRect(0, 0, c.width, c.height);
+      return c;
+    };
+    for (let i = 0; i < SINK_N; i++) {
+      load(`/oc-sink/f${String(i).padStart(2, "0")}.webp`).then((img) => {
+        if (!img || dead) return;
+        sinkFrames[i] = tintFrame(img, "rgba(3,14,52,0.78)");
+        blueFrames[i] = tintFrame(img, "rgba(20,80,220,0.16)");
+      });
+    }
+    // relief 2.5D (ilustrasi di permukaan berkedalaman): three.js dimuat belakangan, intro tidak menunggu
+    let rf = null;
+    Promise.all([import("three"), import("../lib/relief"), ready])
+      .then(([THREE, mod]) => {
+        if (dead || !imgs.cut) return;
+        try {
+          rf = mod.createRelief(THREE, window.innerWidth < 700 ? 600 : 860, imgs.cut);
+        } catch {
+          rf = null; // WebGL tidak tersedia: tetap 2D
+        }
+      })
+      .catch(() => {});
+    const frameAt = (arr, t, fps, fallback) => arr[Math.floor(t * fps) % SINK_N] || fallback;
     const seek = () => {
       try {
         audio.currentTime = P0;
@@ -1258,8 +1299,22 @@ export default function Intro({ cue = null, theme = null }) {
       let pulse = 0;
       HITS.forEach((hh) => STRONG.has(hh) && (pulse = Math.max(pulse, 1 - seg(t, hh, hh + 0.35))));
       pulse = Math.max(pulse, 1 - seg(t, T.giant, T.giant + 0.6));
+      if (rf) {
+        const S = h / rf.fill;
+        const bg = ctx.createRadialGradient(x, y, 0, x, y, h * 0.6);
+        bg.addColorStop(0, `rgba(94,231,255,${a * (0.2 * (1 - D * 0.5) + 0.25 * pulse)})`);
+        bg.addColorStop(1, "rgba(94,231,255,0)");
+        ctx.fillStyle = bg;
+        ctx.fillRect(x - h, y - h, h * 2, h * 2);
+        const hp = rf.render(t, { img: frameAt(sinkFrames, t, 12, sinkCut), rz: rot, tilt: 1, light: 1 - D * 0.55 + pulse * 0.7, rim: 1.4 + pulse * 1.2 });
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.drawImage(rf.canvas, x - S / 2, y - S / 2, S, S);
+        ctx.restore();
+        return { x: x - S / 2 + hp.hx * S, y: y - S / 2 + hp.hy * S, a, h };
+      }
       sGlow(sinkGlow, sinkCut, x, y, h, rot, a * (0.85 * (1 - D * 0.6) + pulse * 0.6));
-      sImg(sinkCut, x, y, h, rot, a);
+      sImg(frameAt(sinkFrames, t, 12, sinkCut), x, y, h, rot, a);
       // posisi kepala (untuk gelembung napas)
       const w = (h * sinkCut.width) / sinkCut.height;
       const hx = -0.03 * w;
@@ -1571,8 +1626,8 @@ export default function Intro({ cue = null, theme = null }) {
       const ax = W / 2 - c.width / 2;
       const ay = H / 2 - c.height / 2;
       const pop = easeOut(seg(t, t0, t0 + 0.06));
-      const k = seg(t, T.art + 0.05, T.art + 0.7);
-      const e = easeOut(k);
+      const k = seg(t, T.art + 0.05, T.art + 0.6);
+      const e = 1 - Math.pow(1 - k, 4);
       if (k <= 0) {
         ctx.save();
         ctx.translate(W / 2, H / 2);
@@ -1589,8 +1644,8 @@ export default function Intro({ cue = null, theme = null }) {
         const dy = cell.cy - H / 2;
         ctx.save();
         ctx.globalAlpha = 1 - seg(k, 0.45, 1);
-        ctx.translate(cell.cx + dx * e * 2.2, cell.cy + dy * e * 2.2 + e * e * H * 0.15 * cell.tone);
-        ctx.rotate(cell.spin * e * 2.5);
+        ctx.translate(cell.cx + dx * e * 3.4, cell.cy + dy * e * 3.4 + e * e * H * 0.2 * cell.tone);
+        ctx.rotate(cell.spin * e * 3.5);
         ctx.translate(-cell.cx, -cell.cy);
         path(cell.poly);
         ctx.save();
@@ -1608,7 +1663,60 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     // akhir: bawah air yang terang, karakter melayang, nama gaya slab beranda
+    // dentuman saat kartu pecah (2:10): guncangan, hentakan zoom, gelombang kejut, garis kecepatan
+    const IMPACT = () => T.art + 0.05;
+    function impactShake(t) {
+      const q = seg(t, IMPACT(), IMPACT() + 0.55);
+      if (q <= 0 || q >= 1) return [0, 0, 1];
+      const amp = Math.pow(1 - q, 2) * U * 22;
+      return [Math.sin(t * 173) * amp, Math.cos(t * 151) * amp, 1 + 0.14 * Math.pow(1 - easeOut(seg(t, IMPACT(), IMPACT() + 0.4)), 1)];
+    }
+    function impactFx(t) {
+      const t0 = IMPACT();
+      const q = seg(t, t0, t0 + 0.6);
+      if (q <= 0 || q >= 1) return;
+      const D2 = Math.hypot(W, H);
+      [0, 0.12].forEach((d, i) => {
+        const k = seg(t, t0 + d, t0 + d + 0.55);
+        if (k <= 0 || k >= 1) return;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, easeOut(k) * D2 * 0.6, 0, TAU);
+        ctx.strokeStyle = i ? `rgba(94,231,255,${0.8 * (1 - k)})` : `rgba(255,255,255,${1 - k})`;
+        ctx.lineWidth = (i ? 10 : 22) * U * (1 - k);
+        ctx.stroke();
+      });
+      const l = seg(t, t0, t0 + 0.35);
+      if (l < 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(220,250,255,${0.7 * (1 - l)})`;
+        for (let i = 0; i < 36; i++) {
+          const an = (i / 36) * TAU + (i % 3) * 0.05;
+          const r0 = M() * (0.15 + 0.5 * easeOut(l)) * (0.8 + (i % 4) * 0.12);
+          ctx.lineWidth = (i % 2 ? 2 : 4) * U;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 + Math.cos(an) * r0, H / 2 + Math.sin(an) * r0);
+          ctx.lineTo(W / 2 + Math.cos(an) * (r0 + D2 * 0.35), H / 2 + Math.sin(an) * (r0 + D2 * 0.35));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.fillStyle = `rgba(255,255,255,${0.95 * Math.pow(1 - seg(t, t0, t0 + 0.22), 2)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
     function sinkFinale(t) {
+      const [shx, shy, pz] = impactShake(t);
+      ctx.save();
+      ctx.translate(W / 2 + shx, H / 2 + shy);
+      ctx.scale(pz, pz);
+      ctx.translate(-W / 2, -H / 2);
+      sinkFinaleBody(t);
+      ctx.restore();
+      cardShatter(t);
+      impactFx(t);
+    }
+    function sinkFinaleBody(t) {
       seaBg(0.12);
       rays(t, 1);
       ctx.save();
@@ -1634,7 +1742,14 @@ export default function Intro({ cue = null, theme = null }) {
         const fy = H - h / 2 + (1 - k) * H * 0.1 + Math.sin(t * 1.3) * H * 0.008;
         const fr = -0.05 + Math.sin(t * 0.9) * 0.01;
         sGlow(blueGlow, blueCut, fx, fy, h, fr, k);
-        sImg(blueCut, fx, fy, h, fr, k);
+        if (rf) {
+          const S = h / rf.fill;
+          rf.render(t, { img: frameAt(blueFrames, t, 8, blueCut), rz: fr, tilt: 0.55, light: 1, rim: 0.5 });
+          ctx.save();
+          ctx.globalAlpha = k;
+          ctx.drawImage(rf.canvas, fx - S / 2, fy - S / 2, S, S);
+          ctx.restore();
+        } else sImg(frameAt(blueFrames, t, 8, blueCut), fx, fy, h, fr, k);
       }
       for (let i = 0; i < 14; i++) {
         const age = (t * 0.25 + i / 14) % 1;
@@ -1671,7 +1786,6 @@ export default function Intro({ cue = null, theme = null }) {
       butterfly(lerp(W * 0.55, W * 0.92, easeIO(ft)) + Math.sin(t * 2) * W * 0.02, lerp(H * 0.7, -H * 0.05, easeIn(ft)), M() * 0.02, t, easeOut(seg(t, T.art + 0.4, T.art + 0.7)), 0.3);
       ctx.fillStyle = `rgba(240,252,255,${0.85 * (1 - seg(t, T.flash, T.art + 0.25))})`;
       ctx.fillRect(0, 0, W, H);
-      cardShatter(t);
     }
 
     function draw(t) {
@@ -1693,6 +1807,7 @@ export default function Intro({ cue = null, theme = null }) {
 
     /* ----- jam + audio ----- */
     function clock() {
+      if (window.__introDebug && typeof window.__introT === "number") return window.__introT; // uji: bekukan waktu
       let t = aT + (performance.now() - aPerf) / 1000;
       if (musicOn && !audio.paused && !audio.seeking) {
         const now = audio.currentTime - P0;
@@ -1727,7 +1842,7 @@ export default function Intro({ cue = null, theme = null }) {
     // muncul (klimaks "As the Black Feathers Fall" ini jatuh di pertengahan lagu), lalu
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
-      const peak = Math.min(1, baseVol * 1.6);
+      const peak = Math.min(1, baseVol * 1.3);
       if (t < FADE) return baseVol * easeOut(seg(t, 0, FADE));
       const swellStart = T.art - 1.0;
       const swellEnd = T.art + 1.2;
@@ -1891,6 +2006,9 @@ export default function Intro({ cue = null, theme = null }) {
       clearTimeout(outTimer);
       clearTimeout(waitTimer);
       stopSfx();
+      try {
+        rf?.dispose();
+      } catch {}
       if (!wasDone) {
         unlocked = true; // efek yang dibatalkan tidak boleh menyalakan audio
         UNLOCK.forEach((ev) => window.removeEventListener(ev, unlock));
