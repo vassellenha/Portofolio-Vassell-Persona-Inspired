@@ -10,11 +10,17 @@
       "title": "As the Black Feathers Fall",
       "file": "as-the-black-feathers-fall.mp3",
       "duration": "4:00"
+    },
+    {
+      "title": "Full Moon Full Life",
+      "artist": "ATLUS Sound Team (Persona 3 Reload)",
+      "file": "full-moon-full-life.mp3",
+      "duration": "4:49"
     }
   ],
   "intro": {
-    "_readme": "Lagu pembuka. 'cue' = detik pada lagu yang harus jatuh tepat saat potret muncul (awal bagian puncak).",
-    "file": "as-the-black-feathers-fall.mp3",
-    "cue": 185.14
+    "_readme": "Lagu pembuka. 'cue' = detik pada lagu saat potret muncul. Opening mulai di cue - 9.926 (2:00) dan kartu pecah di 2:09.97.",
+    "file": "full-moon-full-life.mp3",
+    "cue": 129.926
   }
 }

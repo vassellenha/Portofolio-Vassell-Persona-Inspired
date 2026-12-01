@@ -27,39 +27,41 @@ const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 const RED = "#0055e8";
 const PANE = "#0054e6";
 // Suara bawaan sengaja pelan; pengunjung bisa mengeraskan dari Jukebox.
-const SFX_GAIN = 0.3;
+const SFX_GAIN = 0.4;
 const MUSIC_VOL = 0.4; // bawaan: nyala pelan di opening
 
-// Garis waktu (detik). Sama dengan garis waktu SFX di public/sfx/intro.mp3.
+// Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
+// t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); kartu pecah di ketukan ke-16 = 2:09.97.
 const T = {
-  red: 0.125,
-  crack: 0.5,
-  jumps: [0.71, 0.79, 0.875, 0.92],
-  collage: 1.146,
-  glint: 1.21,
-  shatter: 1.976,
-  black: 2.1,
-  redIn: 2.393,
-  music: 2.425,
-  attack: 2.476,
-  giant: 4.37,
-  white: 4.47,
-  rstar: 4.75,
-  rburst: 4.83,
-  red2: 4.96,
-  fall: 5.41,
-  land: 5.6,
-  rise: 5.9,
-  stand: 6.25,
-  snap: 6.68,
-  zoom: 7.116,
-  flash: 7.136,
-  art: 7.178,
-  plate: 7.5,
-  out: 8.8,
+  red: 0.624,
+  crack: 1.247,
+  jumps: [1.559, 1.715, 1.871, 2.026],
+  collage: 1.871,
+  glint: 2.182,
+  shatter: 2.494,
+  black: 2.681,
+  redIn: 2.93,
+  music: 0.02,
+  attack: 3.118,
+  giant: 6.859,
+  white: 7.014,
+  rstar: 7.17,
+  rburst: 7.295,
+  red2: 7.482,
+  fall: 7.794,
+  land: 8.106,
+  rise: 8.417,
+  stand: 8.729,
+  snap: 9.353,
+  zoom: 9.602,
+  flash: 9.758,
+  art: 9.926,
+  plate: 10.276,
+  out: 11.676,
 };
-const HITS = [2.69, 2.77, 2.84, 2.88, 2.93, 2.98, 3.04, 3.1, 3.16, 3.23, 3.27, 3.36, 3.43, 3.49, 3.56, 3.6, 3.65, 3.7, 3.78, 3.86, 3.94, 3.98, 4.05, 4.1, 4.14, 4.2, 4.25, 4.3];
-const STRONG = new Set([2.69, 3.04, 3.16, 3.36, 3.49, 3.86, 3.94, 4.14, 4.25]);
+const HITS = [3.118, 3.429, 3.741, 4.053, 4.365, 4.676, 4.988, 5.3, 5.612, 5.923, 6.235, 6.547];
+const STRONG = new Set([3.741, 4.988, 6.235]);
+const FADE = 2.2; // musik naik pelan dari 2:00
 
 // Posisi potongan ilustrasi (oc-cut.webp) di dalam ilustrasi penuh (oc.jpg 1600x900)
 const ART = { w: 1600, h: 900, fx: 0.62, cut: { x: 472, y: 2, w: 878, h: 898 } };
@@ -353,7 +355,7 @@ export default function Intro({ cue = null, theme = null }) {
     if (!root.classList.contains("intro")) return autoBgm(theme);
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25); // dibatasi supaya animasi tetap ringan
     const P0 = src ? at - T.art : -1; // posisi lagu saat t = 0
     let W = 0;
     let H = 0;
@@ -384,6 +386,8 @@ export default function Intro({ cue = null, theme = null }) {
     let coffinsArr = [];
     let greenCut = null;
     let sinkCut = null;
+    let sinkGlow = null;
+    let blueGlow = null;
     let blueCut = null;
     let plume = [];
     let snow = [];
@@ -398,6 +402,21 @@ export default function Intro({ cue = null, theme = null }) {
         i.onerror = () => res(null);
         i.src = url;
       });
+    // pendar di sekeliling gambar, dibuat sekali (shadowBlur tiap frame berat sekali di gambar besar)
+    const glowOf = (img, col, blur) => {
+      const pad = blur * 2;
+      const c = document.createElement("canvas");
+      c.width = img.width + pad * 2;
+      c.height = img.height + pad * 2;
+      const x = c.getContext("2d");
+      const off = c.width + 50;
+      x.shadowColor = col;
+      x.shadowBlur = blur;
+      x.shadowOffsetX = off;
+      x.drawImage(img, pad - off, pad);
+      x.drawImage(c, 0, 0); // pertebal
+      return { c, pad };
+    };
     const ready = Promise.all([load("/oc-blue.jpg"), load("/oc-cut-blue.webp")]).then(([oc, cut]) => {
       imgs.oc = oc;
       imgs.cut = cut;
@@ -440,6 +459,8 @@ export default function Intro({ cue = null, theme = null }) {
         };
         sinkCut = tinted("rgba(3,14,52,0.78)");
         blueCut = tinted("rgba(20,80,220,0.16)");
+        sinkGlow = glowOf(sinkCut, "#5ee7ff", 44);
+        blueGlow = glowOf(blueCut, "#5ee7ff", 50);
       }
       if (cut) {
         const mk = () => {
@@ -1080,6 +1101,17 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.restore();
     }
 
+    function sGlow(g, img, cx, cy, h, rot, a) {
+      if (!g || !img || a <= 0.01) return;
+      const k = h / img.height;
+      ctx.save();
+      ctx.globalAlpha *= Math.min(1, a);
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.drawImage(g.c, -(img.width / 2 + g.pad) * k, -(img.height / 2 + g.pad) * k, g.c.width * k, g.c.height * k);
+      ctx.restore();
+    }
+
     function seaBg(D) {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, mix("#56b8ff", "#020a22", D));
@@ -1144,12 +1176,12 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fill();
       ctx.beginPath();
       for (let i = 0; i <= 60; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, (i / 60) * W, wave(i));
+      ctx.strokeStyle = "rgba(191,243,255,0.35)";
+      ctx.lineWidth = 10 * U;
+      ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,0.95)";
       ctx.lineWidth = 3 * U;
-      ctx.shadowColor = "#bff3ff";
-      ctx.shadowBlur = 16 * U;
       ctx.stroke();
-      ctx.shadowBlur = 0;
     }
     // gelombang yang menyebar dari titik masuk
     function splashBump(x, t) {
@@ -1226,11 +1258,8 @@ export default function Intro({ cue = null, theme = null }) {
       let pulse = 0;
       HITS.forEach((hh) => STRONG.has(hh) && (pulse = Math.max(pulse, 1 - seg(t, hh, hh + 0.35))));
       pulse = Math.max(pulse, 1 - seg(t, T.giant, T.giant + 0.6));
-      ctx.save();
-      ctx.shadowColor = `rgba(94,231,255,${Math.min(1, 0.85 * (1 - D * 0.6) + pulse * 0.5)})`;
-      ctx.shadowBlur = (22 + pulse * 30) * U;
+      sGlow(sinkGlow, sinkCut, x, y, h, rot, a * (0.85 * (1 - D * 0.6) + pulse * 0.6));
       sImg(sinkCut, x, y, h, rot, a);
-      ctx.restore();
       // posisi kepala (untuk gelembung napas)
       const w = (h * sinkCut.width) / sinkCut.height;
       const hx = -0.03 * w;
@@ -1327,9 +1356,14 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(ha) * r * 0.78, cy + Math.sin(ha) * r * 0.78);
       ctx.stroke();
+      // pupil: gelap di tepi, bercahaya cyan di tengah (zoom ke pupil = masuk ke cahaya)
+      const pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.3);
+      const glow = seg(t, T.snap, T.zoom);
+      pg.addColorStop(0, `rgba(${Math.round(1 + 93 * glow)},${Math.round(6 + 225 * glow)},${Math.round(26 + 229 * glow)},1)`);
+      pg.addColorStop(1, "#01061a");
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.3, 0, TAU);
-      ctx.fillStyle = "#01061a";
+      ctx.fillStyle = pg;
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(cx - r * 0.35, cy - r * 0.4, r * 0.2, r * 0.13, -0.5, 0, TAU);
@@ -1344,8 +1378,14 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.restore();
       // garis kelopak
       ctx.save();
-      ctx.shadowColor = "#5ee7ff";
-      ctx.shadowBlur = 20 * U;
+      // pendar kelopak: garis lebar transparan di bawah garis utama (lebih ringan dari shadowBlur)
+      ctx.strokeStyle = "rgba(94,231,255,0.3)";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 18 * U;
+      ctx.beginPath();
+      ctx.moveTo(cx - ew / 2, cy);
+      ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op, cx + ew / 2, cy - eh * 0.1 * op);
+      ctx.stroke();
       ctx.strokeStyle = "#e9fbff";
       ctx.lineCap = "round";
       ctx.lineWidth = 6 * U;
@@ -1428,8 +1468,6 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillStyle = gl;
       ctx.fillRect(-s * 5, -s * 5, s * 10, s * 10);
       ctx.globalCompositeOperation = "source-over";
-      ctx.shadowColor = "#5ee7ff";
-      ctx.shadowBlur = s * 1.2;
       [-1, 1].forEach((side) => {
         ctx.save();
         ctx.scale(side * flap, 1);
@@ -1469,7 +1507,6 @@ export default function Intro({ cue = null, theme = null }) {
       if (k <= 0.01) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.filter = `blur(${Math.round(3 * U)}px)`;
       [[14, 0.09, 1, "31,123,255"], [18, 0.06, 0.7, "94,231,255"], [22, 0.035, 0.45, "220,250,255"]].forEach(([n, ww, hk, rgb], L) => {
         for (let i = 0; i < n; i++) {
           const x = ((i + 0.5) / n) * W + Math.sin(i * 7.3 + L) * W * 0.02;
@@ -1593,11 +1630,11 @@ export default function Intro({ cue = null, theme = null }) {
       if (blueCut) {
         const narrow = W < 700;
         const h = H * (narrow ? 0.72 : 1.02);
-        ctx.save();
-        ctx.shadowColor = "rgba(94,231,255,0.9)";
-        ctx.shadowBlur = 30 * U;
-        sImg(blueCut, W * (narrow ? 0.56 : 0.68), H - h / 2 + (1 - k) * H * 0.1 + Math.sin(t * 1.3) * H * 0.008, h, -0.05 + Math.sin(t * 0.9) * 0.01, k);
-        ctx.restore();
+        const fx = W * (narrow ? 0.56 : 0.68);
+        const fy = H - h / 2 + (1 - k) * H * 0.1 + Math.sin(t * 1.3) * H * 0.008;
+        const fr = -0.05 + Math.sin(t * 0.9) * 0.01;
+        sGlow(blueGlow, blueCut, fx, fy, h, fr, k);
+        sImg(blueCut, fx, fy, h, fr, k);
       }
       for (let i = 0; i < 14; i++) {
         const age = (t * 0.25 + i / 14) % 1;
@@ -1691,7 +1728,7 @@ export default function Intro({ cue = null, theme = null }) {
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
       const peak = Math.min(1, baseVol * 1.6);
-      if (t < T.music) return baseVol * easeOut(seg(t, 0, T.music));
+      if (t < FADE) return baseVol * easeOut(seg(t, 0, FADE));
       const swellStart = T.art - 1.0;
       const swellEnd = T.art + 1.2;
       if (t < swellStart) return baseVol;
