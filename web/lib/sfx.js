@@ -1,9 +1,12 @@
-// SFX antarmuka bertema Persona 3 (air & kaca): satu file per jenis bunyi di public/sfx/<nama>.mp3,
-// diputar lewat Web Audio API. Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX).
-// Hanya aktif setelah interaksi user. Untuk mengganti bunyi, cukup timpa file mp3 dengan nama yang sama.
+// SFX antarmuka Persona 3 Reload: satu file per jenis bunyi di public/sfx/<nama>.mp3, diputar lewat Web Audio API.
+// Sumber bunyi: paket "Persona 3 Reload SFX" (DeckThemes, suara milik ATLUS), dipetakan dari nama event UI-nya:
+//   click = default_activation, open = side_menu_fly_in, flip = tab_transition_01, hit = launch_game,
+//   miss = bumper_end_02, perfect = toast, rankup = achievement_toast, secret = out_of_game_detail.
+// Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX). Hanya aktif setelah interaksi user.
+// Untuk mengganti bunyi, cukup timpa file mp3 dengan nama yang sama.
 const KEY = "p5:sfx"; // kunci lama dipertahankan supaya setelan user tidak hilang
 const NAMES = ["click", "open", "flip", "hit", "miss", "perfect", "rankup", "secret"];
-const GAIN = 1; // file sudah dinormalisasi (peak ~ -1 dB), jangan > 1 supaya tidak pecah
+const GAIN = 1; // file sudah disamakan kerasnya (puncak ~ -5 dB), jangan > 1 supaya tidak pecah
 
 // Volume relatif per bunyi (1 = penuh). Klik dipelankan karena paling sering terdengar.
 const VOL = {
