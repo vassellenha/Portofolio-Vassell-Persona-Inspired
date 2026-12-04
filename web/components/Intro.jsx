@@ -34,7 +34,7 @@ const OPENING_MODE = "abyss";
 const OPEN_MUSIC = 0.7; // selama opening musik ditekan ke 70% supaya SFX lebih menonjol
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
-// t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); kartu pecah di ketukan ke-16 = 2:09.97.
+// t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); layar pecah di drop 2:09.006.
 const T = {
   red: 0.624,
   crack: 1.247,
@@ -46,22 +46,25 @@ const T = {
   redIn: 2.93,
   music: 0.02,
   attack: 3.118,
-  giant: 6.859,
-  white: 7.014,
-  rstar: 7.17,
-  rburst: 7.295,
-  red2: 7.482,
-  fall: 7.794,
-  land: 8.106,
-  rise: 8.417,
-  stand: 8.729,
-  snap: 9.353,
-  zoom: 9.602,
-  flash: 9.758,
-  art: 9.926,
-  plate: 10.276,
-  out: 11.676,
+  giant: 6.25,
+  white: 6.4,
+  rstar: 6.55,
+  rburst: 6.7,
+  red2: 6.9,
+  fall: 7.2,
+  land: 7.451,
+  rise: 7.903,
+  stand: 8.368,
+  snap: 8.75,
+  zoom: 8.8,
+  flash: 8.9,
+  art: 8.956,
+  plate: 9.306,
+  out: 10.656,
 };
+// Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 2:00). Kick di 2:07.45, 2:07.90, 2:08.37;
+// jeda hening sesaat di 2:08.75; drop (kick besar + energi melonjak) di 2:09.006 = kaca pecah.
+const AB = { splash: 1.247, descend: 6.25, eyeIn: 6.6, o1: 7.451, o2: 7.903, o3: 8.368, crack2: 8.6, gap: 8.75, snap: 8.9, impact: 9.006, vOff: 0.247 };
 const HITS = [3.118, 3.429, 3.741, 4.053, 4.365, 4.676, 4.988, 5.3, 5.612, 5.923, 6.235, 6.547];
 const STRONG = new Set([3.741, 4.988, 6.235]);
 const FADE = 2.2; // musik naik pelan dari 2:00
@@ -1371,18 +1374,21 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     // mata terbuka di dasar; irisnya bermotif jam
-    function eye(t) {
-      if (t < T.land - 0.03) return;
+    // o (opsional): { op, z, pupil, spin, glow } untuk mengatur mata dari luar (dipakai adegan abyss)
+    function eye(t, o = null) {
+      if (!o && t < T.land - 0.03) return;
       const step = (a, from, to) => from + (to - from) * easeOut(seg(t, a, a + 0.16));
       let op = step(T.land, 0, 0.06);
       if (t >= T.rise) op = step(T.rise, 0.06, 0.35);
       if (t >= T.stand) op = step(T.stand, 0.35, 0.68);
       if (t >= T.snap) op = step(T.snap, 0.68, 1);
+      if (o) op = o.op;
+      const pr = o ? o.pupil : 0.3;
       const cx = W / 2;
       const cy = H / 2;
       const ew = Math.min(W * 0.8, H * 0.85);
       const eh = ew * 0.22;
-      const z = 1 + 9 * easeIn(seg(t, T.zoom - 0.3, T.flash));
+      const z = o ? o.z : 1 + 9 * easeIn(seg(t, T.zoom - 0.3, T.flash));
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(z, z);
@@ -1433,7 +1439,7 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.lineTo(cx + Math.cos(an) * r * 0.82, cy + Math.sin(an) * r * 0.82);
         ctx.stroke();
       }
-      const spin = t < T.snap ? (T.snap - t) * 9 : 0;
+      const spin = o ? o.spin : t < T.snap ? (T.snap - t) * 9 : 0;
       const ha = -Math.PI / 2 + spin;
       ctx.lineWidth = 3 * U;
       ctx.lineCap = "round";
@@ -1442,12 +1448,12 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.lineTo(cx + Math.cos(ha) * r * 0.78, cy + Math.sin(ha) * r * 0.78);
       ctx.stroke();
       // pupil: gelap di tepi, bercahaya cyan di tengah (zoom ke pupil = masuk ke cahaya)
-      const pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.3);
-      const glow = seg(t, T.snap, T.zoom);
+      const pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * pr);
+      const glow = o ? o.glow : seg(t, T.snap, T.zoom);
       pg.addColorStop(0, `rgba(${Math.round(1 + 93 * glow)},${Math.round(6 + 225 * glow)},${Math.round(26 + 229 * glow)},1)`);
       pg.addColorStop(1, "#01061a");
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.3, 0, TAU);
+      ctx.arc(cx, cy, r * pr, 0, TAU);
       ctx.fillStyle = pg;
       ctx.fill();
       ctx.beginPath();
@@ -1728,7 +1734,7 @@ export default function Intro({ cue = null, theme = null }) {
         }
         ctx.restore();
       }
-      ctx.fillStyle = `rgba(255,255,255,${0.95 * Math.pow(1 - seg(t, t0, t0 + 0.22), 2)})`;
+      ctx.fillStyle = `rgba(255,255,255,${t < t0 + 0.05 ? 1 : 0.95 * Math.pow(1 - seg(t, t0 + 0.05, t0 + 0.3), 2)})`;
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -1815,46 +1821,27 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* ===== Abyss: video sample (cipratan + tenggelam) disinkron ke ketukan, lalu mata jam & kaca pecah ===== */
-    // Pasangan [waktu opening t, waktu video vt]; di antaranya diinterpolasi lurus. Cipratan (vt 1.0) jatuh di
-    // ketukan ke-2, bagian air terang yang diam dipercepat, turun ke gelap selesai sebelum mata terbuka.
-    const VMAP = [
-      [0, 0],
-      [T.crack, 1.0],
-      [T.crack + 0.6, 1.6],
-      [T.giant - 2.45, 5.9],
-      [T.red2, 8.9],
-      [T.out + 1, 12.4],
-    ];
+    /* ===== Abyss: video tenggelam diputar konstan 1x (tanpa ubah kecepatan / loncat), kamera satu tarikan kontinu ===== */
+    // Cipratan di video (detik 1.0) jatuh di ketukan ke-2 karena video mulai AB.vOff detik setelah opening.
     const MOUTH = [0.19, 0.47]; // posisi mulut karakter di video (proporsi), sumber gelembung
-    function vAt(t) {
-      for (let i = 1; i < VMAP.length; i++) {
-        const [t0, v0] = VMAP[i - 1];
-        const [t1, v1] = VMAP[i];
-        if (t <= t1 || i === VMAP.length - 1) {
-          const k = clamp((t - t0) / (t1 - t0));
-          return [v0 + (v1 - v0) * k, (v1 - v0) / (t1 - t0)];
-        }
-      }
-      return [0, 1];
-    }
+    const vAt = (t) => Math.max(0, t - AB.vOff);
     let heroCv = null;
     function syncVid(t) {
       if (!vid || !vidOk || vid.readyState < 2) return false;
-      const [vt, rate] = vAt(t);
+      const vt = vAt(t);
       try {
         if (window.__introDebug && typeof window.__introT === "number") {
           if (!vid.paused) vid.pause();
           if (Math.abs(vid.currentTime - vt) > 0.02) vid.currentTime = vt;
         } else {
-          const r = clamp(rate, 0.25, 4);
-          if (Math.abs(vid.playbackRate - r) > 0.01) vid.playbackRate = r;
-          if (Math.abs(vid.currentTime - vt) > 0.15) vid.currentTime = vt;
-          if (vid.paused) vid.play().catch(() => {});
+          if (vid.playbackRate !== 1) vid.playbackRate = 1;
+          // koreksi hanya bila benar-benar melenceng (mis. tab sempat tertahan); selebihnya video jalan sendiri
+          if (Math.abs(vid.currentTime - vt) > 0.35) vid.currentTime = vt;
+          if (vid.paused && vt < vid.duration - 0.05) vid.play().catch(() => {});
         }
       } catch {}
       // simpan satu frame terang (karakter terbalik di air) untuk layar akhir
-      if (!heroCv && !vid.seeking && vid.readyState >= 2 && vid.currentTime >= 2.9 && vid.currentTime < 5.5 && Math.abs(vid.currentTime - vt) < 0.2) {
+      if (!heroCv && !vid.seeking && vid.currentTime >= 2.9 && vid.currentTime < 5.5 && Math.abs(vid.currentTime - vt) < 0.2) {
         try {
           const c = document.createElement("canvas");
           c.width = vid.videoWidth;
@@ -1867,13 +1854,20 @@ export default function Intro({ cue = null, theme = null }) {
     }
     // gambar sumber memenuhi layar; di layar sempit, titik fokus (karakter di kiri) tetap terlihat
     let lastCover = null;
-    function cover(src, sw, sh, fx, z = 1, dy = 0) {
+    function cover(src, sw, sh, fx, z = 1, dy = 0, rot = 0) {
       const s = Math.max(W / sw, H / sh) * z;
       const dw = sw * s;
       const dh = sh * s;
       const x = clamp(W * 0.38 - fx * dw, W - dw, 0);
       const y = (H - dh) / 2 + dy;
+      if (rot) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(rot);
+        ctx.translate(-W / 2, -H / 2);
+      }
       ctx.drawImage(src, x, y, dw, dh);
+      if (rot) ctx.restore();
       lastCover = { x, y, dw, dh };
     }
     const vpos = (px, py) => (lastCover ? [lastCover.x + px * lastCover.dw, lastCover.y + py * lastCover.dh] : [W * px, H * py]);
@@ -1896,22 +1890,62 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.restore();
     }
 
+    // kamera: momentum setelah nyebur (meluncur cepat lalu melambat) + dorong maju & turun yang kontinu
+    function camAbyss(t) {
+      const s = Math.max(0, t - AB.splash);
+      const glide = 1 - Math.exp(-s * 1.6); // 0 -> 1, cepat di awal, makin pelan
+      const slow = easeIO(seg(t, AB.splash, AB.impact));
+      let kick = 0;
+      HITS.forEach((h) => h < AB.eyeIn && (kick = Math.max(kick, (STRONG.has(h) ? 0.016 : 0.008) * (1 - seg(t, h, h + 0.16)))));
+      const splashPunch = 0.06 * Math.exp(-s * 2.2) * (t >= AB.splash ? 1 : 0);
+      return {
+        z: 1 + 0.05 * glide + 0.12 * slow + kick + splashPunch,
+        dy: -H * (0.03 * glide + 0.05 * slow) + Math.sin(t * 1.1) * H * 0.005,
+        rot: -0.035 * slow + Math.sin(t * 0.6) * 0.004,
+      };
+    }
+
+    // lengkung mata: terbuka di 3 kick, mendekat, lalu ditarik mundur di jeda hening (antisipasi)
+    function eyeAbyss(t) {
+      const step = (a, from, to, d = 0.14) => from + (to - from) * easeOut(seg(t, a, a + d));
+      let op = 0.015 * seg(t, AB.eyeIn, AB.o1); // garis tipis bercahaya sebelum terbuka
+      if (t >= AB.o1) op = step(AB.o1, 0.015, 0.2);
+      if (t >= AB.o2) op = step(AB.o2, 0.2, 0.58);
+      if (t >= AB.o3) op = step(AB.o3, 0.58, 1, 0.12);
+      // mendekat pelan sesudah terbuka penuh, lalu ditarik mundur saat jeda (tarikan napas sebelum dentuman)
+      const inZ = 1 + 0.55 * easeIO(seg(t, AB.o3, AB.gap));
+      const back = 0.2 * easeOut(seg(t, AB.gap, AB.gap + 0.12));
+      const z = inZ - back;
+      // pupil mengecil saat kaget, lalu melebar penuh menjelang dentuman
+      const pupil = t < AB.o3 ? 0.3 : t < AB.gap ? lerp(0.3, 0.2, easeOut(seg(t, AB.o3, AB.o3 + 0.15))) : lerp(0.2, 0.5, easeIn(seg(t, AB.gap, AB.impact)));
+      // jarum berputar makin cepat, lalu berhenti tegak di XII dengan sedikit pantulan
+      const spin = t < AB.snap ? Math.pow(AB.snap - t, 1.6) * 14 + (AB.snap - t) * 6 : Math.sin(seg(t, AB.snap, AB.snap + 0.12) * Math.PI) * 0.12 * (1 - seg(t, AB.snap, AB.snap + 0.12));
+      const glow = seg(t, AB.gap, AB.impact);
+      return { op, z, pupil, spin, glow };
+    }
+
     function abyssScene(t) {
       if (!syncVid(t)) return sinking(t); // video belum siap: pakai adegan kanvas
-      let kick = 0;
-      HITS.forEach((h) => (kick = Math.max(kick, (STRONG.has(h) ? 0.02 : 0.01) * (1 - seg(t, h, h + 0.14)))));
-      const push = 1 + 0.08 * easeIO(seg(t, T.crack, T.red2)) + kick;
-      const dy = -H * 0.05 * easeIO(seg(t, T.crack + 0.6, T.red2)) + Math.sin(t * 1.1) * H * 0.006;
+      const cam = camAbyss(t);
       fillAll("#000208");
-      cover(vid, vid.videoWidth, vid.videoHeight, 0.2, push, dy);
-      const lit = 1 - seg(t, T.giant - 2.6, T.red2); // seberapa terang airnya (video ikut menggelap)
-      const live = seg(t, T.crack + 0.4, T.crack + 0.9);
+      cover(vid, vid.videoWidth, vid.videoHeight, 0.2, cam.z, cam.dy, cam.rot);
+      const lit = 1 - seg(t, AB.descend, AB.o2); // seberapa terang airnya (video ikut menggelap)
+      const live = easeOut(seg(t, AB.splash + 0.2, AB.splash + 0.9));
       causticLines(t, lit * live);
       rays(t, lit * live * 0.55);
+      // jejak gelembung cepat sesaat setelah nyebur (menyambung gerak cipratan ke tenggelam)
+      if (t > AB.splash && t < AB.splash + 2.2) {
+        const s = t - AB.splash;
+        for (let i = 0; i < 22; i++) {
+          const age = s * (1.4 - (i % 5) * 0.12) + (i * 0.137) % 0.4;
+          const y = H * (0.95 - age * 0.9);
+          bubble(W * ((i * 0.23 + 0.12) % 0.6) + Math.sin(age * 6 + i) * W * 0.01, y, (2 + (i % 4) * 2.4) * U, (1 - seg(s, 1.2, 2.2)) * 0.8);
+        }
+      }
       // gelembung napas dari mulut + semburan di tiap ketukan
-      if (t > T.crack + 0.3 && t < T.land) {
+      if (t > AB.splash + 0.5 && t < AB.o2) {
         const [mx, my] = vpos(MOUTH[0], MOUTH[1]);
-        const a = 1 - seg(t, T.red2 - 0.6, T.land);
+        const a = 1 - seg(t, AB.descend + 0.4, AB.o2);
         for (let i = 0; i < 9; i++) {
           const age = (t * 0.75 + i / 9) % 1;
           bubble(mx + Math.sin(age * 9 + i) * W * 0.01, my - age * H * 0.4, (2 + (i % 3) * 1.6) * U * (0.6 + age), a * (1 - age));
@@ -1930,19 +1964,17 @@ export default function Intro({ cue = null, theme = null }) {
         const age = (t * 0.2 + i / 14) % 1;
         bubble(W * ((i * 0.173 + 0.31) % 1), H * (1.05 - age * 1.2), (2.5 + (i % 4) * 2.2) * U, 0.55 * lit * live);
       }
-      // denyut cahaya di ketukan kuat & dentuman besar
       let pulse = 0;
       HITS.forEach((h) => STRONG.has(h) && (pulse = Math.max(pulse, 1 - seg(t, h, h + 0.35))));
-      pulse = Math.max(pulse, 1.2 * (1 - seg(t, T.giant, T.giant + 0.7)));
+      pulse = Math.max(pulse, 1.1 * (1 - seg(t, AB.descend, AB.descend + 0.8)));
       if (pulse > 0) {
         const [mx, my] = vpos(0.25, 0.55);
         const g = ctx.createRadialGradient(mx, my, 0, mx, my, M() * 0.9);
-        g.addColorStop(0, `rgba(120,230,255,${0.22 * pulse})`);
+        g.addColorStop(0, `rgba(120,230,255,${0.2 * pulse})`);
         g.addColorStop(1, "rgba(120,230,255,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       }
-      // partikel melayang naik di kegelapan (kamera terus turun)
       const D = 1 - lit;
       if (D > 0.05) {
         ctx.fillStyle = "#cfefff";
@@ -1954,18 +1986,46 @@ export default function Intro({ cue = null, theme = null }) {
         }
         ctx.globalAlpha = 1;
       }
-      // mata jam di dasar, di antara kupu-kupu
-      if (t >= T.land - 0.05) {
+      // dunia meredup supaya mata jadi pusat perhatian
+      ctx.fillStyle = `rgba(0,2,10,${0.55 * seg(t, AB.eyeIn, AB.o2)})`;
+      ctx.fillRect(0, 0, W, H);
+      const eo = eyeAbyss(t);
+      if (t >= AB.eyeIn) {
         const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, M() * 0.7);
-        g.addColorStop(0, `rgba(30,90,200,${0.25 * seg(t, T.land, T.stand)})`);
+        g.addColorStop(0, `rgba(40,110,230,${0.3 * seg(t, AB.o1, AB.o3) + 0.35 * eo.glow})`);
         g.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalAlpha = easeOut(seg(t, AB.eyeIn, AB.eyeIn + 0.4));
+        eye(t, eo);
+        ctx.restore();
       }
-      eye(t);
       const [bx, by] = flyPos(t);
-      butterfly(bx, by, M() * 0.02, t, easeOut(seg(t, T.red2, T.red2 + 0.4)) * (1 - seg(t, T.zoom - 0.15, T.zoom)), Math.sin(t * 1.7) * 0.25);
-      blueFire(t, easeOut(seg(t, T.snap, T.snap + 0.25)) * (1 + 0.6 * seg(t, T.zoom - 0.2, T.flash)));
+      butterfly(bx, by, M() * 0.02, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
+      blueFire(t, 0.55 * easeOut(seg(t, AB.o3, AB.gap)) + 0.6 * easeIn(seg(t, AB.gap, AB.impact)));
+      // retak kaca: kecil di kick ketiga, melebar, lalu menjalar penuh di jeda menjelang dentuman
+      const cp = t < AB.o3 ? 0 : t < AB.crack2 ? 0.12 * easeOut(seg(t, AB.o3, AB.o3 + 0.08)) : t < AB.gap ? lerp(0.12, 0.32, easeOut(seg(t, AB.crack2, AB.crack2 + 0.08))) : lerp(0.32, 1, easeIn(seg(t, AB.gap, AB.impact - 0.01)));
+      cracks(cp);
+      // jeda hening: layar menggelap dari tepi & bergetar makin kuat (tarikan napas)
+      const g2 = seg(t, AB.gap, AB.impact);
+      if (g2 > 0) {
+        const v = ctx.createRadialGradient(W / 2, H / 2, M() * (0.55 - 0.3 * g2), W / 2, H / 2, Math.hypot(W, H) * 0.6);
+        v.addColorStop(0, "rgba(0,0,0,0)");
+        v.addColorStop(1, `rgba(0,0,0,${0.85 * g2})`);
+        ctx.fillStyle = v;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (t >= AB.o1 - 0.01) {
+        // kilat kecil di tiap kick saat kelopak terbuka
+        [AB.o1, AB.o2, AB.o3].forEach((h, i) => {
+          const q = seg(t, h, h + 0.18);
+          if (q > 0 && q < 1) {
+            ctx.fillStyle = `rgba(180,235,255,${(0.12 + i * 0.06) * (1 - q)})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+        });
+      }
     }
 
     let aSnap = null;
@@ -1979,8 +2039,8 @@ export default function Intro({ cue = null, theme = null }) {
         const dy = c.cy - G.C[1];
         ctx.save();
         ctx.globalAlpha = 1 - seg(k, 0.5, 1);
-        ctx.translate(c.cx + dx * e * 2.6, c.cy + dy * e * 2.6 + e * e * H * 0.2 * c.tone);
-        ctx.rotate(c.spin * e * 3);
+        ctx.translate(c.cx + dx * e * 3.2, c.cy + dy * e * 3.2 + e * e * H * 0.22 * c.tone);
+        ctx.rotate(c.spin * e * 3.4);
         ctx.scale(1 - e * 0.3, 1 - e * 0.3);
         ctx.translate(-c.cx, -c.cy);
         path(c.poly);
@@ -1997,10 +2057,128 @@ export default function Intro({ cue = null, theme = null }) {
       });
     }
 
+    /* impact frames ala anime: 4 frame kontras tinggi yang berganti keras tepat di dentuman, sebelum kaca meledak */
+    const IF_DUR = 0.2;
+    let tones = null;
+    // ubah gambar jadi dua nada (seperti panel manga) lewat ambang terang; dibuat sekali saat dentuman
+    function toneOf(src, thr, dark, light) {
+      const w = Math.min(960, src.width);
+      const h = Math.round((src.height * w) / src.width);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const x = c.getContext("2d");
+      x.drawImage(src, 0, 0, w, h);
+      try {
+        const d = x.getImageData(0, 0, w, h);
+        const p = d.data;
+        for (let i = 0; i < p.length; i += 4) {
+          const l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255;
+          const col = l > thr ? light : dark;
+          p[i] = col[0];
+          p[i + 1] = col[1];
+          p[i + 2] = col[2];
+          p[i + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+      } catch {}
+      return c;
+    }
+    // pengaman: bila frame karakter belum tersimpan (mis. intro dimulai terlambat), ambil dari video sekali
+    let heroAsk = false;
+    function ensureHero() {
+      if (heroCv || heroAsk || !vid || !vidOk) return;
+      heroAsk = true;
+      try {
+        vid.pause();
+        vid.addEventListener(
+          "seeked",
+          () => {
+            try {
+              const c = document.createElement("canvas");
+              c.width = vid.videoWidth;
+              c.height = vid.videoHeight;
+              c.getContext("2d").drawImage(vid, 0, 0);
+              heroCv = c;
+              tones = null; // buat ulang dengan gambar karakter
+            } catch {}
+          },
+          { once: true }
+        );
+        vid.currentTime = 3.4;
+      } catch {}
+    }
+    function makeTones() {
+      const hero = heroCv || aSnap;
+      tones = {
+        eye: toneOf(aSnap, 0.5, [0, 0, 0], [255, 255, 255]),
+        manga: toneOf(hero, 0.42, [4, 6, 14], [250, 252, 255]),
+        cyan: toneOf(hero, 0.42, [94, 231, 255], [2, 4, 14]),
+      };
+    }
+    // semburan duri dari tengah (garis tajam khas impact frame)
+    function burst(col, n, r0, wMax, seed, rot = 0) {
+      const r = rng(seed);
+      const D2 = Math.hypot(W, H);
+      ctx.fillStyle = col;
+      for (let i = 0; i < n; i++) {
+        const an = (i / n) * TAU + rot + (r() - 0.5) * 0.12;
+        const w = (0.004 + r() * wMax) * TAU;
+        const rin = M() * r0 * (0.6 + r() * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(an) * rin, H / 2 + Math.sin(an) * rin);
+        ctx.lineTo(W / 2 + Math.cos(an - w) * D2, H / 2 + Math.sin(an - w) * D2);
+        ctx.lineTo(W / 2 + Math.cos(an + w) * D2, H / 2 + Math.sin(an + w) * D2);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    function impactFrames(dt) {
+      ensureHero();
+      if (!tones) makeTones();
+      const f = Math.min(3, Math.floor(dt / (IF_DUR / 4)));
+      const jit = [18, 12, 10, 6][f] * U;
+      const r = rng(91 + f);
+      const jx = (r() - 0.5) * jit * 2;
+      const jy = (r() - 0.5) * jit * 2;
+      const z = [1.0, 1.1, 1.18, 1.3][f] + dt * 0.4;
+      ctx.save();
+      ctx.translate(W / 2 + jx, H / 2 + jy);
+      ctx.scale(z, z);
+      ctx.translate(-W / 2, -H / 2);
+      if (f === 0) {
+        fillAll("#000000");
+        ctx.drawImage(tones.eye, 0, 0, W, H);
+        burst("#ffffff", 46, 0.22, 0.012, 7);
+      } else if (f === 1) {
+        if (heroCv) cover(tones.manga, tones.manga.width, tones.manga.height, 0.2, 1.1);
+        else ctx.drawImage(tones.manga, 0, 0, W, H);
+        burst("#04060e", 30, 0.32, 0.02, 13, 0.1);
+      } else if (f === 2) {
+        if (heroCv) cover(tones.cyan, tones.cyan.width, tones.cyan.height, 0.2, 1.18);
+        else ctx.drawImage(tones.cyan, 0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        burst("rgba(220,250,255,0.85)", 60, 0.3, 0.004, 21, 0.05);
+        ctx.restore();
+      } else {
+        fillAll("#ffffff");
+        burst("#02040e", 70, 0.38, 0.0025, 33, 0.2);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, M() * 0.3, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // layar akhir: frame terang dari video (karakter terbalik di air, gaya menu P3R) + nama
     function abyssFinale(t) {
       const t0 = IMPACT();
-      const [shx, shy, pz] = impactShake(t);
+      if (t < t0 + IF_DUR) return impactFrames(t - t0);
+      const te = t - IF_DUR; // waktu efek ledakan dimulai setelah impact frames
+      ensureHero();
+      const [shx, shy, pz] = impactShake(te);
       ctx.save();
       ctx.translate(W / 2 + shx, H / 2 + shy);
       ctx.scale(pz, pz);
@@ -2051,15 +2229,22 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.restore();
       }
       ctx.restore();
-      abyssShards(t);
-      impactFx(t);
+      abyssShards(te);
+      impactFx(te);
     }
 
     function draw(t) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fillAll("#00040b");
       if (OPENING === "abyss" && vid) {
-        if (t < IMPACT()) return abyssScene(t);
+        if (t < IMPACT()) {
+          const g = seg(t, AB.gap, AB.impact);
+          if (g > 0) {
+            const a = g * g * U * 7;
+            ctx.translate(Math.sin(t * 190) * a, Math.cos(t * 170) * a);
+          }
+          return abyssScene(t);
+        }
         if (!aSnap) {
           abyssScene(IMPACT() - 0.001);
           aSnap = document.createElement("canvas");

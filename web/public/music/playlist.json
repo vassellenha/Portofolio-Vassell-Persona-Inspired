@@ -19,8 +19,8 @@
     }
   ],
   "intro": {
-    "_readme": "Lagu pembuka. 'cue' = detik pada lagu saat potret muncul. Opening mulai di cue - 9.926 (2:00) dan kartu pecah di 2:09.97.",
+    "_readme": "Lagu pembuka. 'cue' = detik pada lagu saat potret muncul. Opening mulai di cue - 8.956 (2:00) dan layar pecah di drop 2:09.006.",
     "file": "full-moon-full-life.mp3",
-    "cue": 129.926
+    "cue": 128.956
   }
 }
