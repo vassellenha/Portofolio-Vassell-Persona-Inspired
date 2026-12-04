@@ -29,6 +29,8 @@ const PANE = "#0054e6";
 // Suara bawaan sengaja pelan; pengunjung bisa mengeraskan dari Jukebox.
 const SFX_GAIN = 0.8; // SFX opening dibuat lantang supaya terasa epik
 const MUSIC_VOL = 0.28; // bawaan: nyala pelan di opening
+// Pilihan opening: "abyss" (video tenggelam + mata jam + kaca pecah), "sinking" (versi kanvas), "midnight".
+const OPENING_MODE = "abyss";
 const OPEN_MUSIC = 0.7; // selama opening musik ditekan ke 70% supaya SFX lebih menonjol
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
@@ -496,7 +498,24 @@ export default function Intro({ cue = null, theme = null }) {
       assets = true;
     });
     // 24 frame animasi karakter (rambut, tangan, jas bergerak) untuk adegan tenggelam & akhir
-    const SINK_N = 24;
+    let vid = null;
+    let vidOk = false;
+    if (OPENING_MODE === "abyss") {
+      try {
+        vid = document.createElement("video");
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.setAttribute("playsinline", "");
+        vid.setAttribute("muted", "");
+        vid.preload = "auto";
+        vid.addEventListener("loadeddata", () => (vidOk = true));
+        vid.src = "/opening/abyss.mp4";
+        vid.load();
+      } catch {
+        vid = null;
+      }
+    }
+    const SINK_N = OPENING_MODE === "abyss" ? 0 : 24;
     const sinkFrames = [];
     const blueFrames = [];
     const tintFrame = (img, col) => {
@@ -525,7 +544,7 @@ export default function Intro({ cue = null, theme = null }) {
     }
     // relief 2.5D (ilustrasi di permukaan berkedalaman): three.js dimuat belakangan, intro tidak menunggu
     let rf = null;
-    Promise.all([import("three"), import("../lib/relief"), ready])
+    (OPENING_MODE === "abyss" ? Promise.reject() : Promise.all([import("three"), import("../lib/relief"), ready]))
       .then(([THREE, mod]) => {
         if (dead || !imgs.cut) return;
         try {
@@ -1125,7 +1144,7 @@ export default function Intro({ cue = null, theme = null }) {
 
     /* ===== Sinking: tenggelam ke "lautan pikiran" (tema air Persona 3 Reload) ===== */
     // Ganti ke "midnight" untuk versi kota Dark Hour.
-    const OPENING = "sinking";
+    const OPENING = OPENING_MODE;
     const SURF = 0.14; // posisi permukaan air di awal (proporsi tinggi layar)
     const fallW = (t) => H * 0.36 * easeOut(seg(t, T.crack, T.crack + 0.9)) + H * 1.15 * easeIO(seg(t, T.crack + 0.5, T.red2));
     const figSY = (t) => lerp(H * 0.1, H * 0.48, easeOut(seg(t, T.crack, T.crack + 0.9)));
@@ -1378,20 +1397,30 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.save();
       shape();
       ctx.clip();
-      const sc = ctx.createRadialGradient(cx, cy, 0, cx, cy, ew * 0.5);
-      sc.addColorStop(0, "#cfe6ff");
-      sc.addColorStop(1, "#5d7fb8");
-      ctx.fillStyle = sc;
+      // sklera putih kebiruan datar + pita bayangan keras (gaya cel seperti ilustrasi)
+      ctx.fillStyle = "#e6f6ff";
       ctx.fillRect(cx - ew, cy - ew, ew * 2, ew * 2);
+      ctx.fillStyle = "#9cc8f5";
+      ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2 * op * 0.62);
       const r = eh * 1.05;
-      const ig = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r);
-      ig.addColorStop(0, "#bff3ff");
-      ig.addColorStop(0.55, "#1f7bff");
-      ig.addColorStop(1, "#041a5c");
+      // iris: cincin luar biru tua, isi biru, bulan sabit cyan di bawah (warna datar)
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, TAU);
-      ctx.fillStyle = ig;
+      ctx.fillStyle = "#0a3ad6";
       ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.86, 0, TAU);
+      ctx.fillStyle = "#1f6bff";
+      ctx.fill();
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.86, 0, TAU);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.arc(cx, cy + r * 0.45, r * 0.75, 0, TAU);
+      ctx.fillStyle = "#5ee7ff";
+      ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = "#020c2e";
       ctx.lineWidth = r * 0.08;
       ctx.stroke();
@@ -1426,11 +1455,8 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fill();
       // bayangan kelopak atas
-      const lg = ctx.createLinearGradient(0, cy - eh * 2 * op * 0.5, 0, cy);
-      lg.addColorStop(0, "rgba(2,10,40,0.75)");
-      lg.addColorStop(1, "rgba(2,10,40,0)");
-      ctx.fillStyle = lg;
-      ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2);
+      ctx.fillStyle = "rgba(2,10,40,0.55)";
+      ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2 * op * 0.55);
       ctx.restore();
       // garis kelopak
       ctx.save();
@@ -1789,10 +1815,262 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillRect(0, 0, W, H);
     }
 
+    /* ===== Abyss: video sample (cipratan + tenggelam) disinkron ke ketukan, lalu mata jam & kaca pecah ===== */
+    // Pasangan [waktu opening t, waktu video vt]; di antaranya diinterpolasi lurus. Cipratan (vt 1.0) jatuh di
+    // ketukan ke-2, bagian air terang yang diam dipercepat, turun ke gelap selesai sebelum mata terbuka.
+    const VMAP = [
+      [0, 0],
+      [T.crack, 1.0],
+      [T.crack + 0.6, 1.6],
+      [T.giant - 2.45, 5.9],
+      [T.red2, 8.9],
+      [T.out + 1, 12.4],
+    ];
+    const MOUTH = [0.19, 0.47]; // posisi mulut karakter di video (proporsi), sumber gelembung
+    function vAt(t) {
+      for (let i = 1; i < VMAP.length; i++) {
+        const [t0, v0] = VMAP[i - 1];
+        const [t1, v1] = VMAP[i];
+        if (t <= t1 || i === VMAP.length - 1) {
+          const k = clamp((t - t0) / (t1 - t0));
+          return [v0 + (v1 - v0) * k, (v1 - v0) / (t1 - t0)];
+        }
+      }
+      return [0, 1];
+    }
+    let heroCv = null;
+    function syncVid(t) {
+      if (!vid || !vidOk || vid.readyState < 2) return false;
+      const [vt, rate] = vAt(t);
+      try {
+        if (window.__introDebug && typeof window.__introT === "number") {
+          if (!vid.paused) vid.pause();
+          if (Math.abs(vid.currentTime - vt) > 0.02) vid.currentTime = vt;
+        } else {
+          const r = clamp(rate, 0.25, 4);
+          if (Math.abs(vid.playbackRate - r) > 0.01) vid.playbackRate = r;
+          if (Math.abs(vid.currentTime - vt) > 0.15) vid.currentTime = vt;
+          if (vid.paused) vid.play().catch(() => {});
+        }
+      } catch {}
+      // simpan satu frame terang (karakter terbalik di air) untuk layar akhir
+      if (!heroCv && !vid.seeking && vid.readyState >= 2 && vid.currentTime >= 2.9 && vid.currentTime < 5.5 && Math.abs(vid.currentTime - vt) < 0.2) {
+        try {
+          const c = document.createElement("canvas");
+          c.width = vid.videoWidth;
+          c.height = vid.videoHeight;
+          c.getContext("2d").drawImage(vid, 0, 0);
+          heroCv = c;
+        } catch {}
+      }
+      return true;
+    }
+    // gambar sumber memenuhi layar; di layar sempit, titik fokus (karakter di kiri) tetap terlihat
+    let lastCover = null;
+    function cover(src, sw, sh, fx, z = 1, dy = 0) {
+      const s = Math.max(W / sw, H / sh) * z;
+      const dw = sw * s;
+      const dh = sh * s;
+      const x = clamp(W * 0.38 - fx * dw, W - dw, 0);
+      const y = (H - dh) / 2 + dy;
+      ctx.drawImage(src, x, y, dw, dh);
+      lastCover = { x, y, dw, dh };
+    }
+    const vpos = (px, py) => (lastCover ? [lastCover.x + px * lastCover.dw, lastCover.y + py * lastCover.dh] : [W * px, H * py]);
+
+    function causticLines(t, a) {
+      if (a <= 0.01) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let j = 0; j < 6; j++) {
+        ctx.strokeStyle = `rgba(210,245,255,${(0.16 - j * 0.022) * a})`;
+        ctx.lineWidth = (2.4 - j * 0.25) * U;
+        ctx.beginPath();
+        for (let i = 0; i <= 44; i++) {
+          const x = (i / 44) * W;
+          const y = H * (0.02 + j * 0.035) + Math.sin((i / 44) * (8 + j) + t * (2 + j * 0.3) + j) * H * 0.012;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function abyssScene(t) {
+      if (!syncVid(t)) return sinking(t); // video belum siap: pakai adegan kanvas
+      let kick = 0;
+      HITS.forEach((h) => (kick = Math.max(kick, (STRONG.has(h) ? 0.02 : 0.01) * (1 - seg(t, h, h + 0.14)))));
+      const push = 1 + 0.08 * easeIO(seg(t, T.crack, T.red2)) + kick;
+      const dy = -H * 0.05 * easeIO(seg(t, T.crack + 0.6, T.red2)) + Math.sin(t * 1.1) * H * 0.006;
+      fillAll("#000208");
+      cover(vid, vid.videoWidth, vid.videoHeight, 0.2, push, dy);
+      const lit = 1 - seg(t, T.giant - 2.6, T.red2); // seberapa terang airnya (video ikut menggelap)
+      const live = seg(t, T.crack + 0.4, T.crack + 0.9);
+      causticLines(t, lit * live);
+      rays(t, lit * live * 0.55);
+      // gelembung napas dari mulut + semburan di tiap ketukan
+      if (t > T.crack + 0.3 && t < T.land) {
+        const [mx, my] = vpos(MOUTH[0], MOUTH[1]);
+        const a = 1 - seg(t, T.red2 - 0.6, T.land);
+        for (let i = 0; i < 9; i++) {
+          const age = (t * 0.75 + i / 9) % 1;
+          bubble(mx + Math.sin(age * 9 + i) * W * 0.01, my - age * H * 0.4, (2 + (i % 3) * 1.6) * U * (0.6 + age), a * (1 - age));
+        }
+        HITS.forEach((h, j) => {
+          const age = t - h;
+          if (age < 0 || age > 1.1) return;
+          for (let i = 0; i < 5; i++) {
+            const x = mx + Math.sin(i * 2.3 + j) * W * 0.025 + Math.sin(age * 7 + i) * W * 0.006;
+            const y = my - easeOut(age / 1.1) * H * (0.22 + i * 0.07);
+            bubble(x, y, (3 + ((i + j) % 3) * 2.2) * U, a * (1 - age / 1.1));
+          }
+        });
+      }
+      for (let i = 0; i < 14; i++) {
+        const age = (t * 0.2 + i / 14) % 1;
+        bubble(W * ((i * 0.173 + 0.31) % 1), H * (1.05 - age * 1.2), (2.5 + (i % 4) * 2.2) * U, 0.55 * lit * live);
+      }
+      // denyut cahaya di ketukan kuat & dentuman besar
+      let pulse = 0;
+      HITS.forEach((h) => STRONG.has(h) && (pulse = Math.max(pulse, 1 - seg(t, h, h + 0.35))));
+      pulse = Math.max(pulse, 1.2 * (1 - seg(t, T.giant, T.giant + 0.7)));
+      if (pulse > 0) {
+        const [mx, my] = vpos(0.25, 0.55);
+        const g = ctx.createRadialGradient(mx, my, 0, mx, my, M() * 0.9);
+        g.addColorStop(0, `rgba(120,230,255,${0.22 * pulse})`);
+        g.addColorStop(1, "rgba(120,230,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+      // partikel melayang naik di kegelapan (kamera terus turun)
+      const D = 1 - lit;
+      if (D > 0.05) {
+        ctx.fillStyle = "#cfefff";
+        for (let i = 0; i < 60; i++) {
+          const span = H * 1.3;
+          const y = ((((i * 0.6180339) % 1) * span - t * H * 0.09) % span + span) % span - H * 0.15;
+          ctx.globalAlpha = D * (0.15 + 0.3 * Math.abs(Math.sin(t * 2 + i)));
+          ctx.fillRect(((i * 0.381966) % 1) * W + Math.sin(t * 0.7 + i) * W * 0.01, y, (1 + (i % 3)) * U, (1 + (i % 3)) * U);
+        }
+        ctx.globalAlpha = 1;
+      }
+      // mata jam di dasar, di antara kupu-kupu
+      if (t >= T.land - 0.05) {
+        const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, M() * 0.7);
+        g.addColorStop(0, `rgba(30,90,200,${0.25 * seg(t, T.land, T.stand)})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+      eye(t);
+      const [bx, by] = flyPos(t);
+      butterfly(bx, by, M() * 0.02, t, easeOut(seg(t, T.red2, T.red2 + 0.4)) * (1 - seg(t, T.zoom - 0.15, T.zoom)), Math.sin(t * 1.7) * 0.25);
+      blueFire(t, easeOut(seg(t, T.snap, T.snap + 0.25)) * (1 + 0.6 * seg(t, T.zoom - 0.2, T.flash)));
+    }
+
+    let aSnap = null;
+    function abyssShards(t) {
+      const t0 = IMPACT();
+      const k = seg(t, t0, t0 + 0.6);
+      if (k >= 1 || !aSnap) return;
+      const e = 1 - Math.pow(1 - k, 4);
+      G.cells.forEach((c) => {
+        const dx = c.cx - G.C[0];
+        const dy = c.cy - G.C[1];
+        ctx.save();
+        ctx.globalAlpha = 1 - seg(k, 0.5, 1);
+        ctx.translate(c.cx + dx * e * 2.6, c.cy + dy * e * 2.6 + e * e * H * 0.2 * c.tone);
+        ctx.rotate(c.spin * e * 3);
+        ctx.scale(1 - e * 0.3, 1 - e * 0.3);
+        ctx.translate(-c.cx, -c.cy);
+        path(c.poly);
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(aSnap, 0, 0, W, H);
+        ctx.restore();
+        path(c.poly);
+        ctx.strokeStyle = "rgba(200,245,255,0.95)";
+        ctx.lineWidth = 1.6 * U;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // layar akhir: frame terang dari video (karakter terbalik di air, gaya menu P3R) + nama
+    function abyssFinale(t) {
+      const t0 = IMPACT();
+      const [shx, shy, pz] = impactShake(t);
+      ctx.save();
+      ctx.translate(W / 2 + shx, H / 2 + shy);
+      ctx.scale(pz, pz);
+      ctx.translate(-W / 2, -H / 2);
+      fillAll("#03165e");
+      const z = lerp(1.14, 1.03, easeOut(seg(t, t0, t0 + 1.4))) + 0.008 * Math.sin(t * 0.9);
+      if (heroCv) cover(heroCv, heroCv.width, heroCv.height, 0.2, z, Math.sin(t * 1.2) * H * 0.006);
+      else seaBg(0.12);
+      causticLines(t, 1);
+      rays(t, 0.6);
+      for (let i = 0; i < 16; i++) {
+        const age = (t * 0.25 + i / 16) % 1;
+        bubble(W * ((i * 0.137 + 0.2) % 1), H * (1.05 - age * 1.2), (3 + (i % 4) * 2.5) * U, 0.75);
+      }
+      const narrow = W < 700;
+      // bayangan supaya nama terbaca di atas air
+      const sh = narrow ? ctx.createLinearGradient(0, H * 0.6, 0, H) : ctx.createLinearGradient(W * 0.42, 0, W, 0);
+      sh.addColorStop(0, "rgba(2,12,46,0)");
+      sh.addColorStop(1, narrow ? "rgba(2,12,46,0.75)" : "rgba(2,12,46,0.55)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(0, 0, W, H);
+      const ft = seg(t, T.plate, T.out);
+      butterfly(lerp(W * 0.3, W * 0.95, easeIO(ft)) + Math.sin(t * 2) * W * 0.02, lerp(H * 0.75, -H * 0.05, easeIn(ft)), M() * 0.02, t, easeOut(seg(t, t0 + 0.3, t0 + 0.6)), 0.3);
+      const fs = clamp(Math.min(W * 0.072, H * 0.1), 30, 90);
+      const x0 = narrow ? W * 0.06 : W * 0.54;
+      const y0 = narrow ? H * 0.76 : H * 0.36;
+      const p0 = T.plate - 0.15;
+      ctx.save();
+      ctx.globalAlpha = easeOut(seg(t, p0, p0 + 0.3));
+      ctx.font = `700 ${fs * 0.24}px "Courier New", monospace`;
+      ctx.fillStyle = "#bff3ff";
+      ctx.fillText("PORTOFOLIO  //  2026", x0, y0 - fs * 0.3);
+      ctx.restore();
+      let y = y0;
+      [["VASSELL", "#f2fbff"], ["ENHA", "#5ee7ff"], ["ATTHAYYA", "#f2fbff"]].forEach(([txt, bg], i) => {
+        const p = easeOut(seg(t, p0 + 0.05 + i * 0.09, p0 + 0.35 + i * 0.09));
+        y += slab(txt, x0 + (i === 1 ? fs * 0.45 : 0), y, fs, bg, "#061a44", p) + fs * 0.1;
+      });
+      const r = easeOut(seg(t, p0 + 0.4, p0 + 0.7));
+      if (r > 0) {
+        ctx.save();
+        ctx.globalAlpha = r;
+        ctx.fillStyle = "#5ee7ff";
+        ctx.fillRect(x0, y + fs * 0.15, fs * 3.2 * r, 3 * U);
+        ctx.font = `700 ${fs * 0.26}px "Courier New", monospace`;
+        ctx.fillStyle = "#f2fbff";
+        ctx.fillText("FULL STACK DEVELOPER", x0, y + fs * 0.6);
+        ctx.restore();
+      }
+      ctx.restore();
+      abyssShards(t);
+      impactFx(t);
+    }
+
     function draw(t) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fillAll("#00040b");
-      if (OPENING === "sinking") return t < T.flash ? sinking(t) : sinkFinale(t);
+      if (OPENING === "abyss" && vid) {
+        if (t < IMPACT()) return abyssScene(t);
+        if (!aSnap) {
+          abyssScene(IMPACT() - 0.001);
+          aSnap = document.createElement("canvas");
+          aSnap.width = canvas.width;
+          aSnap.height = canvas.height;
+          aSnap.getContext("2d").drawImage(canvas, 0, 0);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        return abyssFinale(t);
+      }
+      if (OPENING === "sinking" || OPENING === "abyss") return t < T.flash ? sinking(t) : sinkFinale(t);
       if (t < T.flash) return midnight(t);
       if (!snap) {
         midnight(T.flash - 0.001);
@@ -2011,6 +2289,11 @@ export default function Intro({ cue = null, theme = null }) {
       stopSfx();
       try {
         rf?.dispose();
+        if (vid) {
+          vid.pause();
+          vid.removeAttribute("src");
+          vid.load();
+        }
       } catch {}
       if (!wasDone) {
         unlocked = true; // efek yang dibatalkan tidak boleh menyalakan audio
