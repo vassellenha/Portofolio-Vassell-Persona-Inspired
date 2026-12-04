@@ -5,12 +5,13 @@
 // Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX). Hanya aktif setelah interaksi user.
 // Untuk mengganti bunyi, cukup timpa file mp3 dengan nama yang sama.
 const KEY = "p5:sfx"; // kunci lama dipertahankan supaya setelan user tidak hilang
-const NAMES = ["click", "open", "flip", "hit", "miss", "perfect", "rankup", "secret"];
+const NAMES = ["click", "move", "open", "flip", "hit", "miss", "perfect", "rankup", "secret"];
 const GAIN = 1; // file sudah disamakan kerasnya (puncak ~ -5 dB), jangan > 1 supaya tidak pecah
 
 // Volume relatif per bunyi (1 = penuh). Klik dipelankan karena paling sering terdengar.
 const VOL = {
   click: 0.4,
+  move: 0.35, // kursor pindah di menu pembuka (deck_ui_navigation)
   open: 0.7,
   flip: 0.75,
   hit: 0.85,
@@ -68,7 +69,7 @@ function fire(c, name) {
   if (!b) return;
   // klik memotong klik sebelumnya; bunyi lain boleh bertumpuk sampai 4
   live.forEach((s) => {
-    if (s._n === "click" && name === "click") {
+    if (s._n === name && (name === "click" || name === "move")) {
       try {
         s.stop();
       } catch {}

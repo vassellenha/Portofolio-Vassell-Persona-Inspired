@@ -11,6 +11,8 @@ import Intro from "../components/Intro";
 
 // Expose Regular: hanya untuk tulisan di sisi belakang kartu nama. Teks lain tetap font sistem.
 const fontExpose = localFont({ src: "./fonts/expose.woff2", variable: "--font-expose", display: "swap", weight: "400", preload: false });
+// Anton (SIL OFL): huruf tegak ramping super tebal untuk menu pembuka gaya P3R (nama besar & daftar menu)
+const fontAnton = localFont({ src: "./fonts/anton.woff2", variable: "--font-anton", display: "block", weight: "400" });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://web-nu-wine-25.vercel.app";
 const DESC = "Portofolio Vassell Enha Atthayya (Marcell), Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
@@ -87,7 +89,7 @@ async function loadTracks() {
 export default async function RootLayout({ children }) {
   const { tracks, cue } = await loadTracks();
   return (
-    <html lang="id" className={`dark ${fontExpose.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`dark ${fontExpose.variable} ${fontAnton.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

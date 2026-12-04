@@ -12,7 +12,8 @@
 //   -> siluet mendarat, berdiri -> ilustrasi penuh + nama, tepat saat lagu masuk bagian puncak.
 // Jam animasi mengikuti posisi lagu (lib/bgm.js), jadi gambar, SFX (public/sfx/intro.mp3) dan musik selalu serempak.
 // Sekali per sesi; Esc / "Lewati" menutup. Dilewati sepenuhnya bila prefers-reduced-motion.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import TitleMenu from "./TitleMenu";
 import { sharedAudio, samePath } from "../lib/bgm";
 import { isSfxOn, sfxOutput } from "../lib/sfx";
 
@@ -403,6 +404,17 @@ export default function Intro({ cue = null, theme = null }) {
     let snow = [];
     let city = [];
     const audio = src && P0 >= 0 ? sharedAudio() : null;
+    let target = null; // section tujuan yang dipilih di menu pembuka
+    // buka halaman tepat di section yang dipilih (dipanggil saat opening mulai memudar & saat selesai)
+    function jump() {
+      if (!target || target === "#home") return;
+      const el = document.querySelector(target);
+      if (!el) return;
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      try {
+        history.replaceState(null, "", target);
+      } catch {}
+    }
 
     /* ----- aset ----- */
     const load = (url) =>
@@ -2527,6 +2539,9 @@ export default function Intro({ cue = null, theme = null }) {
         // belum ada interaksi: musik menunggu di unlock()
       }
       endIntro();
+      window.dispatchEvent(new Event("p3:intro-end")); // lagu menu ikut berhenti (mis. Esc / Lewati)
+      jump();
+      requestAnimationFrame(jump); // ulangi sesudah overflow halaman dibuka kembali
     }
     function frame() {
       if (dead) return;
@@ -2541,6 +2556,7 @@ export default function Intro({ cue = null, theme = null }) {
       }
       if (t >= T.out && !exiting) {
         exiting = true;
+        jump();
         wrap.current?.classList.add("out");
         outTimer = setTimeout(finish, 650);
       }
@@ -2608,8 +2624,17 @@ export default function Intro({ cue = null, theme = null }) {
           .catch(() => {});
       } catch {}
     }
-    ctl.current = { skip: finish };
-    ready.then(start);
+    // Opening baru dimulai setelah pengunjung memilih menu. Klik itu sekaligus membuka izin suara browser.
+    ctl.current = {
+      skip: finish,
+      go: (href) => {
+        if (running || dead) return;
+        target = href;
+        unlocked = true;
+        UNLOCK.forEach((ev) => window.removeEventListener(ev, unlock));
+        ready.then(start);
+      },
+    };
 
     return () => {
       const wasDone = dead;
@@ -2642,10 +2667,17 @@ export default function Intro({ cue = null, theme = null }) {
   }, [src, at, theme]);
 
   const skip = () => (ctl.current ? ctl.current.skip() : endIntro());
+  const [menu, setMenu] = useState(true);
+  const choose = (href) => {
+    setMenu(false);
+    if (ctl.current?.go) ctl.current.go(href);
+    else endIntro();
+  };
 
   return (
     <div ref={wrap} className="intro-ov" role="dialog" aria-modal="true" aria-label="Pembuka situs">
       <canvas ref={ref} className="intro-canvas" aria-hidden="true" />
+      {menu && <TitleMenu onChoose={choose} onSkip={skip} />}
       <button type="button" className="intro-skip" onClick={skip}>
         Lewati
       </button>
