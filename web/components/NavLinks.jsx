@@ -1,7 +1,7 @@
 "use client";
-// Menu utama: slab putih miring untuk bagian yang sedang dilihat + angka romawi tiap bagian.
+// Menu utama: garis bawah tipis menandai bagian/halaman yang sedang dilihat + angka romawi tiap bagian.
 // Di beranda: scroll-spy (Home, Profil, Skills). Di halaman section lain: menandai halaman yang terbuka.
-// Pindah halaman lewat sapuan (data-nav="wipe", lihat NavFx) supaya tidak reload dan musik tetap jalan.
+// Pindah lewat transisi iris (data-nav="wipe", lihat NavFx) supaya tidak reload dan musik tetap jalan.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { SECTIONS, sectionHref } from "../lib/sections";
@@ -34,25 +34,16 @@ export default function NavLinks() {
   const active = path === "/" ? spy : SECTIONS.find((s) => s.page !== "/" && path.startsWith(s.page))?.id ?? (path.startsWith("/projek") ? "projects" : "");
 
   return (
-    <ul className="flex w-max gap-1 sm:gap-2">
+    <ul className="flex w-max gap-1 sm:gap-3">
       {SECTIONS.map(({ id, page, label, rn }) => {
         const on = active === id;
-        const here = page === path;
-        const href = here && page === "/" ? `/#${id}` : sectionHref(id);
+        const href = page === "/" && path === "/" ? `/#${id}` : sectionHref(id);
         return (
           <li key={id}>
-            <a
-              href={href}
-              data-nav={here ? undefined : "wipe"}
-              aria-current={on ? "true" : undefined}
-              className={`block -skew-x-12 px-3 py-2 text-xs font-black uppercase italic tracking-tighter transition-colors duration-100 sm:text-sm ${
-                on ? "bg-[#eaf2ff] text-[#061a44]" : "text-[#eaf2ff] hover:bg-[#2fd9ff] hover:text-[#061a44]"
-              }`}
-            >
-              <span className="inline-block skew-x-12">
-                {rn ? <span className="nav-rn">{rn}</span> : null}
-                {label}
-              </span>
+            {/* semua link lewat transisi iris (NavFx): pindah langsung, tanpa gulir panjang */}
+            <a href={href} data-nav="wipe" aria-current={on ? "true" : undefined} className={`nav-l${on ? " is-on" : ""}`}>
+              {rn ? <span className="nav-rn">{rn}</span> : null}
+              {label}
             </a>
           </li>
         );

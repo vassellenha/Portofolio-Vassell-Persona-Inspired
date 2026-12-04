@@ -15,7 +15,8 @@
 import { useEffect, useRef, useState } from "react";
 import TitleMenu from "./TitleMenu";
 import { useRouter } from "next/navigation";
-import { goSection, sectionPage } from "../lib/sections";
+import { irisTransition, navTo, sectionHref } from "../lib/sections";
+import { flushSync } from "react-dom";
 import { sharedAudio, samePath } from "../lib/bgm";
 import { isSfxOn, sfxOutput } from "../lib/sfx";
 
@@ -2730,7 +2731,7 @@ export default function Intro({ cue = null, theme = null }) {
   const router = useRouter();
   const [menu, setMenu] = useState(true);
   const [picked, setPicked] = useState(false);
-  const choose = (href) => {
+  const choose = (href, pt) => {
     // "Mulai": opening jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap)
     if (href === "#home") {
       setPicked(true);
@@ -2739,15 +2740,14 @@ export default function Intro({ cue = null, theme = null }) {
       setTimeout(() => setMenu(false), 700);
       return;
     }
-    // section lain: langsung ke section (tanpa opening); halaman tujuan sudah terbuka di bawah menu yang memudar
+    // section lain: tanpa opening, langsung ke section lewat transisi iris dari item yang dipilih
     ctl.current?.leave?.();
-    goSection(router, href, { smooth: false });
-    setTimeout(() => {
+    irisTransition(async () => {
+      flushSync(() => setMenu(false));
       endIntro();
-      setMenu(false);
       window.dispatchEvent(new Event("p3:intro-end"));
-      if (sectionPage(href) === location.pathname) requestAnimationFrame(() => goSection(router, href, { smooth: false }));
-    }, 650);
+      await navTo(router, sectionHref(href));
+    }, pt);
   };
 
   return (

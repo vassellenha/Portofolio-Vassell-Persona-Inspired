@@ -5,7 +5,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { goSection } from "../lib/sections";
+import { irisTransition, navTo, sectionHref } from "../lib/sections";
+import { flushSync } from "react-dom";
 
 const TitleMenu = dynamic(() => import("./TitleMenu"), { ssr: false });
 
@@ -44,10 +45,11 @@ export default function MenuPortal() {
 
   if (!open) return null;
   const close = () => setOpen(false);
-  const choose = (href) => {
-    goSection(router, href, { smooth: false });
-    setTimeout(close, 520);
-  };
+  const choose = (href, pt) =>
+    irisTransition(async () => {
+      flushSync(close);
+      await navTo(router, sectionHref(href));
+    }, pt);
   return (
     <div className="menu-ov" role="dialog" aria-modal="true" aria-label="Menu">
       <TitleMenu key={key} reopen onChoose={choose} onSkip={close} />

@@ -243,7 +243,9 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     if (href === "#home" || reopen) song.current?._stop?.();
     else song.current?._handoff?.();
     // kilat pilihan sebentar, lalu opening mulai di bawah menu (menu memudar di atasnya)
-    setTimeout(() => onChoose(href), 140);
+    const r = btns.current[i]?.getBoundingClientRect();
+    const pt = r ? { x: r.left + r.width * 0.3, y: r.top + r.height / 2 } : undefined;
+    setTimeout(() => onChoose(href, pt), 140);
   };
   // Baris menu sengaja saling tumpuk, jadi kotak tombolnya juga tumpang tindih. Supaya yang terpilih
   // selalu kata yang memang ditunjuk, cari baris terdekat dalam arah miring daftar (diputar balik 10 derajat).
@@ -281,7 +283,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
   };
 
   return (
-    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}`} onKeyDown={onKey}>
+    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}${going === 0 && !reopen ? " is-fade" : ""}`} onKeyDown={onKey}>
       {/* panggung 16:9: air, lalu nama besar, lalu kepala (potongan) di depannya, seperti nama di menu P3R */}
       <div className="tm-bg" aria-hidden="true">
         <div className="tm-stage">

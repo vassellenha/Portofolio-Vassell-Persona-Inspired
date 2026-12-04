@@ -1445,8 +1445,17 @@ html {
 }
 .rn > span { transform: skewX(12deg); }
 @media (min-width: 640px) { .rn { min-width: 4.2rem; height: 3.6rem; font-size: 1.8rem; } }
-.nav-rn { font-size: .78em; color: #2fd9ff; margin-right: .4em; letter-spacing: .02em; }
-[aria-current="true"] .nav-rn { color: #0a5cff; }
+/* header & menu utama: ikut tema, penanda halaman = garis bawah tipis */
+html { --hdr-bg: #ecf3fe; --hdr-fg: #061a44; --hdr-ac: #0a6cff; }
+html.dark { --hdr-bg: #061a44; --hdr-fg: #eaf2ff; --hdr-ac: #2fd9ff; }
+.site-hdr { background: var(--hdr-bg); color: var(--hdr-fg); border-color: var(--hdr-ac); }
+.nav-l { position: relative; display: block; padding: .55rem .35rem; font-size: .8rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.04em; color: var(--hdr-fg); opacity: .78; transition: opacity .12s, color .12s; }
+@media (min-width: 640px) { .nav-l { font-size: .875rem; } }
+.nav-l:hover, .nav-l.is-on { opacity: 1; }
+.nav-l:hover { color: var(--hdr-ac); }
+.nav-l::after { content: ""; position: absolute; left: .35rem; right: .35rem; bottom: .2rem; height: 2px; background: var(--hdr-ac); transform: scaleX(0); transform-origin: left; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.nav-l.is-on::after { transform: scaleX(1); }
+.nav-rn { font-size: .78em; color: var(--hdr-ac); margin-right: .4em; letter-spacing: .02em; }
 
 
 /* ---------- Kartu arcana (Referensi): bingkai periwinkle, jendela berlian, tepi terbakar ---------- */
@@ -1661,8 +1670,8 @@ html.intro .intro-ov.is-menu { background: transparent; }
 /* konfirmasi: huruf berkedip putih seperti di game, lalu semua memudar ke opening */
 .tm-item.go span { animation: tm-go .32s steps(1) both; }
 @keyframes tm-go { 0% { color: #fff; } 30% { color: #ff1438; } 55% { color: #fff; } 100% { color: #fff; } }
-.tm.is-going .tm-item:not(.go) { opacity: .3; transition: opacity .2s; }
-.tm.is-going { animation: tm-out .5s ease-in-out .14s forwards; }
+.tm.is-going.is-fade .tm-item:not(.go) { opacity: .3; transition: opacity .2s; }
+.tm.is-going.is-fade { animation: tm-out .5s ease-in-out .14s forwards; }
 @keyframes tm-out { to { opacity: 0; } }
 /* keterangan kanan bawah: judul miring, garis, label kecil "Command", lalu tombol */
 .tm-help { position: absolute; right: 1.6rem; bottom: 1.4rem; z-index: 4; text-align: right; min-width: 16rem; }
@@ -1692,3 +1701,9 @@ html.intro .intro-ov.is-menu { background: transparent; }
 .menu-ov { position: fixed; inset: 0; z-index: 170; }
 /* halaman section terpisah (/proyek, /referensi, /playground, /kontak): sobekan atas tidak menempel ke header */
 .sec-page > section:first-child { margin-top: 0; }
+/* transisi iris (lib/sections.js): layar lama membiru, layar baru terbuka dari lingkaran yang membesar */
+html.iris::view-transition-old(root) { animation: iris-old .46s ease-out both; filter: grayscale(1) sepia(1) hue-rotate(185deg) saturate(7) brightness(.6); }
+html.iris::view-transition-new(root) { animation: iris-new .46s cubic-bezier(.55, 0, .2, 1) both; }
+html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iris-y); }
+@keyframes iris-old { to { transform: scale(1.07); } }
+@keyframes iris-new { from { clip-path: circle(0 at var(--iris-x) var(--iris-y)); } to { clip-path: circle(var(--iris-r) at var(--iris-x) var(--iris-y)); } }

@@ -1,13 +1,14 @@
 import ThemeToggle from "./ThemeToggle";
-import Slash from "./Slash";
 import NavLinks from "./NavLinks";
+import Logo from "./Logo";
 
+// Header ikut tema: terang = latar biru es + teks navy, gelap = latar navy + teks putih (lihat --hdr-* di globals.css)
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b-[3px] border-[#2fd9ff] bg-[#061a44] text-[#eaf2ff]">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <a href="/" data-nav="wipe" aria-label="VEA, kembali ke beranda" className="shrink-0 text-xl">
-          <Slash tone="c">VEA</Slash>
+    <header className="site-hdr sticky top-0 z-40 border-b-[3px]">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+        <a href="/" data-nav="wipe" aria-label="VEA, kembali ke beranda" className="shrink-0">
+          <Logo className="block h-[24px] w-auto" />
         </a>
         <nav aria-label="Navigasi utama" className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
           <NavLinks />

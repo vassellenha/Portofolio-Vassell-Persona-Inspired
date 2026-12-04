@@ -1,11 +1,13 @@
 "use client";
 // Transisi antarhalaman (tanpa reload, jadi musik tetap jalan):
 //  - a[data-nav="dagger"] : belati menancap di titik klik, tinta merah menyebar menutup layar, lalu pindah halaman.
-//  - a[data-nav="wipe"]   : sapuan merah-hitam menutup layar, lalu pindah halaman (langsung ke anchor tujuan, tanpa scroll).
+//  - a[data-nav="wipe"]   : transisi iris ala menu P3R (layar baru terbuka dari lingkaran di titik klik),
+//                           langsung ke anchor tujuan tanpa gulir. Lihat irisTransition di lib/sections.js.
 // Setelah halaman baru siap, penutup disapu keluar. Elemen dibuat langsung di DOM (bukan state React).
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { playSfx } from "../lib/sfx";
+import { irisTransition, navTo } from "../lib/sections";
 
 const DAGGER = `<svg viewBox="0 0 60 220" width="60" height="220" aria-hidden="true">
   <g stroke="#04070f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -105,6 +107,11 @@ export default function NavFx() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       e.preventDefault();
+      if (a.dataset.nav !== "dagger") {
+        const r = a.getBoundingClientRect();
+        irisTransition(() => navTo(router, a.href), { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 });
+        return;
+      }
       if (reduce.matches) {
         s.el = null;
         router.push(url.pathname + url.search + url.hash);

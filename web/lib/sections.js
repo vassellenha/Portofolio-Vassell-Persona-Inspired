@@ -42,3 +42,59 @@ export function goSection(router, idOrHash, { smooth = true } = {}) {
   }
   router.push(sectionHref(id));
 }
+
+/* ---------- transisi iris (meniru pindah layar di menu P3R) ----------
+   Layar lama membiru, layar baru terbuka lewat lingkaran yang membesar dari titik yang dipilih.
+   Pakai View Transitions API; browser yang belum mendukung langsung pindah tanpa animasi. */
+const waitFor = (ok, ms = 2500) =>
+  new Promise((res) => {
+    const t0 = performance.now();
+    // setTimeout, bukan rAF: selama view transition berjalan browser menahan frame (rAF tidak terpanggil)
+    const step = () => (ok() || performance.now() - t0 > ms ? res() : setTimeout(step, 16));
+    step();
+  });
+
+/** Pindah ke URL ("/proyek", "/#profile", "/") lalu langsung ke posisinya (tanpa gulir halus). */
+export async function navTo(router, href) {
+  const url = new URL(href, location.href);
+  const id = url.hash.slice(1);
+  const jump = () => {
+    const el = id && document.getElementById(id);
+    const root = document.documentElement;
+    const sb = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    if (el) el.scrollIntoView({ behavior: "instant", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+    root.style.scrollBehavior = sb;
+  };
+  if (url.pathname !== location.pathname) {
+    router.push(url.pathname + url.hash, { scroll: false });
+    await waitFor(() => location.pathname === url.pathname && (!id || document.getElementById(id)));
+  }
+  jump();
+  try {
+    history.replaceState(history.state, "", url.pathname + (id && id !== "home" ? `#${id}` : ""));
+  } catch {}
+}
+
+export function irisTransition(update, { x, y } = {}) {
+  const root = document.documentElement;
+  const W = innerWidth;
+  const H = innerHeight;
+  const cx = x ?? W / 2;
+  const cy = y ?? H / 2;
+  root.style.setProperty("--iris-x", `${cx}px`);
+  root.style.setProperty("--iris-y", `${cy}px`);
+  root.style.setProperty("--iris-r", `${Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)))}px`);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduce) return Promise.resolve(update());
+  root.classList.add("iris");
+  const vt = document.startViewTransition(update);
+  vt.finished.finally(() => root.classList.remove("iris"));
+  return vt.updateCallbackDone;
+}
+
+/** Ke section dengan transisi iris dari titik (x, y). */
+export function irisGo(router, idOrHash, pt) {
+  return irisTransition(() => navTo(router, sectionHref(idOrHash)), pt);
+}
