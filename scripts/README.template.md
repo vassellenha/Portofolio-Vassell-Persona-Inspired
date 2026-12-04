@@ -10,7 +10,7 @@
 [![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 [![Render](https://img.shields.io/badge/Render-API-DC0000?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
 
-**{{HEIST_COUNT}} proyek · {{SECURED_COUNT}} selesai · {{TRACK_COUNT}} lagu original · tanpa database**
+**{{HEIST_COUNT}} proyek · {{SECURED_COUNT}} selesai · {{TRACK_COUNT}} lagu di Jukebox · tanpa database**
 
 </div>
 
@@ -19,7 +19,7 @@
 ## ◣ What is this?
 
 Portofolio **{{NAME}}** (*{{NICK}}*) — {{TITLE}}, {{UNIVERSITY}}.
-Konten dibuat formal dan profesional, sementara antarmukanya meminjam gaya visual **Persona 5**: kotak miring, merah-hitam-putih, menu perintah berbentuk kipas, intro kaca pecah, dan **Jukebox** dengan musik original (Suno).
+Konten dibuat formal dan profesional, sementara antarmukanya meminjam gaya visual **Persona 5**: kotak miring, merah-hitam-putih, menu perintah berbentuk kipas, intro kaca pecah, dan **Jukebox** berisi soundtrack Persona 3 Reload.
 
 > _{{TAGLINE}}_
 

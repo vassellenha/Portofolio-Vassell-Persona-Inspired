@@ -6,6 +6,7 @@
 // opening dimainkan dengan lagu biasa, lalu halaman langsung dibuka di section yang dipilih.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { sharedAudio } from "../lib/bgm";
 import ElapsedClock from "./ElapsedClock";
 
 // Animasi latar (dibuat Vassell, 1280x720 @30fps): masuk 1 detik (cipratan air) diputar sekali,
@@ -35,7 +36,8 @@ const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", 
 
 const SONG = "/music/title-screen.mp3";
 
-export default function TitleMenu({ onChoose, onSkip }) {
+// reopen: dibuka lagi dari tombol Menu di beranda (tanpa lagu sendiri, musik Jukebox dibiarkan).
+export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
   const [going, setGoing] = useState(-1);
@@ -51,13 +53,13 @@ export default function TitleMenu({ onChoose, onSkip }) {
 
   // hanya tampil kalau intro memang berjalan (kunjungan pertama di tab ini)
   useEffect(() => {
-    if (!document.documentElement.classList.contains("intro")) return;
+    if (!reopen && !document.documentElement.classList.contains("intro")) return;
     setOn(true);
-  }, []);
+  }, [reopen]);
 
   // lagu menu: coba langsung; kalau browser menolak, menyusul di klik / tombol pertama
   useEffect(() => {
-    if (!on) return;
+    if (!on || reopen) return;
     let vol = 0.38;
     try {
       const pf = JSON.parse(localStorage.getItem("p5:jukebox") || "{}");
@@ -98,16 +100,50 @@ export default function TitleMenu({ onChoose, onSkip }) {
     EV.forEach((e) => window.addEventListener(e, tryPlay, true));
     tryPlay();
     const stop = () => {
-      if (stopped) return;
+      if (stopped || a._handed) return;
       stopped = true;
       off();
       fadeTo(0, 450);
     };
     a._stop = stop;
+    // Pilih section (bukan "Mulai"): lagu menu tidak berhenti, tapi dipindah ke elemen audio bersama
+    // supaya Jukebox meneruskannya di halaman (lagu yang sama, posisi yang sama).
+    a._handoff = () => {
+      if (stopped || a.paused || !a.volume) return stop();
+      a._handed = true;
+      off();
+      cancelAnimationFrame(fadeRaf.current);
+      const s = sharedAudio();
+      if (!s) return;
+      s.pause();
+      s.loop = false;
+      s.muted = false;
+      s.volume = a.volume;
+      s.src = SONG;
+      const pos = a.currentTime;
+      const go = () => {
+        try {
+          s.currentTime = Math.min(pos + 0.25, (s.duration || pos + 1) - 0.5);
+        } catch {}
+        s.play()
+          .then(() => {
+            stopped = true;
+            a.pause();
+          })
+          .catch(() => {
+            stopped = true;
+            a.pause();
+          });
+      };
+      if (s.readyState >= 1) go();
+      else s.addEventListener("loadedmetadata", go, { once: true });
+      s.load();
+      setTimeout(() => !stopped && ((stopped = true), a.pause()), 2500); // jaring pengaman
+    };
     window.addEventListener("p3:intro-end", stop);
     return () => {
       window.removeEventListener("p3:intro-end", stop);
-      stop();
+      if (!a._handed) stop();
     };
   }, [on]);
 
@@ -203,9 +239,11 @@ export default function TitleMenu({ onChoose, onSkip }) {
     setAct(i);
     setGoing(i);
     playSfx("click");
-    song.current?._stop?.();
+    const href = ITEMS[i][0];
+    if (href === "#home" || reopen) song.current?._stop?.();
+    else song.current?._handoff?.();
     // kilat pilihan sebentar, lalu opening mulai di bawah menu (menu memudar di atasnya)
-    setTimeout(() => onChoose(ITEMS[i][0]), 140);
+    setTimeout(() => onChoose(href), 140);
   };
   // Baris menu sengaja saling tumpuk, jadi kotak tombolnya juga tumpang tindih. Supaya yang terpilih
   // selalu kata yang memang ditunjuk, cari baris terdekat dalam arah miring daftar (diputar balik 10 derajat).
@@ -233,6 +271,10 @@ export default function TitleMenu({ onChoose, onSkip }) {
   };
   const onKey = (e) => {
     if (going >= 0) return;
+    if (reopen && e.key === "Escape") {
+      e.preventDefault();
+      return onSkip?.();
+    }
     if (["ArrowDown", "s", "S"].includes(e.key)) {
       e.preventDefault();
       move(act + 1);
@@ -287,7 +329,7 @@ export default function TitleMenu({ onChoose, onSkip }) {
         <b key={act}>{ITEMS[act][2]}</b>
         <small>Command</small>
         <span>
-          <kbd>Enter</kbd> Pilih <kbd>Esc</kbd> Lewati
+          <kbd>Enter</kbd> Pilih <kbd>Esc</kbd> {reopen ? "Tutup" : "Lewati"}
         </span>
       </div>
       {needTap && (
@@ -296,7 +338,7 @@ export default function TitleMenu({ onChoose, onSkip }) {
         </p>
       )}
       <button type="button" className="tm-skip" onClick={onSkip}>
-        Lewati
+        {reopen ? "Tutup" : "Lewati"}
       </button>
     </div>
   );

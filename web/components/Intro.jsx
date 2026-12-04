@@ -14,6 +14,8 @@
 // Sekali per sesi; Esc / "Lewati" menutup. Dilewati sepenuhnya bila prefers-reduced-motion.
 import { useEffect, useRef, useState } from "react";
 import TitleMenu from "./TitleMenu";
+import { useRouter } from "next/navigation";
+import { goSection, sectionPage } from "../lib/sections";
 import { sharedAudio, samePath } from "../lib/bgm";
 import { isSfxOn, sfxOutput } from "../lib/sfx";
 
@@ -2668,8 +2670,22 @@ export default function Intro({ cue = null, theme = null }) {
       } catch {}
     }
     // Opening baru dimulai setelah pengunjung memilih menu. Klik itu sekaligus membuka izin suara browser.
+    // Pilih section di menu (bukan "Mulai"): opening tidak diputar sama sekali. Matikan semua yang
+    // disiapkan intro (lagu opening, SFX, pemicu suara) tanpa menyentuh musik: lagu menu diteruskan Jukebox.
+    function leave() {
+      if (dead) return;
+      dead = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(outTimer);
+      clearTimeout(waitTimer);
+      stopSfx();
+      unlocked = true;
+      UNLOCK.forEach((ev) => window.removeEventListener(ev, unlock));
+      if (audio) audio.removeEventListener("loadedmetadata", seek);
+    }
     ctl.current = {
       skip: finish,
+      leave,
       go: (href) => {
         if (running || dead) return;
         target = href;
@@ -2711,14 +2727,27 @@ export default function Intro({ cue = null, theme = null }) {
   }, [src, at, theme]);
 
   const skip = () => (ctl.current ? ctl.current.skip() : endIntro());
+  const router = useRouter();
   const [menu, setMenu] = useState(true);
   const [picked, setPicked] = useState(false);
-  // opening langsung jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap di antaranya)
   const choose = (href) => {
-    setPicked(true);
-    if (ctl.current?.go) ctl.current.go(href);
-    else endIntro();
-    setTimeout(() => setMenu(false), 700);
+    // "Mulai": opening jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap)
+    if (href === "#home") {
+      setPicked(true);
+      if (ctl.current?.go) ctl.current.go(href);
+      else endIntro();
+      setTimeout(() => setMenu(false), 700);
+      return;
+    }
+    // section lain: langsung ke section (tanpa opening); halaman tujuan sudah terbuka di bawah menu yang memudar
+    ctl.current?.leave?.();
+    goSection(router, href, { smooth: false });
+    setTimeout(() => {
+      endIntro();
+      setMenu(false);
+      window.dispatchEvent(new Event("p3:intro-end"));
+      if (sectionPage(href) === location.pathname) requestAnimationFrame(() => goSection(router, href, { smooth: false }));
+    }, 650);
   };
 
   return (

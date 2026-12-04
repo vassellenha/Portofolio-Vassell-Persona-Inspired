@@ -24,7 +24,7 @@ export default async function ProjekDetail({ params }) {
     <main id="main" className="min-h-screen pb-24 pt-10">
       <div className="mx-auto max-w-5xl px-4">
         <a
-          href="/#projects"
+          href="/proyek"
           data-nav="wipe"
           className="inline-flex items-center gap-2 text-sm font-black uppercase italic tracking-tighter text-mu hover:text-rt"
         >

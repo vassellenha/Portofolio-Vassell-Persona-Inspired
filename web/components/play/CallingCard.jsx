@@ -74,7 +74,7 @@ function draw(canvas, name, msg) {
 
 export default function CallingCard() {
   const canvasRef = useRef(null);
-  const [name, setName] = useState("Marcell");
+  const [name, setName] = useState("Vassell");
   const [msg, setMsg] = useState("Terima kasih sudah berkunjung");
   const [note, setNote] = useState("");
   const [canShare] = useState(() => typeof navigator !== "undefined" && typeof navigator.share === "function");

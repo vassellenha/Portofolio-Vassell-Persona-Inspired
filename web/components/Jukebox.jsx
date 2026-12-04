@@ -171,7 +171,12 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
     const a = sharedAudio();
     audioRef.current = a;
     const on = {
-      play: () => setPlaying(!a.muted),
+      play: () => {
+        // lagu bisa diganti dari luar (mis. lagu menu pembuka diteruskan ke sini): ikuti lagu yang sedang diputar
+        const i = tracks.findIndex((t) => samePath(a, t.file));
+        if (i >= 0) setCurrent((c) => (c === i ? c : i));
+        setPlaying(!a.muted);
+      },
       pause: () => setPlaying(false),
       volumechange: () => !a.paused && setPlaying(!a.muted),
       ended: () => api.current.next(),
@@ -183,7 +188,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
     if (Number.isFinite(a.duration)) setDur(a.duration);
     if (!a.paused) want.current = true;
     return () => Object.entries(on).forEach(([k, f]) => a.removeEventListener(k, f));
-  }, [n]);
+  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ganti sumber saat lagu berganti; lagu yang sudah dimuat intro tidak dimuat ulang.
   const file = track?.file;

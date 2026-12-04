@@ -5,6 +5,7 @@ import MissionLogs from "./MissionLogs";
 import PlaygroundLoader from "./PlaygroundLoader";
 import CopyEmail from "./CopyEmail";
 import HeroCard from "./HeroCard";
+import MenuButton from "./MenuButton";
 import { IconGithub, IconInstagram, IconLinkedin, IconImage } from "./Icons";
 
 const TONES = ["w", "r", "k"];
@@ -179,14 +180,17 @@ export function Hero({ profile }) {
         <p className="mt-6 max-w-xl border-l-[6px] border-[#2fd9ff] py-1 pl-4 text-base font-bold sm:text-lg">{profile.tagline}</p>
 
         <div className="mt-8 flex flex-wrap gap-3">
+          <MenuButton className="-skew-x-12 bg-[#ecf3fe] px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#061a44] transition-colors duration-100 hover:bg-[#ff1438] hover:text-[#ecf3fe]" />
           <a
-            href="#projects"
+            href="/proyek"
+            data-nav="wipe"
             className="-skew-x-12 bg-[#2fd9ff] px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#061a44] transition-colors duration-100 hover:bg-fg hover:text-bg"
           >
             <span className="inline-block skew-x-12">Lihat Proyek</span>
           </a>
           <a
-            href="#playground"
+            href="/playground"
+            data-nav="wipe"
             className="-skew-x-12 border-[3px] border-fg px-6 py-3 text-base font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-fg hover:text-bg"
           >
             <span className="inline-block skew-x-12">Playground</span>

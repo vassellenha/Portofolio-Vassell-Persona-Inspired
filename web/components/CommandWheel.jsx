@@ -1,6 +1,8 @@
 "use client";
 // Menu radial ala Persona: panah/Tab untuk memilih, Enter untuk lompat, Esc / M untuk menutup.
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { goSection } from "../lib/sections";
 import { playSfx } from "../lib/sfx";
 import ElapsedClock from "./ElapsedClock";
 
@@ -19,6 +21,7 @@ const MID = (N - 1) / 2;
 export default function CommandWheel({ onClose }) {
   const [sel, setSel] = useState(0);
   const refs = useRef([]);
+  const router = useRouter();
 
   useEffect(() => {
     refs.current[sel]?.focus();
@@ -28,10 +31,7 @@ export default function CommandWheel({ onClose }) {
     const id = ITEMS[i][0];
     onClose();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    requestAnimationFrame(() => {
-      document.querySelector(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-      history.replaceState(null, "", id);
-    });
+    requestAnimationFrame(() => goSection(router, id, { smooth: !reduce }));
   }
 
   function onKeyDown(e) {

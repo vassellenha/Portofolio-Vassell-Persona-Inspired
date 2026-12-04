@@ -2,14 +2,10 @@
   "_readme": "Taruh file .mp3 di folder ini lalu daftarkan di 'tracks'. 'file' = nama file, 'duration' = 'm:ss', 'cover' (opsional) = nama file gambar di folder ini. Entri yang file-nya belum ada otomatis disembunyikan.",
   "tracks": [
     {
-      "title": "The Weight of a Man",
-      "file": "the-weight-of-a-man.mp3",
-      "duration": "4:00"
-    },
-    {
-      "title": "As the Black Feathers Fall",
-      "file": "as-the-black-feathers-fall.mp3",
-      "duration": "4:00"
+      "title": "Because I Will Protect You (Title Screen)",
+      "artist": "ATLUS Sound Team (Persona 3 Reload)",
+      "file": "title-screen.mp3",
+      "duration": "3:25"
     },
     {
       "title": "Full Moon Full Life",

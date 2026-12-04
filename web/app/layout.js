@@ -7,6 +7,7 @@ import JukeboxLoader from "../components/JukeboxLoader";
 import GlobalFx from "../components/GlobalFx";
 import NavFx from "../components/NavFx";
 import Intro from "../components/Intro";
+import MenuPortal from "../components/MenuPortal";
 
 
 // Expose Regular: hanya untuk tulisan di sisi belakang kartu nama. Teks lain tetap font sistem.
@@ -15,7 +16,7 @@ const fontExpose = localFont({ src: "./fonts/expose.woff2", variable: "--font-ex
 const fontAnton = localFont({ src: "./fonts/anton.woff2", variable: "--font-anton", display: "block", weight: "400" });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://web-nu-wine-25.vercel.app";
-const DESC = "Portofolio Vassell Enha Atthayya (Marcell), Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
+const DESC = "Portofolio Vassell Enha Atthayya, Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
 
 export const metadata = {
   metadataBase: new URL(SITE),
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }) {
         <JukeboxLoader tracks={tracks} />
         <GlobalFx />
         <NavFx />
+        <MenuPortal />
       </body>
     </html>
   );

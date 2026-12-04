@@ -536,7 +536,7 @@ ${rows}</g>`;
   return svg({
     w: W,
     h: H,
-    title: "Jukebox — playlist original (Suno)",
+    title: "Jukebox: soundtrack Persona 3 Reload",
     defs: `${DOTS}<filter id="dsh" x="-5%" y="-5%" width="115%" height="120%"><feDropShadow dx="9" dy="9" stdDeviation="0" flood-color="${WHT}"/></filter>`,
     css: `${COMMON_CSS}
 .eqb{transform-origin:bottom;transform-box:fill-box;animation:eq .9s ease-in-out infinite}

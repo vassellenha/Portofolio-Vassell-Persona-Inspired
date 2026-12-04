@@ -1689,3 +1689,7 @@ html.intro .intro-ov.is-menu { background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .tm *, .tm .tm-tint, .tm .tm-hud, .tm .tm-help, .tm li { animation: none !important; } .tm-bubbles { display: none; } }
 .intro-ov.is-menu .intro-skip { display: none; }
+/* menu P3R yang dibuka lagi dari tombol Menu (MenuPortal.jsx) */
+.menu-ov { position: fixed; inset: 0; z-index: 170; }
+/* halaman section terpisah (/proyek, /referensi, /playground, /kontak): sobekan atas tidak menempel ke header */
+.sec-page > section:first-child { margin-top: 0; }

@@ -10,7 +10,7 @@
 [![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 [![Render](https://img.shields.io/badge/Render-API-DC0000?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
 
-**6 proyek · 2 selesai · 3 lagu original · tanpa database**
+**6 proyek · 2 selesai · 2 lagu di Jukebox · tanpa database**
 
 </div>
 
@@ -18,8 +18,8 @@
 
 ## ◣ What is this?
 
-Portofolio **Vassell Enha Atthayya** (*Marcell*) - Full Stack Developer, Telkom University - Sistem Informasi.
-Konten dibuat formal dan profesional, sementara antarmukanya meminjam gaya visual **Persona 5**: kotak miring, merah-hitam-putih, menu perintah berbentuk kipas, intro kaca pecah, dan **Jukebox** dengan musik original (Suno).
+Portofolio **Vassell Enha Atthayya** (*Vassell*) - Full Stack Developer, Telkom University - Sistem Informasi.
+Konten dibuat formal dan profesional, sementara antarmukanya meminjam gaya visual **Persona 5**: kotak miring, merah-hitam-putih, menu perintah berbentuk kipas, intro kaca pecah, dan **Jukebox** berisi soundtrack Persona 3 Reload.
 
 > _Membangun aplikasi web yang rapi, andal, dan mudah digunakan._
 
@@ -84,9 +84,8 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 
 | # | Track | Durasi |
 |---|---|---|
-| 01 | The Weight of a Man | 4:00 |
-| 02 | As the Black Feathers Fall | 4:00 |
-| 03 | Full Moon Full Life - ATLUS Sound Team (Persona 3 Reload) | 4:49 |
+| 01 | Because I Will Protect You (Title Screen) - ATLUS Sound Team (Persona 3 Reload) | 3:25 |
+| 02 | Full Moon Full Life - ATLUS Sound Team (Persona 3 Reload) | 4:49 |
 
 <img src="assets/divider.svg" width="100%" alt=""/>
 
