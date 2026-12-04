@@ -1634,7 +1634,6 @@ html.intro .intro-ov.is-menu { background: transparent; }
 .p3-elapsed { min-width: 12.5rem; padding: .3rem 1.1rem .38rem .6rem; border: 1.5px solid #111; background: #fff; color: #0b0d14; line-height: 1.05; }
 .p3-elapsed b { display: block; font: 600 1.35rem/1.1 "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .p3-elapsed span { font: 700 italic .68rem system-ui, sans-serif; }
-.p3-elapsed--wheel { position: absolute; left: 1.2rem; top: 1.2rem; z-index: 2; animation: tm-hud .3s ease-out both; }
 .tm-hud { position: absolute; left: max(10.5vw, 9rem); top: 1.4rem; z-index: 2; }
 .tm:not(.is-wait) .tm-hud { animation: tm-hud .4s .55s ease-out both; }
 @keyframes tm-hud { from { opacity: 0; transform: translateX(-.8rem); } }

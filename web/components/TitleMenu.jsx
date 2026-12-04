@@ -271,10 +271,6 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
   };
   const onKey = (e) => {
     if (going >= 0) return;
-    if (reopen && e.key === "Escape") {
-      e.preventDefault();
-      return onSkip?.();
-    }
     if (["ArrowDown", "s", "S"].includes(e.key)) {
       e.preventDefault();
       move(act + 1);

@@ -20,8 +20,16 @@ export default function MenuPortal() {
       setKey((k) => k + 1);
       setOpen(true);
     };
+    const onClose = () => setOpen(false);
+    const onKey = (e) => e.key === "Escape" && document.querySelector(".menu-ov") && setOpen(false);
     window.addEventListener("p3:open-menu", onOpen);
-    return () => window.removeEventListener("p3:open-menu", onOpen);
+    window.addEventListener("p3:close-menu", onClose);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("p3:open-menu", onOpen);
+      window.removeEventListener("p3:close-menu", onClose);
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   useEffect(() => {
