@@ -4,6 +4,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { visitStart } from "./ElapsedClock";
 
 const CommandWheel = dynamic(() => import("./CommandWheel"), { ssr: false });
 const TakeYourHeart = dynamic(() => import("./TakeYourHeart"), { ssr: false });
@@ -17,6 +18,11 @@ export default function GlobalFx() {
   const [heart, setHeart] = useState(false);
   const opener = useRef(null);
   const wheelOpen = useRef(false);
+
+  // catat kapan pengunjung tiba (dipakai penghitung "time elapsed" di menu pembuka & menu cepat)
+  useEffect(() => {
+    visitStart();
+  }, []);
 
   const openWheel = useCallback(() => {
     opener.current = document.activeElement;

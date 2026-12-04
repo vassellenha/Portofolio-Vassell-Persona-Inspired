@@ -69,6 +69,9 @@ const T = {
 // "Only" (2:09.30) = kaca hampir pecah, cahaya bocor dari retakan; impact frames 2:09.65; "time will tell" (2:09.95)
 // = kaca meledak + nama menghantam masuk, lalu ditahan sepanjang
 // "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
+// Opening yang dibuka dari menu langsung mulai di adegan karakter sudah tenggelam (lewati layar putih & cipratan),
+// karena menu sudah menampilkan adegan yang sama: perpindahan menu -> opening terasa satu tarikan.
+const MENU_START = 2.5;
 const AB = { drop: 10.252, only: 10.547, reveal: 11.197, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.9, rate: 0.72 };
 const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
 const STRONG = new Set([4.988, 6.235, 7.482]);
@@ -333,7 +336,7 @@ function autoBgm(theme) {
       const t0 = performance.now();
       const step = (now) => {
         if (stopped || a.paused) return;
-        const k = Math.min(1, (now - t0) / 1800);
+        const k = Math.max(0, Math.min(1, (now - t0) / 1800)); // stempel rAF bisa sedikit lebih awal dari t0
         a.volume = vol * k;
         if (k < 1) fade = requestAnimationFrame(step);
       };
@@ -406,6 +409,25 @@ export default function Intro({ cue = null, theme = null }) {
     let city = [];
     const audio = src && P0 >= 0 ? sharedAudio() : null;
     let target = null; // section tujuan yang dipilih di menu pembuka
+    let startAt = 0; // detik opening tempat mulai (MENU_START bila dibuka dari menu)
+    // video siap di frame awal (sudah di-seek), paling lama ditunggu 1,5 detik
+    const vidPrimed = () =>
+      new Promise((res) => {
+        if (!vid) return res();
+        const ok = () => vidOk && vid.readyState >= 2 && !vid.seeking;
+        if (ok()) return res();
+        const t = setTimeout(res, 1500);
+        const check = () => {
+          if (ok()) {
+            clearTimeout(t);
+            vid.removeEventListener("seeked", check);
+            vid.removeEventListener("loadeddata", check);
+            res();
+          }
+        };
+        vid.addEventListener("seeked", check);
+        vid.addEventListener("loadeddata", check);
+      });
     // Pilih "Mulai" = opening penuh sampai nama besar. Pilih section lain = opening dipotong tepat saat kaca pecah
     // (setelah impact frames, sebelum nama muncul) lalu langsung masuk ke section itu.
     const toSection = () => !!target && target !== "#home";
@@ -532,7 +554,13 @@ export default function Intro({ cue = null, theme = null }) {
         vid.setAttribute("playsinline", "");
         vid.setAttribute("muted", "");
         vid.preload = "auto";
-        vid.addEventListener("loadeddata", () => (vidOk = true));
+        vid.addEventListener("loadeddata", () => {
+          vidOk = true;
+          // siapkan frame tempat opening dimulai dari menu (karakter sudah di dalam air)
+          try {
+            vid.currentTime = 1 + (MENU_START - AB.splash) * AB.rate;
+          } catch {}
+        });
         vid.src = "/opening/abyss.mp4";
         vid.load();
       } catch {
@@ -581,7 +609,7 @@ export default function Intro({ cue = null, theme = null }) {
     const frameAt = (arr, t, fps, fallback) => arr[Math.floor(t * fps) % SINK_N] || fallback;
     const seek = () => {
       try {
-        audio.currentTime = P0;
+        audio.currentTime = P0 + startAt;
       } catch {}
     };
     if (audio) {
@@ -2473,7 +2501,7 @@ export default function Intro({ cue = null, theme = null }) {
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
       const v = baseVol * OPEN_MUSIC;
-      const fadeIn = t < FADE ? easeOut(seg(t, 0, FADE)) : 1;
+      const fadeIn = easeOut(seg(t, startAt, startAt + (startAt ? 1.1 : FADE))); // masuk dari menu: naik lebih cepat
       if (t < AB.drop) {
         // antisipasi: musik turun pelan ke 55% selama mata jam terbuka dan jeda, lalu dilepas di drop
         const duck = 1 - 0.45 * easeIO(seg(t, AB.o1, AB.gap));
@@ -2590,18 +2618,18 @@ export default function Intro({ cue = null, theme = null }) {
     function start() {
       if (running || dead) return;
       size();
-      draw(0);
-      if (!audio) return begin(0);
+      draw(startAt);
+      if (!audio) return begin(startAt);
       const go = () => {
         if (running || dead) return;
-        if (Math.abs(audio.currentTime - P0) > 1) {
+        if (Math.abs(audio.currentTime - (P0 + startAt)) > 1) {
           // metadata baru masuk: lompat ke posisi yang benar dulu
           audio.addEventListener("seeked", go, { once: true });
           seek();
           return;
         }
         musicOn = true;
-        begin(Math.max(0, audio.currentTime - P0));
+        begin(Math.max(startAt, audio.currentTime - P0));
       };
       const fallback = () => {
         if (running || dead) return;
@@ -2609,7 +2637,7 @@ export default function Intro({ cue = null, theme = null }) {
         audio.removeEventListener("seeked", go);
         audio.pause();
         lateMusic = true;
-        begin(0);
+        begin(startAt);
       };
       audio.addEventListener("playing", go, { once: true });
       audio.muted = true;
@@ -2645,9 +2673,10 @@ export default function Intro({ cue = null, theme = null }) {
       go: (href) => {
         if (running || dead) return;
         target = href;
+        if (OPENING === "abyss") startAt = MENU_START;
         unlocked = true;
         UNLOCK.forEach((ev) => window.removeEventListener(ev, unlock));
-        ready.then(start);
+        ready.then(vidPrimed).then(start);
       },
     };
 
@@ -2683,14 +2712,17 @@ export default function Intro({ cue = null, theme = null }) {
 
   const skip = () => (ctl.current ? ctl.current.skip() : endIntro());
   const [menu, setMenu] = useState(true);
+  const [picked, setPicked] = useState(false);
+  // opening langsung jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap di antaranya)
   const choose = (href) => {
-    setMenu(false);
+    setPicked(true);
     if (ctl.current?.go) ctl.current.go(href);
     else endIntro();
+    setTimeout(() => setMenu(false), 700);
   };
 
   return (
-    <div ref={wrap} className="intro-ov" role="dialog" aria-modal="true" aria-label="Pembuka situs">
+    <div ref={wrap} className={`intro-ov${menu && !picked ? " is-menu" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka situs">
       <canvas ref={ref} className="intro-canvas" aria-hidden="true" />
       {menu && <TitleMenu onChoose={choose} onSkip={skip} />}
       <button type="button" className="intro-skip" onClick={skip}>

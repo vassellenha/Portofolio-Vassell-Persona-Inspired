@@ -2,6 +2,7 @@
 // Menu radial ala Persona: panah/Tab untuk memilih, Enter untuk lompat, Esc / M untuk menutup.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import ElapsedClock from "./ElapsedClock";
 
 const ITEMS = [
   ["#home", "Home", "Beranda"],
@@ -71,6 +72,7 @@ export default function CommandWheel({ onClose }) {
       className="fixed inset-0 z-[150] grid place-items-center overflow-hidden"
       style={{ background: "color-mix(in srgb, var(--bg) 90%, transparent)" }}
     >
+      <ElapsedClock className="p3-elapsed--wheel" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20 [background:radial-gradient(circle,var(--red)_2px,transparent_2.5px)_0_0/16px_16px]" />
       <div className="relative flex w-[min(94vw,28rem)] flex-col gap-1">
         {ITEMS.map(([id, label, sub], i) => {

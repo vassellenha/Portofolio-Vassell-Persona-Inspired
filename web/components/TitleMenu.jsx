@@ -6,6 +6,7 @@
 // opening dimainkan dengan lagu biasa, lalu halaman langsung dibuka di section yang dipilih.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import ElapsedClock from "./ElapsedClock";
 
 // Animasi latar (dibuat Vassell, 1280x720 @30fps): masuk 1 detik (cipratan air) diputar sekali,
 // lalu idle 4 detik berulang (kantor di balik air, rambut & dasi melayang). Frame terakhir "masuk" = frame
@@ -203,8 +204,8 @@ export default function TitleMenu({ onChoose, onSkip }) {
     setGoing(i);
     playSfx("click");
     song.current?._stop?.();
-    // biarkan kilat pilihan terlihat sebentar sebelum opening dimulai
-    setTimeout(() => onChoose(ITEMS[i][0]), 320);
+    // kilat pilihan sebentar, lalu opening mulai di bawah menu (menu memudar di atasnya)
+    setTimeout(() => onChoose(ITEMS[i][0]), 140);
   };
   // Baris menu sengaja saling tumpuk, jadi kotak tombolnya juga tumpang tindih. Supaya yang terpilih
   // selalu kata yang memang ditunjuk, cari baris terdekat dalam arah miring daftar (diputar balik 10 derajat).
@@ -261,10 +262,7 @@ export default function TitleMenu({ onChoose, onSkip }) {
         ))}
       </div>
 
-      <div className="tm-hud" aria-hidden="true">
-        <b>Vassell Enha Atthayya</b>
-        <span>full stack developer</span>
-      </div>
+      <ElapsedClock className="tm-hud" />
 
       <nav className="tm-menu" aria-label="Menu pembuka: pilih section" onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => (hov.current = -1)}>
         <ul>
