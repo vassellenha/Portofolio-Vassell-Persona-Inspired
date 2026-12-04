@@ -13,7 +13,7 @@
 // Jam animasi mengikuti posisi lagu (lib/bgm.js), jadi gambar, SFX (public/sfx/intro.mp3) dan musik selalu serempak.
 // Sekali per sesi; Esc / "Lewati" menutup. Dilewati sepenuhnya bila prefers-reduced-motion.
 import { useEffect, useRef, useState } from "react";
-import TitleMenu from "./TitleMenu";
+import TitleScreen from "./TitleScreen";
 import { useRouter } from "next/navigation";
 import { irisTransition, navTo, sectionHref } from "../lib/sections";
 import { flushSync } from "react-dom";
@@ -2651,8 +2651,9 @@ export default function Intro({ cue = null, theme = null }) {
       waitTimer = setTimeout(fallback, 1500);
     }
 
+    // Esc melewati opening hanya saat opening sedang diputar (di layar judul/start menu Esc = kembali)
     const key = (e) => {
-      if (e.key === "Escape") finish();
+      if (e.key === "Escape" && running) finish();
     };
     const onResize = () => running && size();
     window.addEventListener("keydown", key);
@@ -2777,7 +2778,7 @@ export default function Intro({ cue = null, theme = null }) {
   return (
     <div ref={wrap} className={`intro-ov${menu && !picked ? " is-menu" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka situs">
       <canvas ref={ref} className="intro-canvas" aria-hidden="true" />
-      {menu && <TitleMenu onChoose={choose} onSkip={skip} />}
+      {menu && <TitleScreen onChoose={choose} />}
       <button type="button" className="intro-skip" onClick={skip}>
         Lewati
       </button>

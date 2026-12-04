@@ -93,9 +93,12 @@ export default function GlobalFx() {
         onClick={openMenu}
         aria-label="Buka menu (tombol M)"
         aria-haspopup="dialog"
-        className="fixed bottom-4 left-4 z-50 grid h-14 w-14 -skew-x-12 place-items-center border-[3px] border-fg bg-bg font-display text-xl font-black italic transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe]"
+        className="p3-mbtn"
       >
-        <span className="skew-x-12">M</span>
+        {/* gaya item terpilih di menu P3R: bilah putih-pink, pita hitam, huruf Anton */}
+        <i className="p3-mbtn-w" aria-hidden="true" />
+        <b>M</b>
+        <small>Menu</small>
       </button>
       {heart && <TakeYourHeart onDone={closeHeart} />}
     </>

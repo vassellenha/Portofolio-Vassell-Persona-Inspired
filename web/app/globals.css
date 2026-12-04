@@ -1707,3 +1707,72 @@ html.iris::view-transition-new(root) { animation: iris-new .46s cubic-bezier(.55
 html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iris-y); }
 @keyframes iris-old { to { transform: scale(1.07); } }
 @keyframes iris-new { from { clip-path: circle(0 at var(--iris-x) var(--iris-y)); } to { clip-path: circle(var(--iris-r) at var(--iris-x) var(--iris-y)); } }
+/* tombol M (GlobalFx.jsx): gaya item terpilih menu P3R. Diam = huruf cyan di pita navy, hover/fokus = huruf merah + bilah putih-pink */
+.p3-mbtn { position: fixed; left: 1rem; bottom: 1rem; z-index: 50; width: 4.6rem; height: 3.6rem; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--font-anton), Impact, sans-serif; outline: none; }
+.p3-mbtn::before { content: ""; position: absolute; inset: .35rem .1rem .25rem .2rem; background: #05060f; clip-path: polygon(6% 12%, 100% 0, 94% 100%, 0 88%); box-shadow: none; transition: background .15s; }
+.p3-mbtn::after { content: ""; position: absolute; inset: .35rem .1rem .25rem .2rem; background: #2fd9ff; clip-path: polygon(6% 12%, 100% 0, 94% 100%, 0 88%, 0 84%, 91% 95%, 96.5% 4%, 7.5% 15.5%); opacity: .9; }
+.p3-mbtn-w { position: absolute; left: -.55rem; right: -1rem; top: -.2rem; bottom: .55rem; background: linear-gradient(100deg, #fff 55%, #ff6f9c 56%); clip-path: polygon(0 100%, 100% 0, 96% 14%, 6% 100%); transform: scaleX(0); transform-origin: 0 100%; transition: transform .2s cubic-bezier(.2, .9, .3, 1); }
+.p3-mbtn b { position: relative; z-index: 2; display: block; font-weight: 400; font-size: 2.15rem; line-height: 1; color: #2fd9ff; transform: skewX(-12deg) translate(-.55rem, -.15rem); transition: color .12s, transform .18s cubic-bezier(.2, .9, .3, 1.4); }
+.p3-mbtn small { position: absolute; z-index: 2; right: .35rem; bottom: .38rem; font: 700 italic .55rem/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #eaf6ff; opacity: .85; }
+.p3-mbtn:hover .p3-mbtn-w, .p3-mbtn:focus-visible .p3-mbtn-w { transform: scaleX(1); }
+.p3-mbtn:hover b, .p3-mbtn:focus-visible b { color: #ff1438; -webkit-text-stroke: .04em #05060f; paint-order: stroke fill; transform: skewX(-12deg) translate(-.55rem, -.15rem) scale(1.15); }
+.p3-mbtn:active b { transform: skewX(-12deg) translate(-.55rem, -.15rem) scale(.95); }
+/* ===================== Layar judul + start menu (TitleScreen.jsx) =====================
+   Komposisi 16:9 dari layar yang disetujui (1280x720): satuan --u = 1px pada kanvas 1280 lebar. */
+.ts { --u: calc(min(100vw, 177.78vh) / 1280); --cy: #00b7e3; --navy: #061a44; position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #050f33; color: #fff; font-family: var(--font-lato), "Lato", "Segoe UI", system-ui, sans-serif; cursor: default; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ts-bg, .ts-poster, .ts-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ts-v { opacity: 0; }
+.ts-poster { z-index: 0; }
+/* layar judul */
+.ts-title { position: absolute; z-index: 3; left: 0; top: calc(var(--u) * 150); }
+.ts-kicker { margin: 0 0 calc(var(--u) * 4) calc(var(--u) * 62); font-weight: 700; font-size: calc(var(--u) * 21); letter-spacing: .005em; }
+.ts-press { position: relative; display: block; margin: 0; padding: 0 0 0 calc(var(--u) * 62); border: 0; background: none; color: #fff; text-align: left; cursor: pointer; outline: none; font-style: italic; font-weight: 900; font-size: calc(var(--u) * 88); line-height: .97; letter-spacing: -.01em; text-transform: uppercase; }
+.ts-press::before { content: ""; position: absolute; left: 0; top: calc(var(--u) * 8); bottom: calc(var(--u) * 2); width: calc(var(--u) * 48); background: var(--cy); transform-origin: left; }
+.ts-press span { display: block; }
+.ts-press:focus-visible span { text-decoration: underline; text-decoration-thickness: .06em; }
+/* idle: teks "bernapas" seperti P3R, sesaat jadi garis tepi lalu padat lagi */
+.ts-title-on .ts-press span { animation: ts-breathe 3.2s ease-in-out infinite; }
+@keyframes ts-breathe { 0%, 66%, 86%, 100% { color: #fff; -webkit-text-stroke: 0 transparent; } 74%, 78% { color: rgba(255, 255, 255, .12); -webkit-text-stroke: calc(var(--u) * 1.6) rgba(255, 255, 255, .9); } }
+.ts-sound { margin: calc(var(--u) * 18) 0 0 calc(var(--u) * 62); font-weight: 700; font-style: italic; font-size: calc(var(--u) * 15); line-height: 1; opacity: .75; }
+.ts-logo-a { position: absolute; z-index: 3; left: calc(var(--u) * 62); top: calc(var(--u) * 610); width: calc(var(--u) * 128); height: auto; color: #fff; }
+/* masuk/keluar layar judul: teks meluncur ke kiri bersama ayunan kamera, kembali dari kiri saat balik */
+.ts-title, .ts-logo-a { transition: transform .26s cubic-bezier(.55, 0, .8, .25), opacity .2s linear .06s; }
+.ts:not(.ts-title-on) .ts-title, .ts:not(.ts-title-on) .ts-logo-a { transform: translateX(calc(var(--u) * -520)); opacity: 0; pointer-events: none; }
+.ts.is-titleIn .ts-title, .ts.is-titleIn .ts-logo-a { transition: transform .42s cubic-bezier(.15, .85, .3, 1), opacity .3s ease-out; }
+/* start menu */
+.ts-menu { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ts-menu-on .ts-menu { pointer-events: auto; }
+.ts-brand { position: absolute; right: calc(var(--u) * 57); top: calc(var(--u) * 52); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 6); }
+.ts-logo-b { width: calc(var(--u) * 150); height: auto; color: #fff; }
+.ts-brand span { font-weight: 700; font-size: calc(var(--u) * 14); }
+.ts-menu ul { --row: calc(var(--u) * 43); position: absolute; left: calc(var(--u) * 915); right: 0; top: calc(var(--u) * 304); margin: 0; padding: 0; list-style: none; }
+.ts-bar { position: absolute; left: 0; right: 0; top: 0; height: var(--row); background: var(--cy); clip-path: polygon(calc(var(--u) * 14) 0, 100% 0, 100% 100%, 0 100%); transform: translateY(calc(var(--act) * var(--row))); transition: transform .16s cubic-bezier(.2, .9, .3, 1); }
+.ts-item { position: relative; display: block; width: 100%; height: var(--row); padding: 0 0 0 calc(var(--u) * 40); border: 0; background: none; color: #fff; text-align: left; cursor: pointer; outline: none; font-weight: 900; font-size: calc(var(--u) * 30); line-height: var(--row); letter-spacing: .005em; text-transform: uppercase; transition: color .12s; }
+.ts-item.on { color: var(--navy); }
+.ts-item.go { animation: ts-go .3s steps(1) both; }
+@keyframes ts-go { 0%, 50% { color: #fff; } 25%, 75% { color: var(--navy); } }
+.ts-hint { position: absolute; right: calc(var(--u) * 40); bottom: calc(var(--u) * 26); margin: 0; font-weight: 700; font-style: italic; font-size: calc(var(--u) * 14); line-height: 1; opacity: .8; }
+.ts-hint kbd { display: inline-block; margin: 0 calc(var(--u) * 6) 0 calc(var(--u) * 14); padding: 0 calc(var(--u) * 7); border-radius: 1em; background: #eaf6ff; color: var(--navy); font-weight: 900; font-style: normal; font-size: calc(var(--u) * 12); line-height: 1.5; }
+/* menu muncul: merek turun, bilah cyan menyapu dari kanan, item menyusul; keluar = kebalikannya cepat */
+.ts-brand, .ts-menu li, .ts-hint { opacity: 0; transition: opacity .18s ease-in, transform .2s ease-in; }
+.ts-brand { transform: translateY(calc(var(--u) * -14)); }
+.ts-menu li { transform: translateX(calc(var(--u) * 40)); }
+.ts-bar { opacity: 0; }
+.ts-menu-on .ts-brand { opacity: 1; transform: none; transition: opacity .35s ease-out, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.ts-menu-on .ts-menu li { opacity: 1; transform: none; transition: opacity .3s ease-out, transform .34s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.12s + var(--i) * 32ms); }
+.ts-menu-on .ts-hint { opacity: .8; transition: opacity .4s .4s; }
+.ts-menu-on .ts-bar { opacity: 1; animation: ts-bar-in .32s cubic-bezier(.2, .8, .2, 1) .05s both; }
+@keyframes ts-bar-in { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } }
+.ts-fade { animation: tm-out .5s ease-in-out .16s forwards; }
+/* layar tegak (HP): judul di tengah atas, menu melebar di bawah */
+@media (max-aspect-ratio: 1/1) {
+  .ts { --u: calc(100vw / 560); }
+  .ts-title { top: 22vh; }
+  .ts-logo-a { top: auto; bottom: 6vh; }
+  .ts-brand { right: auto; left: calc(var(--u) * 40); top: calc(var(--u) * 50); }
+  .ts-menu ul { --row: calc(var(--u) * 56); left: calc(var(--u) * 110); top: auto; bottom: 14vh; }
+  .ts-item { font-size: calc(var(--u) * 36); }
+  .ts-hint { display: none; }
+  .ts-v, .ts-poster { object-position: 46% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .ts *, .ts-title, .ts-logo-a { animation: none !important; transition: none !important; } }
