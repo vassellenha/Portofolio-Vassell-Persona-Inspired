@@ -32,7 +32,7 @@ const SECT = [
 // menu pembuka: Opening paling atas; menu yang dibuka lagi (M): Opening paling bawah
 const ITEMS_INTRO = [OPENING, ...SECT];
 const QUIT = ["#title", "Quit to Title", "Kembali ke layar judul"];
-const ITEMS_REOPEN = [...SECT, OPENING, QUIT];
+const ITEMS_REOPEN = [...SECT, QUIT];
 // tiap baris: geser horizontal (zigzag), putaran & skala sedikit beda, seperti menu P3R
 // nilai diambil dari menu jeda P3R: tepi kiri tiap baris berundak, ukuran tidak seragam, cyan beda-beda terang
 const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9, 0.2, 0.7];

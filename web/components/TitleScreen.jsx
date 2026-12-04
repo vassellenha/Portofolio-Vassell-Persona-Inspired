@@ -14,14 +14,12 @@ import { startTitleSong } from "../lib/titleSong";
 
 const ITEMS = [
   ["#home", "Enter Portfolio"],
-  ["#profile", "Profil"],
-  ["#skills", "Skills"],
-  ["#projects", "Proyek"],
-  ["#references", "Referensi"],
-  ["#playground", "Playground"],
-  ["#contact", "Kontak"],
-  ["#opening", "Opening"],
+  ["#opening", "Play Opening"],
+  ["#projects", "Projects"],
+  ["#cv", "Download CV"], // unduh /cv.pdf, tetap di start menu
+  ["#contact", "Contact"],
 ];
+const CV = "/cv.pdf";
 const SRC = {
   ti: "/title/title-idle.mp4",
   tm: "/title/title-to-menu.mp4",
@@ -42,6 +40,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   const [phase, setPhase] = useState(start); // title | toMenu | menu | toTitle | leaving
   const [act, setAct] = useState(0);
   const [picked, setPicked] = useState(-1);
+  const [fade, setFade] = useState(false); // Play Opening: start menu memudar di atas opening
   const [needTap, setNeedTap] = useState(false);
   const phaseRef = useRef(start);
   const v = { ti: useRef(null), tm: useRef(null), ci: useRef(null), mt: useRef(null) };
@@ -186,15 +185,27 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- pilih item ----------
-  const choose = (i, ptIn, any = false) => {
+  // i = indeks item start menu; hrefIn = tujuan dari menu cepat (M) yang tidak ada di start menu
+  const choose = (i, ptIn, any = false, hrefIn = null) => {
     const p = phaseRef.current;
     if ((!any && p !== "menu" && p !== "menuIn") || p === "leaving" || picked >= 0) return;
-    const href = ITEMS[i][0];
+    const href = hrefIn || ITEMS[i][0];
+    if (href === "#cv") {
+      setAct(i);
+      playSfx("click");
+      const a = document.createElement("a");
+      a.href = CV;
+      a.download = "CV-Vassell-Enha-Atthayya.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
     setAct(i);
     setPicked(i);
     set("leaving");
     playSfx("click");
-    if (href === "#opening") song.current?.stop();
+    if (href === "#opening") (song.current?.stop(), setFade(true));
     else song.current?.handoff();
     const r = btns.current[i]?.getBoundingClientRect();
     const pt = ptIn || (r ? { x: r.left + r.width * 0.25, y: r.top + r.height / 2 } : undefined);
@@ -211,8 +222,10 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   // pilihan dari menu cepat (M) yang dibuka di atas layar ini
   useEffect(() => {
     const onPick = (e) => {
-      const i = ITEMS.findIndex(([h]) => h === e.detail?.href);
-      if (i >= 0) choose(i, e.detail?.pt, true);
+      const href = e.detail?.href;
+      if (!href) return;
+      const i = ITEMS.findIndex(([h]) => h === href);
+      choose(Math.max(0, i), e.detail?.pt, true, href);
     };
     window.addEventListener("p3:intro-pick", onPick);
     return () => window.removeEventListener("p3:intro-pick", onPick);
@@ -251,7 +264,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
 
   return (
     <div
-      className={`ts is-${phase}${menuOn ? " ts-menu-on" : ""}${titleOn ? " ts-title-on" : ""}${picked === 0 ? " ts-fade" : ""}`}
+      className={`ts is-${phase}${menuOn ? " ts-menu-on" : ""}${titleOn ? " ts-title-on" : ""}${fade ? " ts-fade" : ""}`}
       onPointerDown={(e) => {
         if ((phaseRef.current === "title" || phaseRef.current === "titleIn") && e.button === 0) toMenu();
       }}
