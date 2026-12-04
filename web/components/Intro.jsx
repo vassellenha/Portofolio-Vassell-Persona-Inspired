@@ -27,8 +27,9 @@ const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 const RED = "#0055e8";
 const PANE = "#0054e6";
 // Suara bawaan sengaja pelan; pengunjung bisa mengeraskan dari Jukebox.
-const SFX_GAIN = 0.4;
+const SFX_GAIN = 0.8; // SFX opening dibuat lantang supaya terasa epik
 const MUSIC_VOL = 0.28; // bawaan: nyala pelan di opening
+const OPEN_MUSIC = 0.7; // selama opening musik ditekan ke 70% supaya SFX lebih menonjol
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
 // t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); kartu pecah di ketukan ke-16 = 2:09.97.
@@ -1842,14 +1843,16 @@ export default function Intro({ cue = null, theme = null }) {
     // muncul (klimaks "As the Black Feathers Fall" ini jatuh di pertengahan lagu), lalu
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
-      const peak = Math.min(1, baseVol * 1.3);
-      if (t < FADE) return baseVol * easeOut(seg(t, 0, FADE));
+      const v = baseVol * OPEN_MUSIC;
+      const peak = Math.min(1, v * 1.3);
+      if (t < FADE) return v * easeOut(seg(t, 0, FADE));
       const swellStart = T.art - 1.0;
       const swellEnd = T.art + 1.2;
-      if (t < swellStart) return baseVol;
-      if (t < T.art) return baseVol + (peak - baseVol) * easeIO(seg(t, swellStart, T.art));
-      if (t < swellEnd) return peak + (baseVol - peak) * easeIO(seg(t, T.art, swellEnd));
-      return baseVol;
+      if (t < swellStart) return v;
+      if (t < T.art) return v + (peak - v) * easeIO(seg(t, swellStart, T.art));
+      if (t < swellEnd) return peak + (v - peak) * easeIO(seg(t, T.art, swellEnd));
+      // naik pelan ke level Jukebox supaya tidak melompat saat opening selesai
+      return v + (baseVol - v) * easeIO(seg(t, swellEnd, T.out));
     }
     function playFromCue() {
       lateMusic = false;
