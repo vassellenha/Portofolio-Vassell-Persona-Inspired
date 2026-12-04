@@ -1986,7 +1986,7 @@ export default function Intro({ cue = null, theme = null }) {
     // langsung buka kunci supaya musik pembuka terdengar sejak awal tanpa menunggu klik.
     if (!unlocked) {
       try {
-        const probe = new Audio("/sfx/select.mp3");
+        const probe = new Audio("/sfx/click.mp3");
         probe.volume = 0.001;
         probe
           .play()

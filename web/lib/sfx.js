@@ -1,34 +1,28 @@
-// SFX: satu sample "Select" (public/sfx/select.mp3), diputar lewat Web Audio API.
-// Nada divariasikan lewat playbackRate supaya tiap aksi terasa beda tanpa file tambahan.
-// Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX). Hanya aktif setelah interaksi user.
-const KEY = "p5:sfx";
-const SRC = "/sfx/select.mp3";
+// SFX antarmuka bertema Persona 3 (air & kaca): satu file per jenis bunyi di public/sfx/<nama>.mp3,
+// diputar lewat Web Audio API. Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX).
+// Hanya aktif setelah interaksi user. Untuk mengganti bunyi, cukup timpa file mp3 dengan nama yang sama.
+const KEY = "p5:sfx"; // kunci lama dipertahankan supaya setelan user tidak hilang
+const NAMES = ["click", "open", "flip", "hit", "miss", "perfect", "rankup", "secret"];
 const GAIN = 1; // file sudah dinormalisasi (peak ~ -1 dB), jangan > 1 supaya tidak pecah
-
-const RATE = {
-  click: 1,
-  flip: 1.1,
-  open: 1,
-  rankup: 1.18,
-  hit: 0.9,
-  perfect: 1.3,
-  miss: 0.72,
-  secret: 0.62,
-};
 
 // Volume relatif per bunyi (1 = penuh). Klik dipelankan karena paling sering terdengar.
 const VOL = {
-  click: 0.35,
-  flip: 0.7,
+  click: 0.4,
   open: 0.7,
+  flip: 0.75,
+  hit: 0.85,
+  miss: 0.75,
+  perfect: 0.85,
+  rankup: 0.85,
+  secret: 0.9,
 };
 
 let ctx = null;
 let master = null;
-let buf = null;
+const bufs = {};
 let loading = false;
-let last = null;
-let pending = null; // { name, at } : bunyi yang diminta saat buffer masih dimuat
+let pending = null; // { name, at } : bunyi yang diminta saat file masih dimuat
+const live = new Set(); // bunyi yang sedang diputar (dibatasi supaya klik beruntun tidak menumpuk)
 
 export function isSfxOn() {
   try {
@@ -67,37 +61,53 @@ export function sfxOutput() {
 }
 
 function fire(c, name) {
-  try {
-    last?.stop();
-  } catch {}
+  const b = bufs[name] || bufs.click;
+  if (!b) return;
+  // klik memotong klik sebelumnya; bunyi lain boleh bertumpuk sampai 4
+  live.forEach((s) => {
+    if (s._n === "click" && name === "click") {
+      try {
+        s.stop();
+      } catch {}
+    }
+  });
+  if (live.size >= 4) {
+    const old = live.values().next().value;
+    try {
+      old.stop();
+    } catch {}
+    live.delete(old);
+  }
   const s = c.createBufferSource();
-  s.buffer = buf;
-  s.playbackRate.value = RATE[name] ?? 1;
+  s.buffer = b;
+  s._n = name;
   const g = c.createGain();
-  g.gain.value = VOL[name] ?? 1;
+  g.gain.value = VOL[name] ?? 0.8;
   s.connect(g).connect(master);
+  s.onended = () => live.delete(s);
+  live.add(s);
   s.start();
-  last = s;
 }
 
 function load(c) {
-  if (buf || loading) return;
+  if (loading) return;
   loading = true;
-  fetch(SRC)
-    .then((r) => r.arrayBuffer())
-    .then((d) => c.decodeAudioData(d))
-    .then((b) => {
-      buf = b;
-      if (pending && performance.now() - pending.at < 800 && isSfxOn()) fire(c, pending.name);
-      pending = null;
-    })
-    .catch(() => {
-      loading = false;
-      pending = null;
-    });
+  NAMES.forEach((n) => {
+    fetch(`/sfx/${n}.mp3`)
+      .then((r) => r.arrayBuffer())
+      .then((d) => c.decodeAudioData(d))
+      .then((b) => {
+        bufs[n] = b;
+        if (pending && pending.name === n && performance.now() - pending.at < 800 && isSfxOn()) {
+          pending = null;
+          fire(c, n);
+        }
+      })
+      .catch(() => {});
+  });
 }
 
-// Muat sample di interaksi pertama supaya klik berikutnya langsung berbunyi.
+// Muat semua sample di interaksi pertama supaya klik berikutnya langsung berbunyi.
 export function warmSfx() {
   try {
     const c = ac();
@@ -116,9 +126,9 @@ export function playSfx(name) {
   try {
     const c = ac();
     if (!c) return;
-    if (!buf) {
+    load(c);
+    if (!bufs[name]) {
       pending = { name, at: performance.now() };
-      load(c);
       return;
     }
     fire(c, name);

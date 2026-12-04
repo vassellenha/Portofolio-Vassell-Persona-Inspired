@@ -9,9 +9,7 @@ import { isSfxOn } from "../lib/sfx";
 const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 const RED = "#0055e8";
 const TAU = Math.PI * 2;
-// Garis waktu (detik) — selisihnya sama dengan bagian "attack" di opening,
-// jadi potongan public/sfx/intro.mp3 mulai detik 2.396 pas dengan gambarnya.
-const SFX_FROM = 2.396;
+// Garis waktu (detik) animasi serangan; bunyinya public/sfx/hit.mp3 saat dimulai.
 const T = { attack: 0.08, giant: 1.974, white: 2.074, rstar: 2.354, rburst: 2.434, red2: 2.564, pose: 2.62, end: 5.4 };
 const HITS = [0.29, 0.37, 0.44, 0.48, 0.53, 0.58, 0.64, 0.7, 0.76, 0.83, 0.87, 0.96, 1.03, 1.09, 1.16, 1.2, 1.25, 1.3, 1.38, 1.46, 1.54, 1.58, 1.65, 1.7, 1.74, 1.8, 1.85, 1.9];
 const STRONG = new Set([0.29, 0.64, 0.76, 0.96, 1.09, 1.46, 1.54, 1.74, 1.85]);
@@ -366,9 +364,8 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
     let audio = null;
     if (!reduce && isSfxOn()) {
       try {
-        audio = new Audio("/sfx/intro.mp3");
-        audio.volume = 0.3;
-        audio.currentTime = SFX_FROM;
+        audio = new Audio("/sfx/hit.mp3"); // bunyi dentum SFX baru (bukan lagi potongan opening P5)
+        audio.volume = 0.6;
         audio.play().catch(() => {});
       } catch {}
     }
