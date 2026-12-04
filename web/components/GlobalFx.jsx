@@ -22,7 +22,7 @@ export default function GlobalFx() {
 
   // M = menu P3R yang sama dengan menu pembuka (animasi nyebur air), dipasang di MenuPortal.jsx
   const openMenu = useCallback(() => {
-    if (document.querySelector(".menu-ov") || document.documentElement.classList.contains("intro")) return;
+    if (document.querySelector(".menu-ov")) return; // juga di layar judul / start menu
     playSfx("open");
     window.dispatchEvent(new Event("p3:open-menu"));
   }, []);

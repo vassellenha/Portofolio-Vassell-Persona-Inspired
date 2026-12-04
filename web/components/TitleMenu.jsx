@@ -31,13 +31,14 @@ const SECT = [
 ];
 // menu pembuka: Opening paling atas; menu yang dibuka lagi (M): Opening paling bawah
 const ITEMS_INTRO = [OPENING, ...SECT];
-const ITEMS_REOPEN = [...SECT, OPENING];
+const QUIT = ["#title", "Quit to Title", "Kembali ke layar judul"];
+const ITEMS_REOPEN = [...SECT, OPENING, QUIT];
 // tiap baris: geser horizontal (zigzag), putaran & skala sedikit beda, seperti menu P3R
 // nilai diambil dari menu jeda P3R: tepi kiri tiap baris berundak, ukuran tidak seragam, cyan beda-beda terang
-const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9, 0.2];
-const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5, 1];
-const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06, 0.98];
-const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff", "#78e4f8"];
+const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9, 0.2, 0.7];
+const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5, 1, -0.5];
+const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06, 0.98, 0.9];
+const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff", "#78e4f8", "#b6f6ff"];
 
 const SONG = "/music/title-screen.mp3";
 

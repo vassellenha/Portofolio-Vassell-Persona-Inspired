@@ -2739,6 +2739,25 @@ export default function Intro({ cue = null, theme = null }) {
   const router = useRouter();
   const [menu, setMenu] = useState(true);
   const [picked, setPicked] = useState(false);
+  // "Quit to Title" dari menu cepat: layar judul dipasang lagi, langsung di start menu kelas
+  const [tsStart, setTsStart] = useState("title");
+  const [tsKey, setTsKey] = useState(0);
+  useEffect(() => {
+    const onQuit = () => {
+      const root = document.documentElement;
+      if (root.classList.contains("intro")) return;
+      wrap.current?.classList.remove("out", "cut");
+      root.classList.add("intro");
+      setTsStart("menu");
+      setTsKey((k) => k + 1);
+      setPicked(false);
+      setMenu(true);
+      setRun((r) => r + 1);
+    };
+    window.addEventListener("p3:quit-title", onQuit);
+    return () => window.removeEventListener("p3:quit-title", onQuit);
+  }, []);
+
   // putar ulang opening dari menu M: beranda disiapkan di bawah, overlay intro dipasang lagi
   useEffect(() => {
     const onReplay = () => {
@@ -2778,7 +2797,7 @@ export default function Intro({ cue = null, theme = null }) {
   return (
     <div ref={wrap} className={`intro-ov${menu && !picked ? " is-menu" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka situs">
       <canvas ref={ref} className="intro-canvas" aria-hidden="true" />
-      {menu && <TitleScreen onChoose={choose} />}
+      {menu && <TitleScreen key={tsKey} start={tsStart} onChoose={choose} />}
       <button type="button" className="intro-skip" onClick={skip}>
         Lewati
       </button>

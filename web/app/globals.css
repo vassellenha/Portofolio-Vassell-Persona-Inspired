@@ -1698,7 +1698,7 @@ html.intro .intro-ov.is-menu { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .tm *, .tm .tm-tint, .tm .tm-hud, .tm .tm-help, .tm li { animation: none !important; } .tm-bubbles { display: none; } }
 .intro-ov.is-menu .intro-skip { display: none; }
 /* menu P3R yang dibuka lagi dari tombol Menu (MenuPortal.jsx) */
-.menu-ov { position: fixed; inset: 0; z-index: 170; }
+.menu-ov { position: fixed; inset: 0; z-index: 700; } /* di atas layar judul (z 600) juga */
 /* halaman section terpisah (/proyek, /referensi, /playground, /kontak): sobekan atas tidak menempel ke header */
 .sec-page > section:first-child { margin-top: 0; }
 /* transisi iris (lib/sections.js): layar lama membiru, layar baru terbuka dari lingkaran yang membesar */
@@ -1776,3 +1776,6 @@ html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iri
   .ts-v, .ts-poster { object-position: 46% 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .ts *, .ts-title, .ts-logo-a { animation: none !important; transition: none !important; } }
+/* tombol M di layar judul / start menu: kiri bawah di start menu, kanan bawah di layar judul (kiri bawah = logo) */
+.ts .ts-mbtn { position: absolute; z-index: 4; left: auto; right: calc(var(--u) * 40); bottom: calc(var(--u) * 24); }
+.ts.ts-menu-on .ts-mbtn { right: auto; left: calc(var(--u) * 30); }
