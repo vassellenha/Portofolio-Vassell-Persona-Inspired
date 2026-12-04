@@ -34,8 +34,8 @@ export default function NavLinks() {
   const active = path === "/" ? spy : SECTIONS.find((s) => s.page !== "/" && path.startsWith(s.page))?.id ?? (path.startsWith("/projek") ? "projects" : "");
 
   return (
-    <ul className="flex w-max gap-1 sm:gap-3">
-      {SECTIONS.map(({ id, page, label, rn }) => {
+    <ul className="flex w-max items-center gap-1 sm:gap-3">
+      {SECTIONS.filter((s) => s.id !== "home").map(({ id, page, label, rn }) => {
         const on = active === id;
         const href = page === "/" && path === "/" ? `/#${id}` : sectionHref(id);
         return (
