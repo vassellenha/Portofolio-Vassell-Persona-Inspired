@@ -2,7 +2,8 @@
 // Menu P3R yang dibuka lagi dari tombol "Menu" di beranda (event "p3:open-menu").
 // Tampil di atas halaman dengan animasi nyebur air yang sama seperti saat pertama masuk.
 // Memilih item langsung membawa ke section-nya; musik Jukebox tidak diubah.
-// Bisa juga dibuka di atas layar judul / start menu: pilihannya diteruskan ke TitleScreen ("p3:intro-pick").
+// Bisa juga dibuka di atas layar judul / start menu: Resume = tutup menu (tetap di layar judul),
+// pilihan lain diteruskan ke TitleScreen ("p3:intro-pick").
 // "Quit to Title" (#title) membuka lagi layar judul di start menu kelas ("p3:quit-title", lihat Intro.jsx).
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -55,6 +56,7 @@ export default function MenuPortal() {
     }
     if (inIntro) {
       close();
+      if (href === "#home") return; // Resume di atas layar judul = kembali ke layar judul
       window.dispatchEvent(new CustomEvent("p3:intro-pick", { detail: { href, pt } }));
       return;
     }
