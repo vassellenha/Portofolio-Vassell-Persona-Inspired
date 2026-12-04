@@ -34,7 +34,7 @@ const OPENING_MODE = "abyss";
 const OPEN_MUSIC = 0.7; // selama opening musik ditekan ke 70% supaya SFX lebih menonjol
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
-// t = 0 jatuh di 1:55.64 lagu (lihat "cue" di public/music/playlist.json); layar pecah di drop 2:09.006.
+// t = 0 jatuh di 1:58.75 lagu (lihat "cue" di public/music/playlist.json); layar pecah di drop 2:09.006.
 const T = {
   red: 0.624,
   crack: 1.247,
@@ -45,29 +45,30 @@ const T = {
   black: 2.681,
   redIn: 2.93,
   music: 0.02,
-  attack: 7.482,
-  giant: 10.614,
-  white: 10.764,
-  rstar: 10.915,
-  rburst: 11.064,
-  red2: 11.264,
-  fall: 11.564,
-  land: 11.816,
-  rise: 12.267,
-  stand: 12.732,
-  snap: 13.114,
-  zoom: 13.165,
-  flash: 13.264,
-  art: 13.32,
-  plate: 13.814,
-  out: 15.72,
+  attack: 4.364,
+  giant: 7.497,
+  white: 7.646,
+  rstar: 7.797,
+  rburst: 7.947,
+  red2: 8.146,
+  fall: 8.447,
+  land: 8.699,
+  rise: 9.149,
+  stand: 9.614,
+  snap: 9.997,
+  zoom: 10.047,
+  flash: 10.146,
+  art: 10.203,
+  plate: 10.697,
+  out: 12.603,
 };
-// Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:55.64). Video diputar konstan AB.rate. Kick di 2:07.45, 2:07.90, 2:08.37;
+// Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:58.75). Video diputar konstan AB.rate;
+// bagian air terang yang diam di video sudah dipotong (public/opening/abyss.mp4, 9.17 s) supaya tidak kelamaan. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
 // masuk di 2:09.30 = kaca meledak + nama muncul (dicek dari pemisahan vokal & LRCLIB 2:09.14-2:09.48).
-const AB = { lyric: 13.665, splash: 1.247, dimStart: 6.803, descend: 8.191, dark: 11.803, eyeIn: 11.503, o1: 11.816, o2: 12.267, o3: 12.732, crack2: 12.964, gap: 13.114, snap: 13.264, impact: 13.37, rate: 0.72 };
-const HITS = [7.482, 7.793, 8.105, 8.418, 8.729, 9.04, 9.352, 9.665, 9.976, 10.287, 10.599, 10.912];
-const STRONG = new Set([8.105, 9.352, 10.599]);
+const AB = { lyric: 10.547, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.252, rate: 0.72 };
+const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
+const STRONG = new Set([4.988, 6.235, 7.482]);
 const FADE = 2.2; // musik naik pelan dari 2:00
 
 // Posisi potongan ilustrasi (oc-cut.webp) di dalam ilustrasi penuh (oc.jpg 1600x900)
@@ -1842,7 +1843,7 @@ export default function Intro({ cue = null, theme = null }) {
         }
       } catch {}
       // simpan satu frame terang (karakter terbalik di air) untuk layar akhir
-      if (!heroCv && !vid.seeking && vid.currentTime >= 2.9 && vid.currentTime < 5.5 && Math.abs(vid.currentTime - vt) < 0.2) {
+      if (!heroCv && !vid.seeking && vid.currentTime >= 1.9 && vid.currentTime < 3.4 && Math.abs(vid.currentTime - vt) < 0.2) {
         try {
           const c = document.createElement("canvas");
           c.width = vid.videoWidth;
@@ -2108,7 +2109,7 @@ export default function Intro({ cue = null, theme = null }) {
           },
           { once: true }
         );
-        vid.currentTime = 3.4;
+        vid.currentTime = 2.0;
       } catch {}
     }
     function makeTones() {
