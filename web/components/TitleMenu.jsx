@@ -163,21 +163,34 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     let dead = false;
     let raf = 0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let idle = false;
     const toIdle = () => {
-      if (dead) return;
+      if (dead || idle) return;
+      idle = true;
       b.play().catch(() => {});
       setPhase("idle");
     };
+    let endTimer = 0;
     if (reduce) {
-      setPhase("idle");
+      toIdle();
     } else {
       b.pause();
       a.addEventListener("ended", toIdle, { once: true });
-      a.addEventListener("playing", () => !dead && setPhase((p) => (p === "wait" ? "in" : p)), { once: true });
+      a.addEventListener(
+        "playing",
+        () => {
+          if (dead || idle) return;
+          setPhase("in");
+          // cadangan bila event "ended" tidak datang (mis. video dari cache di beberapa browser)
+          const left = (a.duration || 1) - a.currentTime;
+          endTimer = setTimeout(toIdle, Math.max(0, left / (a.playbackRate || 1)) * 1000 + 250);
+        },
+        { once: true }
+      );
       a.play().catch(toIdle);
     }
-    // cadangan: video masuk tidak termuat dalam 2,5 detik -> langsung ke idle
-    const late = setTimeout(() => setPhase((p) => (p === "wait" ? (toIdle(), "idle") : p)), 2500);
+    // cadangan: video masuk tidak termuat / tersendat -> idle paling lambat 3 detik
+    const late = setTimeout(toIdle, 3000);
 
     // kepala: salin piksel video idle yang sedang tampil, lalu potong dengan topeng kepala
     const ctx = cv.getContext("2d");
@@ -220,6 +233,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     return () => {
       dead = true;
       clearTimeout(late);
+      clearTimeout(endTimer);
       cancelAnimationFrame(raf);
       a.pause();
       b.pause();
