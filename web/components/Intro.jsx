@@ -72,9 +72,9 @@ const T = {
 // "Only" (2:09.30) = kaca hampir pecah, cahaya bocor dari retakan; impact frames 2:09.65; "time will tell" (2:09.95)
 // = kaca meledak + nama menghantam masuk, lalu ditahan sepanjang
 // "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
-// Opening yang dibuka dari menu langsung mulai di adegan karakter sudah tenggelam (lewati layar putih & cipratan),
-// karena menu sudah menampilkan adegan yang sama: perpindahan menu -> opening terasa satu tarikan.
-const MENU_START = 2.5;
+// Opening yang dibuka dari menu (Opening di menu pembuka / menu M) mulai sesaat sebelum nyebur:
+// layar putih dipersingkat, cipratan air tetap tampil, lalu tenggelam seperti biasa.
+const MENU_START = 0.95;
 const AB = { drop: 10.252, only: 10.547, reveal: 11.197, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.9, rate: 0.72 };
 const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
 const STRONG = new Set([4.988, 6.235, 7.482]);
@@ -564,7 +564,7 @@ export default function Intro({ cue = null, theme = null }) {
           vidOk = true;
           // siapkan frame tempat opening dimulai dari menu (karakter sudah di dalam air)
           try {
-            vid.currentTime = 1 + (MENU_START - AB.splash) * AB.rate;
+            vid.currentTime = Math.max(0, 1 + (MENU_START - AB.splash) * AB.rate);
           } catch {}
         });
         vid.src = "/opening/abyss.mp4";
@@ -2628,7 +2628,7 @@ export default function Intro({ cue = null, theme = null }) {
       if (!audio) return begin(startAt);
       const go = () => {
         if (running || dead) return;
-        if (Math.abs(audio.currentTime - (P0 + startAt)) > 1) {
+        if (Math.abs(audio.currentTime - (P0 + startAt)) > 0.08) {
           // metadata baru masuk: lompat ke posisi yang benar dulu
           audio.addEventListener("seeked", go, { once: true });
           seek();
