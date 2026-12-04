@@ -58,16 +58,17 @@ const T = {
   snap: 9.997,
   zoom: 10.047,
   flash: 10.146,
-  art: 10.203,
-  plate: 10.947,
+  art: 10.85,
+  plate: 11.3,
   out: 18.1, // mulai memudar ke beranda; selesai ~2:17.4 tepat sebelum baris berikutnya
 };
 // Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:58.75). Video diputar konstan AB.rate;
 // bagian air terang yang diam di video sudah dipotong (public/opening/abyss.mp4, 9.17 s) supaya tidak kelamaan. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
-// masuk di 2:09.30 = kaca meledak; nama menghantam masuk di "time will tell" (~2:09.55) dan ditahan sepanjang
+// "Only" (2:09.30) = kaca hampir pecah, cahaya bocor dari retakan; impact frames 2:09.65; "time will tell" (2:09.95)
+// = kaca meledak + nama menghantam masuk, lalu ditahan sepanjang
 // "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
-const AB = { lyric: 10.547, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.252, rate: 0.72 };
+const AB = { drop: 10.252, only: 10.547, reveal: 11.197, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.9, rate: 0.72 };
 const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
 const STRONG = new Set([4.988, 6.235, 7.482]);
 const FADE = 2.2; // musik naik pelan dari 2:00
@@ -2063,8 +2064,41 @@ export default function Intro({ cue = null, theme = null }) {
       butterfly(bx, by, M() * 0.02, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
       blueFire(t, 0.55 * easeOut(seg(t, AB.o3, AB.gap)) + 0.6 * easeIn(seg(t, AB.gap, AB.impact)));
       // retak kaca: kecil di kick ketiga, melebar, lalu menjalar penuh di jeda menjelang dentuman
-      const cp = t < AB.o3 ? 0 : t < AB.crack2 ? 0.12 * easeOut(seg(t, AB.o3, AB.o3 + 0.08)) : t < AB.gap ? lerp(0.12, 0.32, easeOut(seg(t, AB.crack2, AB.crack2 + 0.08))) : lerp(0.32, 1, easeIn(seg(t, AB.gap, AB.impact - 0.01)));
+      const cp =
+        t < AB.o3 ? 0
+        : t < AB.crack2 ? 0.12 * easeOut(seg(t, AB.o3, AB.o3 + 0.08))
+        : t < AB.gap ? lerp(0.12, 0.32, easeOut(seg(t, AB.crack2, AB.crack2 + 0.08)))
+        : t < AB.drop ? lerp(0.32, 0.45, easeIn(seg(t, AB.gap, AB.drop)))
+        : t < AB.only ? lerp(0.45, 0.8, easeOut(seg(t, AB.drop, AB.drop + 0.1)))
+        : lerp(0.8, 1, easeOut(seg(t, AB.only, AB.only + 0.15)));
       cracks(cp);
+      // hampir pecah: cahaya cyan bocor dari retakan, makin terang dari drop sampai "Only" lalu sampai impact
+      const leak = t < AB.drop ? 0 : 0.35 * seg(t, AB.drop, AB.only) + 0.65 * easeIn(seg(t, AB.only, AB.impact));
+      if (leak > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        G.segs.forEach((sg) => {
+          ctx.beginPath();
+          ctx.moveTo(sg.a[0], sg.a[1]);
+          ctx.lineTo(sg.b[0], sg.b[1]);
+          ctx.strokeStyle = `rgba(94,231,255,${0.45 * leak})`;
+          ctx.lineWidth = (sg.w * 3 + 5) * U * leak;
+          ctx.stroke();
+        });
+        const bl = ctx.createRadialGradient(G.C[0], G.C[1], 0, G.C[0], G.C[1], M() * (0.2 + 0.5 * leak));
+        bl.addColorStop(0, `rgba(230,252,255,${0.85 * leak})`);
+        bl.addColorStop(1, "rgba(94,231,255,0)");
+        ctx.fillStyle = bl;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+      // kilat retak di kick drop
+      const dq = seg(t, AB.drop, AB.drop + 0.16);
+      if (dq > 0 && dq < 1) {
+        ctx.fillStyle = `rgba(210,245,255,${0.55 * (1 - dq)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
       // jeda hening: layar menggelap dari tepi & bergetar makin kuat (tarikan napas)
       const g2 = seg(t, AB.gap, AB.impact);
       if (g2 > 0) {
@@ -2116,7 +2150,7 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     /* impact frames ala anime: 4 frame kontras tinggi yang berganti keras tepat di dentuman, sebelum kaca meledak */
-    const IF_DUR = AB.lyric - AB.impact; // impact frames mengisi jarak dari kick drop sampai vokal masuk
+    const IF_DUR = AB.reveal - AB.impact; // impact frames tepat sebelum "time will tell"
     let tones = null;
     // ubah gambar jadi dua nada (seperti panel manga) lewat ambang terang; dibuat sekali saat dentuman
     function toneOf(src, thr, dark, light) {
@@ -2311,9 +2345,12 @@ export default function Intro({ cue = null, theme = null }) {
       fillAll("#00040b");
       if (OPENING === "abyss" && vid) {
         if (t < IMPACT()) {
-          const g = seg(t, AB.gap, AB.impact);
+          const g =
+            t < AB.drop ? 0.45 * seg(t, AB.gap, AB.drop)
+            : t < AB.only ? 0.45 + 0.4 * (1 - seg(t, AB.drop, AB.drop + 0.25))
+            : 0.55 + 0.45 * seg(t, AB.only, AB.impact);
           if (g > 0) {
-            const a = g * g * U * 7;
+            const a = g * g * U * 12;
             ctx.translate(Math.sin(t * 190) * a, Math.cos(t * 170) * a);
           }
           return abyssScene(t);
@@ -2375,21 +2412,53 @@ export default function Intro({ cue = null, theme = null }) {
         sfxNode.start(0, Math.max(0, t));
       } catch {}
     }
+    // Musik makin teredam (low-pass) seiring tenggelam ke dasar, lalu jernih lagi tepat di kick drop.
+    // Elemen audio musik disambungkan sekali ke Web Audio (disimpan di audio.__lp, dipakai ulang Jukebox).
+    function muffleHz(t) {
+      if (OPENING !== "abyss" || t >= AB.drop) return 20000;
+      const k = easeIO(seg(t, AB.dimStart, AB.dark));
+      const k2 = seg(t, AB.dark, AB.gap);
+      return 20000 * Math.pow(650 / 20000, k) * Math.pow(380 / 650, k2);
+    }
+    let lp = null;
+    function setMuffle(t) {
+      if (!audio) return;
+      if (!lp) {
+        const o = sfxOutput();
+        if (!o || o.ctx.state !== "running") return;
+        try {
+          if (!audio.__lp) {
+            const srcNode = o.ctx.createMediaElementSource(audio);
+            const f = o.ctx.createBiquadFilter();
+            f.type = "lowpass";
+            f.Q.value = 0.9;
+            f.frequency.value = 20000;
+            srcNode.connect(f).connect(o.ctx.destination);
+            audio.__lp = f;
+          }
+          lp = audio.__lp;
+        } catch {
+          return;
+        }
+      }
+      const hz = muffleHz(t);
+      lp.frequency.setTargetAtTime(hz, lp.context.currentTime, hz >= 20000 ? 0.01 : 0.08);
+    }
     // Lengkung volume musik: masuk pelan-pelan, bengkak sesaat menjelang & sesudah potret
     // muncul (klimaks "As the Black Feathers Fall" ini jatuh di pertengahan lagu), lalu
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
       const v = baseVol * OPEN_MUSIC;
       const fadeIn = t < FADE ? easeOut(seg(t, 0, FADE)) : 1;
-      if (t < AB.impact) {
+      if (t < AB.drop) {
         // antisipasi: musik turun pelan ke 55% selama mata jam terbuka dan jeda, lalu dilepas di drop
         const duck = 1 - 0.45 * easeIO(seg(t, AB.o1, AB.gap));
         return v * fadeIn * duck;
       }
       // drop: langsung kembali penuh dengan sedikit lonjakan, mereda, lalu naik ke level Jukebox
       const peak = Math.min(1, v * 1.3);
-      const settle = AB.impact + 1.4;
-      if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.impact + 0.2, settle));
+      const settle = AB.drop + 1.4;
+      if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.drop + 0.2, settle));
       return v + (baseVol - v) * easeIO(seg(t, settle, T.out));
     }
     function playFromCue() {
@@ -2446,6 +2515,7 @@ export default function Intro({ cue = null, theme = null }) {
       clearTimeout(outTimer);
       clearTimeout(waitTimer);
       stopSfx();
+      if (audio?.__lp) audio.__lp.frequency.value = 20000; // LEWATI di tengah: musik langsung jernih
       if (audio) {
         audio.removeEventListener("loadedmetadata", seek);
         if (unlocked) {
@@ -2465,7 +2535,10 @@ export default function Intro({ cue = null, theme = null }) {
       if (window.__introDebug) canvas.dataset.t = t.toFixed(3);
       if (unlocked && musicOn && audio.muted && t >= T.music) audio.muted = false;
       if (unlocked && lateMusic && t >= T.art) playFromCue();
-      if (musicOn && !audio.muted) audio.volume = envelope(t);
+      if (musicOn && !audio.muted) {
+        audio.volume = envelope(t);
+        setMuffle(t);
+      }
       if (t >= T.out && !exiting) {
         exiting = true;
         wrap.current?.classList.add("out");
@@ -2549,6 +2622,7 @@ export default function Intro({ cue = null, theme = null }) {
       stopSfx();
       try {
         rf?.dispose();
+        if (audio?.__lp) audio.__lp.frequency.value = 20000; // jangan biarkan musik tertinggal teredam
         if (vid) {
           vid.pause();
           vid.removeAttribute("src");

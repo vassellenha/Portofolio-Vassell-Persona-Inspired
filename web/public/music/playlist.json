@@ -19,8 +19,8 @@
     }
   ],
   "intro": {
-    "_readme": "Lagu pembuka. 'cue' = detik pada lagu saat potret muncul. Opening mulai di 1:58.75, layar pecah di drop 2:09.006, nama ditahan sampai ~2:17.3 lalu masuk beranda.",
+    "_readme": "Lagu pembuka. 'cue' = detik pada lagu saat impact frames dimulai (T.art + 0.05 = 2:09.65). Opening mulai di 1:58.75; kaca pecah + nama di 'time will tell' 2:09.95; ke beranda ~2:17.3.",
     "file": "full-moon-full-life.mp3",
-    "cue": 128.956
+    "cue": 129.603
   }
 }

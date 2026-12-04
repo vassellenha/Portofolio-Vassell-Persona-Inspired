@@ -63,6 +63,7 @@ export default function HeroCard({ name, role }) {
   const card = useRef(null);
   const strap = useRef(null);
   const strapEdge = useRef(null);
+  const strapRim = useRef(null);
   const shine = useRef(null);
   const photo = useRef(null);
   const ctl = useRef({});
@@ -118,6 +119,7 @@ export default function HeroCard({ name, role }) {
       const d = `M${ax.toFixed(1)} ${ay} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
       strap.current.setAttribute("d", d);
       strapEdge.current.setAttribute("d", d);
+      strapRim.current.setAttribute("d", d);
     }
     function step(now) {
       raf = 0;
@@ -245,11 +247,18 @@ export default function HeroCard({ name, role }) {
         </defs>
       </svg>
       <svg className="lanyard-svg" aria-hidden="true">
-        <path ref={strapEdge} fill="none" stroke="#061a44" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
-        <path ref={strap} fill="none" stroke="#0a5cff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+        {/* tali gaya Persona 3: navy, garis tepi cyan, tulisan berulang di sepanjang tali */}
+        <path ref={strapEdge} fill="none" stroke="#020a24" strokeWidth="22" strokeLinecap="butt" strokeLinejoin="round" />
+        <path ref={strapRim} fill="none" stroke="#5ee7ff" strokeWidth="17" strokeLinecap="butt" strokeLinejoin="round" />
+        <path ref={strap} id="hc-strap" fill="none" stroke="#0b2a7a" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="round" />
+        <text className="lanyard-txt" dy="3.2">
+          <textPath href="#hc-strap" startOffset="6">
+            {"MEMENTO MORI \u2726 00:00 DARK HOUR \u2726 ".repeat(6)}
+          </textPath>
+        </text>
       </svg>
       <div ref={holder} className="lanyard-holder">
-        <span className="lanyard-clip" aria-hidden="true" />
+        <span className="lanyard-clip" aria-hidden="true"><i /></span>
         <div
           ref={card}
           className="hero-card"
@@ -258,29 +267,15 @@ export default function HeroCard({ name, role }) {
           aria-label={`Kartu nama ${name}, ${role}. Tarik untuk mengayun, tekan Enter untuk membalik.`}
           onKeyDown={onKey}
         >
-          {/* DEPAN: desain asli (foto + tinta) */}
+          {/* DEPAN: kartu nama bergaya Persona 3 (gambar jadi) */}
           <div className="hc-face hc-front">
             <span className="hc-aura" aria-hidden="true" />
-            <div className="hc-photo">
-              {noPhoto ? (
-                <div className="hc-nophoto">
-                  <svg viewBox="0 0 120 150" aria-hidden="true">
-                    <circle cx="60" cy="52" r="26" />
-                    <path d="M12 150c2-34 22-54 48-54s46 20 48 54z" />
-                  </svg>
-                  <span>taruh foto di web/public/foto.jpg</span>
-                </div>
-              ) : (
-                <img ref={photo} src="/foto-blue.jpg" alt={`Foto ${name}`} draggable={false} onError={() => setNoPhoto(true)} />
-              )}
-            </div>
-            <div className="hc-info">
-              <p className="hc-name">{name}</p>
-              <p className="hc-role">{role}</p>
-            </div>
-            <span className="hc-tag" aria-hidden="true">
-              Portofolio // 2026
-            </span>
+            {/* kartu jadi: foto + langit Dark Hour + nama sudah menyatu di gambar */}
+            {noPhoto ? (
+              <img ref={photo} className="hc-art" src="/foto-blue.jpg" alt={`Foto ${name}, ${role}`} draggable={false} />
+            ) : (
+              <img ref={photo} className="hc-art" src="/card-front.webp" alt={`Kartu nama ${name}, ${role}`} draggable={false} onError={() => setNoPhoto(true)} />
+            )}
           </div>
           {/* BELAKANG: Memento mori, kobaran api biru */}
           <div className="hc-face hc-back" aria-hidden="true">
