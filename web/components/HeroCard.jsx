@@ -42,9 +42,9 @@ function Flames() {
     <svg className="hc-flames" viewBox="0 0 200 310" aria-hidden="true">
       <defs>
         <linearGradient id="hcf-g" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#0a3fd0" />
-          <stop offset=".45" stopColor="#2fd9ff" />
-          <stop offset=".85" stopColor="#e8ffff" />
+          <stop offset="0" stopColor="#3d0fb8" />
+          <stop offset=".45" stopColor="#b05cff" />
+          <stop offset=".85" stopColor="#f3e6ff" />
         </linearGradient>
         <path id="hcf-p" d="M-11 0 C-15 -12 -6 -22 -7 -34 C-3 -28 -1 -24 0 -18 C1 -30 6 -38 3 -52 C12 -40 17 -26 12 -12 C13 -6 11 -2 8 0 Z" />
       </defs>
