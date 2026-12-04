@@ -1389,7 +1389,7 @@ export default function Intro({ cue = null, theme = null }) {
       const cx = W / 2;
       const cy = H / 2;
       const ew = Math.min(W * 0.8, H * 0.85);
-      const eh = ew * 0.22;
+      const eh = ew * 0.26;
       const z = o ? o.z : 1 + 9 * easeIn(seg(t, T.zoom - 0.3, T.flash));
       ctx.save();
       ctx.translate(cx, cy);
@@ -1410,56 +1410,109 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillRect(cx - ew, cy - ew, ew * 2, ew * 2);
       ctx.fillStyle = "#9cc8f5";
       ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2 * op * 0.62);
-      const r = eh * 1.05;
-      // iris: cincin luar biru tua, isi biru, bulan sabit cyan di bawah (warna datar)
+      const r = eh * 0.82; // jam muat di bukaan mata
+      const icy = cy - eh * 0.12; // pusat iris sedikit di atas garis tengah
+      // iris = jam Dark Hour: cincin biru bergerigi, angka Romawi, cincin dalam, bulan sabit;
+      // jarum-jarumnya berpusat di pupil, berputar makin cepat lalu berhenti tegak di XII (00:00)
+      const BL = "#2196ff";
+      const NUM = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, TAU);
-      ctx.fillStyle = "#0a3ad6";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.86, 0, TAU);
-      ctx.fillStyle = "#1f6bff";
+      ctx.arc(cx, icy, r, 0, TAU);
+      ctx.fillStyle = "#000000";
       ctx.fill();
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.86, 0, TAU);
+      ctx.arc(cx, icy, r, 0, TAU);
       ctx.clip();
+      const glow = o ? o.glow : seg(t, T.snap, T.zoom);
+      // pupil melebar = cahaya cyan dari pusat jam
+      const pg = ctx.createRadialGradient(cx, icy, 0, cx, icy, r * pr * 1.8);
+      pg.addColorStop(0, `rgba(94,231,255,${0.12 + 0.75 * glow})`);
+      pg.addColorStop(1, "rgba(94,231,255,0)");
+      ctx.fillStyle = pg;
+      ctx.fillRect(cx - r, icy - r, r * 2, r * 2);
+      ctx.fillStyle = BL;
+      for (let i = 0; i < 12; i++) {
+        const an = (i / 12) * TAU - Math.PI / 2;
+        const w = 0.07;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(an - w) * r * 0.78, icy + Math.sin(an - w) * r * 0.78);
+        ctx.lineTo(cx + Math.cos(an) * r * 0.97, icy + Math.sin(an) * r * 0.97);
+        ctx.lineTo(cx + Math.cos(an + w) * r * 0.78, icy + Math.sin(an + w) * r * 0.78);
+        ctx.fill();
+      }
+      ctx.strokeStyle = BL;
+      ctx.lineWidth = r * 0.055;
       ctx.beginPath();
-      ctx.arc(cx, cy + r * 0.45, r * 0.75, 0, TAU);
-      ctx.fillStyle = "#5ee7ff";
+      ctx.arc(cx, icy, r * 0.8, 0, TAU);
+      ctx.stroke();
+      ctx.font = `700 ${r * 0.13}px "Times New Roman", Georgia, serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      NUM.forEach((n, i) => {
+        const an = (i / 12) * TAU - Math.PI / 2;
+        ctx.save();
+        ctx.translate(cx + Math.cos(an) * r * 0.665, icy + Math.sin(an) * r * 0.665);
+        ctx.rotate(an + Math.PI / 2);
+        ctx.scale(0.82, 1);
+        ctx.fillText(n, 0, 0);
+        ctx.restore();
+      });
+      ctx.lineWidth = r * 0.022;
+      ctx.beginPath();
+      ctx.arc(cx, icy, r * 0.54, 0, TAU);
+      ctx.stroke();
+      // bulan sabit (fase bulan, khas HUD Persona 3)
+      ctx.beginPath();
+      ctx.arc(cx, icy - r * 0.3, r * 0.075, 0, TAU);
+      ctx.fillStyle = "#f0e83a";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.025, icy - r * 0.3, r * 0.068, 0, TAU);
+      ctx.fillStyle = "#16160a";
+      ctx.fill();
+      const spin = o ? o.spin : t < T.snap ? (T.snap - t) * 9 : 0;
+      // jarum berbentuk bilah meruncing (jam, menit) + jarum detik tipis
+      const blade = (an, len, w) => {
+        const c = Math.cos(an);
+        const s2 = Math.sin(an);
+        const px = -s2;
+        const py = c;
+        ctx.beginPath();
+        ctx.moveTo(cx - c * len * 0.06 + px * w * 0.5, icy - s2 * len * 0.06 + py * w * 0.5);
+        ctx.lineTo(cx + c * len * 0.82 + px * w * 0.55, icy + s2 * len * 0.82 + py * w * 0.55);
+        ctx.lineTo(cx + c * len, icy + s2 * len);
+        ctx.lineTo(cx + c * len * 0.82 - px * w * 0.55, icy + s2 * len * 0.82 - py * w * 0.55);
+        ctx.lineTo(cx - c * len * 0.06 - px * w * 0.5, icy - s2 * len * 0.06 - py * w * 0.5);
+        ctx.closePath();
+        ctx.fill();
+      };
+      ctx.fillStyle = BL;
+      blade(-Math.PI / 2 + spin / 12, r * 0.34, r * 0.07);
+      blade(-Math.PI / 2 + spin, r * 0.5, r * 0.05);
+      const sa = -Math.PI / 2 + spin * 3;
+      ctx.strokeStyle = "#5aa8ff";
+      ctx.lineWidth = r * 0.012;
+      ctx.beginPath();
+      ctx.moveTo(cx, icy);
+      ctx.lineTo(cx + Math.cos(sa) * r * 0.5, icy + Math.sin(sa) * r * 0.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, icy, r * 0.085, 0, TAU);
+      ctx.fillStyle = "rgba(33,150,255,0.35)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, icy, r * 0.06, 0, TAU);
+      ctx.fillStyle = "#3aa8ff";
       ctx.fill();
       ctx.restore();
       ctx.strokeStyle = "#020c2e";
-      ctx.lineWidth = r * 0.08;
+      ctx.lineWidth = r * 0.06;
+      ctx.beginPath();
+      ctx.arc(cx, icy, r, 0, TAU);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(240,252,255,0.9)";
-      for (let i = 0; i < 12; i++) {
-        const an = (i / 12) * TAU;
-        ctx.lineWidth = (i % 3 ? 1.5 : 3) * U;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(an) * r * 0.62, cy + Math.sin(an) * r * 0.62);
-        ctx.lineTo(cx + Math.cos(an) * r * 0.82, cy + Math.sin(an) * r * 0.82);
-        ctx.stroke();
-      }
-      const spin = o ? o.spin : t < T.snap ? (T.snap - t) * 9 : 0;
-      const ha = -Math.PI / 2 + spin;
-      ctx.lineWidth = 3 * U;
-      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(ha) * r * 0.78, cy + Math.sin(ha) * r * 0.78);
-      ctx.stroke();
-      // pupil: gelap di tepi, bercahaya cyan di tengah (zoom ke pupil = masuk ke cahaya)
-      const pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * pr);
-      const glow = o ? o.glow : seg(t, T.snap, T.zoom);
-      pg.addColorStop(0, `rgba(${Math.round(1 + 93 * glow)},${Math.round(6 + 225 * glow)},${Math.round(26 + 229 * glow)},1)`);
-      pg.addColorStop(1, "#01061a");
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * pr, 0, TAU);
-      ctx.fillStyle = pg;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(cx - r * 0.35, cy - r * 0.4, r * 0.2, r * 0.13, -0.5, 0, TAU);
+      ctx.ellipse(cx + r * 0.62, icy - r * 0.62, r * 0.11, r * 0.07, -0.6, 0, TAU);
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fill();
       // bayangan kelopak atas
