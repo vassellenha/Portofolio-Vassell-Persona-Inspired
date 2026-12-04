@@ -7,6 +7,15 @@
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
 
+// Animasi latar (dibuat Vassell, 1280x720 @30fps): masuk 1 detik (cipratan air) diputar sekali,
+// lalu idle 4 detik berulang (kantor di balik air, rambut & dasi melayang). Frame terakhir "masuk" = frame
+// pertama idle, jadi pergantiannya mulus. Kepala digambar ulang di atas nama lewat topeng tetap
+// (menu-head-matte.png) supaya nama VASSELL terselip di belakang kepala seperti MAKOTO di P3R.
+const V_IN = "/opening/menu-entrance.mp4";
+const V_IDLE = "/opening/menu-idle.mp4";
+const POSTER = "/opening/menu-idle-poster.webp";
+const MATTE = "/opening/menu-head-matte.png";
+
 const ITEMS = [
   ["#home", "Mulai", "Buka beranda"],
   ["#profile", "Profil", "Kenalan dengan Vassell"],
@@ -22,11 +31,7 @@ const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9];
 const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5];
 const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06];
 const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff"];
-// cipratan air saat menu dibuka: gumpalan besar + percikan kecil (posisi %, ukuran vmax, jeda ms), angka tetap supaya SSR sama
-const SPLASH = Array.from({ length: 30 }, (_, i) => {
-  const big = i < 12;
-  return [(i * 37 + 9) % 100, (i * 53 + 17) % 100, big ? 22 + ((i * 7) % 16) : 3 + ((i * 5) % 7), big ? (i * 23) % 120 : 60 + ((i * 31) % 160)];
-});
+
 const SONG = "/music/title-screen.mp3";
 
 export default function TitleMenu({ onChoose, onSkip }) {
@@ -38,6 +43,10 @@ export default function TitleMenu({ onChoose, onSkip }) {
   const hov = useRef(-1); // item di bawah kursor/jari (dihitung dari jarak ke huruf, bukan kotak tombol)
   const song = useRef(null);
   const fadeRaf = useRef(0);
+  const vIn = useRef(null);
+  const vIdle = useRef(null);
+  const headCv = useRef(null);
+  const [phase, setPhase] = useState("wait"); // wait -> in (cipratan) -> idle
 
   // hanya tampil kalau intro memang berjalan (kunjungan pertama di tab ini)
   useEffect(() => {
@@ -101,10 +110,84 @@ export default function TitleMenu({ onChoose, onSkip }) {
     };
   }, [on]);
 
-  // fokus awal di menu pertama supaya tombol panah & Enter langsung jalan
+  // video masuk -> idle, plus lapisan kepala di atas nama
   useEffect(() => {
-    if (on) btns.current[0]?.focus({ preventScroll: true });
+    if (!on) return;
+    const a = vIn.current;
+    const b = vIdle.current;
+    const cv = headCv.current;
+    if (!a || !b || !cv) return;
+    let dead = false;
+    let raf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const toIdle = () => {
+      if (dead) return;
+      b.play().catch(() => {});
+      setPhase("idle");
+    };
+    if (reduce) {
+      setPhase("idle");
+    } else {
+      b.pause();
+      a.addEventListener("ended", toIdle, { once: true });
+      a.addEventListener("playing", () => !dead && setPhase((p) => (p === "wait" ? "in" : p)), { once: true });
+      a.play().catch(toIdle);
+    }
+    // cadangan: video masuk tidak termuat dalam 2,5 detik -> langsung ke idle
+    const late = setTimeout(() => setPhase((p) => (p === "wait" ? (toIdle(), "idle") : p)), 2500);
+
+    // kepala: salin piksel video idle yang sedang tampil, lalu potong dengan topeng kepala
+    const ctx = cv.getContext("2d");
+    const matte = new Image();
+    let mask = null;
+    matte.onload = () => {
+      // topeng hitam-putih -> kanvas alfa
+      const m = document.createElement("canvas");
+      m.width = matte.width;
+      m.height = matte.height;
+      const mc = m.getContext("2d");
+      mc.drawImage(matte, 0, 0);
+      const d = mc.getImageData(0, 0, m.width, m.height);
+      for (let i = 0; i < d.data.length; i += 4) {
+        d.data[i + 3] = d.data[i];
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+      }
+      mc.putImageData(d, 0, 0);
+      mask = m;
+    };
+    matte.src = MATTE;
+    let last = -1;
+    const draw = () => {
+      if (dead) return;
+      if (mask && b.readyState >= 2 && b.currentTime !== last) {
+        last = b.currentTime;
+        if (cv.width !== mask.width) {
+          cv.width = mask.width;
+          cv.height = mask.height;
+        }
+        ctx.globalCompositeOperation = "copy";
+        ctx.drawImage(b, 0, 0, cv.width, cv.height);
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.drawImage(mask, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      dead = true;
+      clearTimeout(late);
+      cancelAnimationFrame(raf);
+      a.pause();
+      b.pause();
+    };
   }, [on]);
+
+  // fokus awal di menu pertama supaya tombol panah & Enter langsung jalan
+  // (menu masih tersembunyi saat fase "wait", jadi fokus dipasang begitu menu terlihat)
+  useEffect(() => {
+    if (on && phase !== "wait" && !document.activeElement?.closest?.(".tm-menu")) btns.current[act]?.focus({ preventScroll: true });
+  }, [on, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!on) return null;
 
@@ -159,27 +242,22 @@ export default function TitleMenu({ onChoose, onSkip }) {
   };
 
   return (
-    <div className={`tm${going >= 0 ? " is-going" : ""}`} onKeyDown={onKey}>
+    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}`} onKeyDown={onKey}>
       {/* panggung 16:9: air, lalu nama besar, lalu kepala (potongan) di depannya, seperti nama di menu P3R */}
       <div className="tm-bg" aria-hidden="true">
         <div className="tm-stage">
-          <img className="tm-l0" src="/opening/menu-bg.webp" alt="" draggable={false} />
+          <video ref={vIdle} className="tm-v" src={V_IDLE} poster={POSTER} muted loop playsInline preload="auto" />
           <p className="tm-name">
             VASSELL<span>ENHA</span>
           </p>
-          <img className="tm-l2" src="/opening/menu-fg.webp" alt="" draggable={false} />
+          <canvas ref={headCv} className="tm-head" />
+          <video ref={vIn} className={`tm-v tm-v-in${phase === "idle" ? " is-done" : ""}`} src={V_IN} muted playsInline preload="auto" />
         </div>
       </div>
       <div className="tm-tint" aria-hidden="true" />
       <div className="tm-bubbles" aria-hidden="true">
         {Array.from({ length: 14 }, (_, i) => (
           <i key={i} style={{ left: `${(i * 37 + 11) % 100}%`, animationDelay: `${-(i * 1.3) % 9}s`, animationDuration: `${7 + (i % 5) * 1.6}s`, width: `${6 + (i % 4) * 5}px`, height: `${6 + (i % 4) * 5}px` }} />
-        ))}
-      </div>
-
-      <div className="tm-splash" aria-hidden="true">
-        {SPLASH.map(([x, y, r, d], i) => (
-          <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${r}vmax`, height: `${r}vmax`, animationDelay: `${d}ms` }} />
         ))}
       </div>
 
