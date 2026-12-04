@@ -34,7 +34,7 @@ const OPENING_MODE = "abyss";
 const OPEN_MUSIC = 0.7; // selama opening musik ditekan ke 70% supaya SFX lebih menonjol
 
 // Garis waktu (detik), dikunci ke ketukan lagu pembuka (Full Moon Full Life, ~96 BPM, 1 ketukan = 0.6235 s).
-// t = 0 jatuh di 2:00 lagu (lihat "cue" di public/music/playlist.json); layar pecah di drop 2:09.006.
+// t = 0 jatuh di 1:55.64 lagu (lihat "cue" di public/music/playlist.json); layar pecah di drop 2:09.006.
 const T = {
   red: 0.624,
   crack: 1.247,
@@ -45,29 +45,29 @@ const T = {
   black: 2.681,
   redIn: 2.93,
   music: 0.02,
-  attack: 3.118,
-  giant: 6.25,
-  white: 6.4,
-  rstar: 6.55,
-  rburst: 6.7,
-  red2: 6.9,
-  fall: 7.2,
-  land: 7.451,
-  rise: 7.903,
-  stand: 8.368,
-  snap: 8.75,
-  zoom: 8.8,
-  flash: 8.9,
-  art: 8.956,
-  plate: 9.45,
-  out: 11.356,
+  attack: 7.482,
+  giant: 10.614,
+  white: 10.764,
+  rstar: 10.915,
+  rburst: 11.064,
+  red2: 11.264,
+  fall: 11.564,
+  land: 11.816,
+  rise: 12.267,
+  stand: 12.732,
+  snap: 13.114,
+  zoom: 13.165,
+  flash: 13.264,
+  art: 13.32,
+  plate: 13.814,
+  out: 15.72,
 };
-// Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 2:00). Kick di 2:07.45, 2:07.90, 2:08.37;
+// Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:55.64). Video diputar konstan AB.rate. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
 // masuk di 2:09.30 = kaca meledak + nama muncul (dicek dari pemisahan vokal & LRCLIB 2:09.14-2:09.48).
-const AB = { lyric: 9.3, splash: 1.247, descend: 6.25, eyeIn: 6.6, o1: 7.451, o2: 7.903, o3: 8.368, crack2: 8.6, gap: 8.75, snap: 8.9, impact: 9.006, vOff: 0.247 };
-const HITS = [3.118, 3.429, 3.741, 4.053, 4.365, 4.676, 4.988, 5.3, 5.612, 5.923, 6.235, 6.547];
-const STRONG = new Set([3.741, 4.988, 6.235]);
+const AB = { lyric: 13.665, splash: 1.247, dimStart: 6.803, descend: 8.191, dark: 11.803, eyeIn: 11.503, o1: 11.816, o2: 12.267, o3: 12.732, crack2: 12.964, gap: 13.114, snap: 13.264, impact: 13.37, rate: 0.72 };
+const HITS = [7.482, 7.793, 8.105, 8.418, 8.729, 9.04, 9.352, 9.665, 9.976, 10.287, 10.599, 10.912];
+const STRONG = new Set([8.105, 9.352, 10.599]);
 const FADE = 2.2; // musik naik pelan dari 2:00
 
 // Posisi potongan ilustrasi (oc-cut.webp) di dalam ilustrasi penuh (oc.jpg 1600x900)
@@ -1822,10 +1822,10 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* ===== Abyss: video tenggelam diputar konstan 1x (tanpa ubah kecepatan / loncat), kamera satu tarikan kontinu ===== */
-    // Cipratan di video (detik 1.0) jatuh di ketukan ke-2 karena video mulai AB.vOff detik setelah opening.
+    /* ===== Abyss: video tenggelam diputar konstan AB.rate (tanpa ubah kecepatan / loncat), kamera satu tarikan kontinu ===== */
+    // Cipratan di video (detik 1.0) jatuh tepat di AB.splash; sesudahnya video jalan pelan konstan (slow-mo).
     const MOUTH = [0.19, 0.47]; // posisi mulut karakter di video (proporsi), sumber gelembung
-    const vAt = (t) => Math.max(0, t - AB.vOff);
+    const vAt = (t) => Math.max(0, 1 + (t - AB.splash) * AB.rate);
     let heroCv = null;
     function syncVid(t) {
       if (!vid || !vidOk || vid.readyState < 2) return false;
@@ -1835,7 +1835,7 @@ export default function Intro({ cue = null, theme = null }) {
           if (!vid.paused) vid.pause();
           if (Math.abs(vid.currentTime - vt) > 0.02) vid.currentTime = vt;
         } else {
-          if (vid.playbackRate !== 1) vid.playbackRate = 1;
+          if (Math.abs(vid.playbackRate - AB.rate) > 0.001) vid.playbackRate = AB.rate;
           // koreksi hanya bila benar-benar melenceng (mis. tab sempat tertahan); selebihnya video jalan sendiri
           if (Math.abs(vid.currentTime - vt) > 0.35) vid.currentTime = vt;
           if (vid.paused && vt < vid.duration - 0.05) vid.play().catch(() => {});
@@ -1898,11 +1898,12 @@ export default function Intro({ cue = null, theme = null }) {
       const slow = easeIO(seg(t, AB.splash, AB.impact));
       let kick = 0;
       HITS.forEach((h) => h < AB.eyeIn && (kick = Math.max(kick, (STRONG.has(h) ? 0.016 : 0.008) * (1 - seg(t, h, h + 0.16)))));
-      const splashPunch = 0.06 * Math.exp(-s * 2.2) * (t >= AB.splash ? 1 : 0);
+      const splashPunch = 0.04 * Math.exp(-s * 1.6) * (t >= AB.splash ? 1 : 0);
+      // zoom dijaga kecil supaya video tetap tajam
       return {
-        z: 1 + 0.05 * glide + 0.12 * slow + kick + splashPunch,
-        dy: -H * (0.03 * glide + 0.05 * slow) + Math.sin(t * 1.1) * H * 0.005,
-        rot: -0.035 * slow + Math.sin(t * 0.6) * 0.004,
+        z: 1 + 0.025 * glide + 0.06 * slow + kick + splashPunch,
+        dy: -H * (0.02 * glide + 0.03 * slow) + Math.sin(t * 0.9) * H * 0.004,
+        rot: -0.02 * slow + Math.sin(t * 0.5) * 0.003,
       };
     }
 
@@ -1930,17 +1931,18 @@ export default function Intro({ cue = null, theme = null }) {
       const cam = camAbyss(t);
       fillAll("#000208");
       cover(vid, vid.videoWidth, vid.videoHeight, 0.2, cam.z, cam.dy, cam.rot);
-      const lit = 1 - seg(t, AB.descend, AB.o2); // seberapa terang airnya (video ikut menggelap)
+      // seberapa terang airnya: satu kurva halus yang mengikuti video menggelap (dangkal -> dalam)
+      const lit = 1 - easeIO(seg(t, AB.dimStart, AB.dark));
       const live = easeOut(seg(t, AB.splash + 0.2, AB.splash + 0.9));
       causticLines(t, lit * live);
       rays(t, lit * live * 0.55);
       // jejak gelembung cepat sesaat setelah nyebur (menyambung gerak cipratan ke tenggelam)
-      if (t > AB.splash && t < AB.splash + 2.2) {
+      if (t > AB.splash && t < AB.splash + 3.4) {
         const s = t - AB.splash;
         for (let i = 0; i < 22; i++) {
-          const age = s * (1.4 - (i % 5) * 0.12) + (i * 0.137) % 0.4;
+          const age = s * (1.0 - (i % 5) * 0.09) + (i * 0.137) % 0.4;
           const y = H * (0.95 - age * 0.9);
-          bubble(W * ((i * 0.23 + 0.12) % 0.6) + Math.sin(age * 6 + i) * W * 0.01, y, (2 + (i % 4) * 2.4) * U, (1 - seg(s, 1.2, 2.2)) * 0.8);
+          bubble(W * ((i * 0.23 + 0.12) % 0.6) + Math.sin(age * 6 + i) * W * 0.01, y, (2 + (i % 4) * 2.4) * U, (1 - seg(s, 2.0, 3.4)) * 0.8);
         }
       }
       // gelembung napas dari mulut + semburan di tiap ketukan
@@ -1987,8 +1989,8 @@ export default function Intro({ cue = null, theme = null }) {
         }
         ctx.globalAlpha = 1;
       }
-      // dunia meredup supaya mata jadi pusat perhatian
-      ctx.fillStyle = `rgba(0,2,10,${0.55 * seg(t, AB.eyeIn, AB.o2)})`;
+      // dunia meredup bertahap mengikuti kedalaman, supaya mata jadi pusat perhatian
+      ctx.fillStyle = `rgba(0,2,10,${0.5 * easeIn(seg(t, AB.dimStart, AB.dark)) + 0.2 * seg(t, AB.o1, AB.o2)})`;
       ctx.fillRect(0, 0, W, H);
       const eo = eyeAbyss(t);
       if (t >= AB.eyeIn) {
