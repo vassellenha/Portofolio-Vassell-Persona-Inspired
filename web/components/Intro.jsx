@@ -59,12 +59,13 @@ const T = {
   zoom: 8.8,
   flash: 8.9,
   art: 8.956,
-  plate: 9.306,
-  out: 10.656,
+  plate: 9.45,
+  out: 11.356,
 };
 // Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 2:00). Kick di 2:07.45, 2:07.90, 2:08.37;
-// jeda hening sesaat di 2:08.75; drop (kick besar + energi melonjak) di 2:09.006 = kaca pecah.
-const AB = { splash: 1.247, descend: 6.25, eyeIn: 6.6, o1: 7.451, o2: 7.903, o3: 8.368, crack2: 8.6, gap: 8.75, snap: 8.9, impact: 9.006, vOff: 0.247 };
+// jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
+// masuk di 2:09.30 = kaca meledak + nama muncul (dicek dari pemisahan vokal & LRCLIB 2:09.14-2:09.48).
+const AB = { lyric: 9.3, splash: 1.247, descend: 6.25, eyeIn: 6.6, o1: 7.451, o2: 7.903, o3: 8.368, crack2: 8.6, gap: 8.75, snap: 8.9, impact: 9.006, vOff: 0.247 };
 const HITS = [3.118, 3.429, 3.741, 4.053, 4.365, 4.676, 4.988, 5.3, 5.612, 5.923, 6.235, 6.547];
 const STRONG = new Set([3.741, 4.988, 6.235]);
 const FADE = 2.2; // musik naik pelan dari 2:00
@@ -2058,7 +2059,7 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     /* impact frames ala anime: 4 frame kontras tinggi yang berganti keras tepat di dentuman, sebelum kaca meledak */
-    const IF_DUR = 0.2;
+    const IF_DUR = AB.lyric - AB.impact; // impact frames mengisi jarak dari kick drop sampai vokal masuk
     let tones = null;
     // ubah gambar jadi dua nada (seperti panel manga) lewat ambang terang; dibuat sekali saat dentuman
     function toneOf(src, thr, dark, light) {
@@ -2307,15 +2308,17 @@ export default function Intro({ cue = null, theme = null }) {
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
       const v = baseVol * OPEN_MUSIC;
+      const fadeIn = t < FADE ? easeOut(seg(t, 0, FADE)) : 1;
+      if (t < AB.impact) {
+        // antisipasi: musik turun pelan ke 55% selama mata jam terbuka dan jeda, lalu dilepas di drop
+        const duck = 1 - 0.45 * easeIO(seg(t, AB.o1, AB.gap));
+        return v * fadeIn * duck;
+      }
+      // drop: langsung kembali penuh dengan sedikit lonjakan, mereda, lalu naik ke level Jukebox
       const peak = Math.min(1, v * 1.3);
-      if (t < FADE) return v * easeOut(seg(t, 0, FADE));
-      const swellStart = T.art - 1.0;
-      const swellEnd = T.art + 1.2;
-      if (t < swellStart) return v;
-      if (t < T.art) return v + (peak - v) * easeIO(seg(t, swellStart, T.art));
-      if (t < swellEnd) return peak + (v - peak) * easeIO(seg(t, T.art, swellEnd));
-      // naik pelan ke level Jukebox supaya tidak melompat saat opening selesai
-      return v + (baseVol - v) * easeIO(seg(t, swellEnd, T.out));
+      const settle = AB.impact + 1.4;
+      if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.impact + 0.2, settle));
+      return v + (baseVol - v) * easeIO(seg(t, settle, T.out));
     }
     function playFromCue() {
       lateMusic = false;
