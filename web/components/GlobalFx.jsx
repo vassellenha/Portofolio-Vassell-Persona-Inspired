@@ -3,6 +3,7 @@
 // Komponen berat (Wheel, overlay Konami) di-lazy-load hanya saat dibutuhkan.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { playSfx } from "../lib/sfx";
 import { visitStart } from "./ElapsedClock";
 
@@ -14,6 +15,19 @@ const isTyping = (t) =>
 
 export default function GlobalFx() {
   const [heart, setHeart] = useState(false);
+
+  // Hemat render: animasi CSS di section yang sedang tidak terlihat dihentikan sementara (.fx-off),
+  // dipasang ulang tiap pindah halaman karena section-nya berganti.
+  const path = usePathname();
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("fx-off", !e.isIntersecting)), { rootMargin: "150px 0px" });
+    const t = setTimeout(() => document.querySelectorAll("main section, footer").forEach((s) => io.observe(s)), 50);
+    return () => {
+      clearTimeout(t);
+      io.disconnect();
+    };
+  }, [path]);
 
   // catat kapan pengunjung tiba (dipakai penghitung "time elapsed" di menu pembuka & menu cepat)
   useEffect(() => {

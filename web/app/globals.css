@@ -1779,3 +1779,5 @@ html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iri
 /* tombol M di layar judul / start menu: kiri bawah di start menu, kanan bawah di layar judul (kiri bawah = logo) */
 .ts .ts-mbtn { position: absolute; z-index: 4; left: auto; right: calc(var(--u) * 40); bottom: calc(var(--u) * 24); }
 .ts.ts-menu-on .ts-mbtn { right: auto; left: calc(var(--u) * 30); }
+/* section di luar layar: animasi CSS dijeda (GlobalFx) supaya tidak membebani browser */
+.fx-off, .fx-off * { animation-play-state: paused !important; }

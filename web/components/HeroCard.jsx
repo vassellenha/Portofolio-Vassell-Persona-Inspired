@@ -69,8 +69,21 @@ export default function HeroCard({ name, role }) {
   const ctl = useRef({});
   const [noPhoto, setNoPhoto] = useState(false);
   const [flame, setFlame] = useState(false);
+  // Api ungu = filter SVG beranimasi (turbulence), paling berat di halaman. Hanya jalan saat kartu terlihat
+  // dan tab aktif; di luar itu animasinya dicopot supaya browser tidak terus menggambar ulang.
   useEffect(() => {
-    setFlame(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = stage.current;
+    let seen = true;
+    const upd = () => setFlame(seen && !document.hidden);
+    const io = el && "IntersectionObserver" in window ? new IntersectionObserver(([e]) => ((seen = e.isIntersecting), upd()), { rootMargin: "100px" }) : null;
+    io?.observe(el);
+    document.addEventListener("visibilitychange", upd);
+    upd();
+    return () => {
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", upd);
+    };
   }, []);
 
   // Gambar bisa gagal dimuat sebelum React terpasang, jadi cek ulang setelah mount.
@@ -237,7 +250,7 @@ export default function HeroCard({ name, role }) {
             <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" />
           </filter>
           <filter id="hc-burn" x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="3" result="n">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="n">
               {flame && <animate attributeName="seed" values="3;8;14;5;19;11;2;16" dur="1.1s" calcMode="discrete" repeatCount="indefinite" />}
             </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G">

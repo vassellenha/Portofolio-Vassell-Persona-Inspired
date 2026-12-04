@@ -61,6 +61,7 @@ export default function MissionLogs({ items }) {
     let raf = 0;
     let last = 0;
     let visible = false;
+    let lastY = NaN; // posisi terakhir yang sudah dihitung (lenAtY mahal: 22x getPointAtLength)
 
     // panjang lintasan pada ketinggian y (lintasan selalu turun -> cari biner)
     const lenAtY = (y) => {
@@ -138,7 +139,8 @@ export default function MissionLogs({ items }) {
       // titik acuan: 58% tinggi layar. Van mengejar titik itu, tapi tidak pernah mundur.
       const box = list.getBoundingClientRect();
       const y = window.innerHeight * 0.58 - box.top;
-      if (y > G.y0) target = Math.max(target, y >= G.y1 || box.bottom <= window.innerHeight * 0.92 ? G.total : lenAtY(y));
+      if (y > G.y0 && y !== lastY && target < G.total) target = Math.max(target, y >= G.y1 || box.bottom <= window.innerHeight * 0.92 ? G.total : lenAtY(y));
+      lastY = y;
       const gap = target - cur;
       const moving = gap > 0.5;
       if (moving) {
@@ -159,7 +161,9 @@ export default function MissionLogs({ items }) {
         }
       }
       vanRef.current?.classList.toggle("is-moving", moving);
-      if (visible && (moving || !done)) raf = requestAnimationFrame(tick);
+      // jalan terus hanya selama van bergerak; saat diam, menunggu scroll/resize berikutnya (kick)
+      // (sebelumnya terus menghitung lenAtY tiap frame = ~20% CPU walau tidak ada yang bergerak)
+      if (visible && moving) raf = requestAnimationFrame(tick);
     }
     const kick = () => {
       if (!raf && visible) {
