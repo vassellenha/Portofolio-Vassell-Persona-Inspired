@@ -1568,7 +1568,21 @@ html {
 @media (prefers-reduced-motion: reduce) { .hc-fl { animation: none; } }
 
 /* ---------- Latar hero: bulan berbintik, menara bertingkat, gedung sekolah ---------- */
-.p3-moon { position: absolute; right: 5%; top: -17%; width: min(58vw, 46rem); height: auto; aspect-ratio: 1; background: none !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1; filter: drop-shadow(0 0 46px rgba(140, 205, 255, .5)); }
+.p3-moon { position: absolute; right: 5%; top: -17%; width: min(58vw, 46rem); height: auto; aspect-ratio: 1; background: none !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1; pointer-events: none; }
+/* bulan hidup: lapisan berkas cahaya, pendar, tekstur berputar, bayangan bola */
+.p3-moon > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; display: block; }
+.p3m-tex { animation: p3m-spin 80s linear infinite; will-change: transform; }
+.p3m-glow { inset: -20%; width: 140%; height: 140%; background: radial-gradient(circle, rgba(185,228,255,.75) 34%, rgba(130,195,255,.28) 46%, rgba(120,190,255,0) 66%); animation: p3m-breathe 5.5s ease-in-out infinite; will-change: opacity, transform; }
+.p3m-rays { inset: -48%; width: 196%; height: 196%; background: repeating-conic-gradient(from 0deg, rgba(205,238,255,.2) 0deg 3deg, rgba(205,238,255,0) 3deg 13deg);
+  -webkit-mask: radial-gradient(circle, #000 24%, transparent 60%); mask: radial-gradient(circle, #000 24%, transparent 60%); animation: p3m-spin 110s linear infinite reverse; will-change: transform; }
+.p3m-shade { background:
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(255,255,255,0) 36%),
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 56%, rgba(25,80,185,.42) 100%);
+  box-shadow: inset 0 0 0 7px rgba(10,60,170,.3); animation: p3m-sheen 11s ease-in-out infinite alternate; }
+@keyframes p3m-spin { to { transform: rotate(360deg); } }
+@keyframes p3m-breathe { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes p3m-sheen { from { background-position: 0 0, 0 0; opacity: .95; } to { opacity: 1; background-position: 2% 3%, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .p3m-tex, .p3m-glow, .p3m-rays, .p3m-shade { animation: none; } }
 .p3-tower { right: 24% !important; bottom: 7.2rem !important; height: min(88%, 46rem) !important; width: min(24vw, 15rem) !important; opacity: 1 !important; transform: rotate(-2.5deg); transform-origin: 50% 100%; }
 .p3-bldg { position: absolute; right: 0; bottom: 3rem; width: min(86vw, 72rem); height: auto; -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 48%); }
 @media (max-width: 1023px) { .p3-bldg { width: 120vw; right: -10vw; opacity: .9; } .p3-tower { right: 6% !important; opacity: .8 !important; } }

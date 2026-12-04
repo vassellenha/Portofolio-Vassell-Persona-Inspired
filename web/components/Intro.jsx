@@ -59,14 +59,15 @@ const T = {
   zoom: 10.047,
   flash: 10.146,
   art: 10.203,
-  plate: 10.697,
-  out: 12.603,
+  plate: 10.947,
+  out: 18.1, // mulai memudar ke beranda; selesai ~2:17.4 tepat sebelum baris berikutnya
 };
 // Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:58.75). Video diputar konstan AB.rate;
 // bagian air terang yang diam di video sudah dipotong (public/opening/abyss.mp4, 9.17 s) supaya tidak kelamaan. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
-// masuk di 2:09.30 = kaca meledak + nama muncul (dicek dari pemisahan vokal & LRCLIB 2:09.14-2:09.48).
-const AB = { lyric: 10.547, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.252, rate: 0.72 };
+// masuk di 2:09.30 = kaca meledak; nama menghantam masuk di "time will tell" (~2:09.55) dan ditahan sepanjang
+// "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
+const AB = { lyric: 10.547, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.252, rate: 0.72 };
 const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
 const STRONG = new Set([4.988, 6.235, 7.482]);
 const FADE = 2.2; // musik naik pelan dari 2:00
@@ -2241,7 +2242,8 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.scale(pz, pz);
       ctx.translate(-W / 2, -H / 2);
       fillAll("#03165e");
-      const z = lerp(1.14, 1.03, easeOut(seg(t, t0, t0 + 1.4))) + 0.008 * Math.sin(t * 0.9);
+      // hentakan zoom mereda, lalu dorongan pelan terus-menerus selama nama ditahan
+      const z = lerp(1.14, 1.03, easeOut(seg(t, t0, t0 + 1.4))) + 0.07 * easeIO(seg(t, t0 + 1.4, T.out)) + 0.008 * Math.sin(t * 0.9);
       if (heroCv) cover(heroCv, heroCv.width, heroCv.height, 0.2, z, Math.sin(t * 1.2) * H * 0.006);
       else seaBg(0.12);
       causticLines(t, 1);
@@ -2283,6 +2285,20 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.font = `700 ${fs * 0.26}px "Courier New", monospace`;
         ctx.fillStyle = "#f2fbff";
         ctx.fillText("FULL STACK DEVELOPER", x0, y + fs * 0.6);
+        ctx.restore();
+      }
+      // kilau menyapu nama tepat di "Longer we wait"
+      const sw = seg(t, AB.longer, AB.longer + 0.75);
+      if (sw > 0 && sw < 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const bx = x0 - fs + easeIO(sw) * fs * 9;
+        const g = ctx.createLinearGradient(bx - fs * 1.2, 0, bx + fs * 1.2, 0);
+        g.addColorStop(0, "rgba(200,245,255,0)");
+        g.addColorStop(0.5, `rgba(220,250,255,${0.55 * Math.sin(sw * Math.PI)})`);
+        g.addColorStop(1, "rgba(200,245,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x0 - fs, y0 - fs * 0.7, fs * 9, y - y0 + fs * 1.5);
         ctx.restore();
       }
       ctx.restore();

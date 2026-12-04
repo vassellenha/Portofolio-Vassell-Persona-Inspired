@@ -67,31 +67,37 @@ function Tower() {
 
 /* Bulan: bercak biru-putih dari noise fraktal (dua oktaf) di atas cakram terang */
 function Moon() {
+  // Bulan hidup: tekstur kawah berputar pelan, cahaya bernapas, berkas cahaya memancar.
+  // Bayangan bola & kilau tetap diam supaya terasa bulat. Semua animasi hanya transform/opacity (ringan).
   return (
-    <svg viewBox="0 0 400 400" className="p3-moon" aria-hidden="true">
-      <defs>
-        <clipPath id="p3m-clip"><circle cx="200" cy="200" r="197" /></clipPath>
-        <radialGradient id="p3m-base" cx="38%" cy="32%" r="80%">
-          <stop offset="0" stopColor="#f6fcff" />
-          <stop offset=".55" stopColor="#cfeaff" />
-          <stop offset="1" stopColor="#8fc6ff" />
-        </radialGradient>
-        <filter id="p3m-big" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="5" seed="12" />
-          <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .72  0 0 0 0 1  8 0 0 0 -4.3" />
-        </filter>
-        <filter id="p3m-fine" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" />
-          <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .38  0 0 0 0 .9  10 0 0 0 -5.9" />
-        </filter>
-      </defs>
-      <g clipPath="url(#p3m-clip)">
-        <circle cx="200" cy="200" r="198" fill="url(#p3m-base)" />
-        <rect width="400" height="400" filter="url(#p3m-big)" opacity=".5" />
-        <rect width="400" height="400" filter="url(#p3m-fine)" opacity=".3" />
-        <circle cx="200" cy="200" r="198" fill="none" stroke="rgba(10,60,170,.35)" strokeWidth="14" />
-      </g>
-    </svg>
+    <div className="p3-moon" aria-hidden="true">
+      <span className="p3m-rays" />
+      <span className="p3m-glow" />
+      <svg viewBox="0 0 400 400" className="p3m-tex">
+        <defs>
+          <clipPath id="p3m-clip"><circle cx="200" cy="200" r="197" /></clipPath>
+          <radialGradient id="p3m-base" cx="50%" cy="50%" r="60%">
+            <stop offset="0" stopColor="#eef8ff" />
+            <stop offset=".7" stopColor="#cfeaff" />
+            <stop offset="1" stopColor="#a8d4ff" />
+          </radialGradient>
+          <filter id="p3m-big" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="5" seed="12" />
+            <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .72  0 0 0 0 1  8 0 0 0 -4.3" />
+          </filter>
+          <filter id="p3m-fine" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" />
+            <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .38  0 0 0 0 .9  10 0 0 0 -5.9" />
+          </filter>
+        </defs>
+        <g clipPath="url(#p3m-clip)">
+          <circle cx="200" cy="200" r="198" fill="url(#p3m-base)" />
+          <rect width="400" height="400" filter="url(#p3m-big)" opacity=".5" />
+          <rect width="400" height="400" filter="url(#p3m-fine)" opacity=".3" />
+        </g>
+      </svg>
+      <span className="p3m-shade" />
+    </div>
   );
 }
 
