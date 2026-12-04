@@ -35,6 +35,7 @@ export default function TitleMenu({ onChoose, onSkip }) {
   const [going, setGoing] = useState(-1);
   const [needTap, setNeedTap] = useState(false);
   const btns = useRef([]);
+  const hov = useRef(-1); // item di bawah kursor/jari (dihitung dari jarak ke huruf, bukan kotak tombol)
   const song = useRef(null);
   const fadeRaf = useRef(0);
 
@@ -122,6 +123,30 @@ export default function TitleMenu({ onChoose, onSkip }) {
     // biarkan kilat pilihan terlihat sebentar sebelum opening dimulai
     setTimeout(() => onChoose(ITEMS[i][0]), 320);
   };
+  // Baris menu sengaja saling tumpuk, jadi kotak tombolnya juga tumpang tindih. Supaya yang terpilih
+  // selalu kata yang memang ditunjuk, cari baris terdekat dalam arah miring daftar (diputar balik 10 derajat).
+  const pick = (e) => {
+    if (going >= 0) return;
+    const a = (10 * Math.PI) / 180;
+    let best = -1;
+    let bd = Infinity;
+    btns.current.forEach((b, i) => {
+      const r = b?.querySelector("span")?.getBoundingClientRect();
+      if (!r) return;
+      const dx = e.clientX - (r.x + r.width / 2);
+      const dy = e.clientY - (r.y + r.height / 2);
+      const lx = dx * Math.cos(a) - dy * Math.sin(a); // sepanjang baris (miring naik ke kanan)
+      const ly = dx * Math.sin(a) + dy * Math.cos(a); // tegak lurus baris
+      if (Math.abs(lx) > r.width * 0.62) return;
+      const d = Math.abs(ly);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    hov.current = best;
+    if (best >= 0) move(best);
+  };
   const onKey = (e) => {
     if (going >= 0) return;
     if (["ArrowDown", "s", "S"].includes(e.key)) {
@@ -163,7 +188,7 @@ export default function TitleMenu({ onChoose, onSkip }) {
         <span>full stack developer</span>
       </div>
 
-      <nav className="tm-menu" aria-label="Menu pembuka: pilih section">
+      <nav className="tm-menu" aria-label="Menu pembuka: pilih section" onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => (hov.current = -1)}>
         <ul>
           {ITEMS.map(([href, label], i) => (
             <li key={href} style={{ "--zig": ZIG[i], "--rot": `${ROT[i]}deg`, "--scl": SCL[i], "--c": TONE[i], "--i": i }}>
@@ -171,9 +196,8 @@ export default function TitleMenu({ onChoose, onSkip }) {
                 ref={(el) => (btns.current[i] = el)}
                 type="button"
                 className={`tm-item${act === i ? " on" : ""}${going === i ? " go" : ""}`}
-                onMouseEnter={() => going < 0 && move(i)}
                 onFocus={() => setAct(i)}
-                onClick={() => choose(i)}
+                onClick={(e) => choose(e.detail > 0 && hov.current >= 0 ? hov.current : i)}
               >
                 <i className="tm-w" aria-hidden="true" />
                 <span>{label}</span>

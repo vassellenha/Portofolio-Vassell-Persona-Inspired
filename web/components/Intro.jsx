@@ -387,6 +387,7 @@ export default function Intro({ cue = null, theme = null }) {
     let aT = 0;
     let sfxBuf = null;
     let sfxNode = null;
+    let sfxGain = null;
     let puffs = [];
     let smears = [];
     let flashes = [];
@@ -405,6 +406,10 @@ export default function Intro({ cue = null, theme = null }) {
     let city = [];
     const audio = src && P0 >= 0 ? sharedAudio() : null;
     let target = null; // section tujuan yang dipilih di menu pembuka
+    // Pilih "Mulai" = opening penuh sampai nama besar. Pilih section lain = opening dipotong tepat saat kaca pecah
+    // (setelah impact frames, sebelum nama muncul) lalu langsung masuk ke section itu.
+    const toSection = () => !!target && target !== "#home";
+    const cutAt = () => (OPENING === "abyss" && toSection() ? AB.reveal - 0.02 : T.out);
     // buka halaman tepat di section yang dipilih (dipanggil saat opening mulai memudar & saat selesai)
     function jump() {
       if (!target || target === "#home") return;
@@ -2405,11 +2410,17 @@ export default function Intro({ cue = null, theme = null }) {
       }
       return t;
     }
-    function stopSfx() {
+    // soft: dentuman pecah kaca dibiarkan memudar sebentar (dipakai saat opening dipotong ke section)
+    function stopSfx(soft) {
       try {
-        sfxNode?.stop();
+        if (soft && sfxGain && sfxNode) {
+          const c = sfxGain.context;
+          sfxGain.gain.setTargetAtTime(0, c.currentTime, 0.28);
+          sfxNode.stop(c.currentTime + 1.4);
+        } else sfxNode?.stop();
       } catch {}
       sfxNode = null;
+      sfxGain = null;
     }
     function startSfx(t) {
       if (sfxNode || !sfxBuf || t >= sfxBuf.duration - 0.05) return;
@@ -2420,6 +2431,7 @@ export default function Intro({ cue = null, theme = null }) {
         sfxNode.buffer = sfxBuf;
         const g = o.ctx.createGain();
         g.gain.value = SFX_GAIN;
+        sfxGain = g;
         sfxNode.connect(g).connect(o.out);
         sfxNode.start(0, Math.max(0, t));
       } catch {}
@@ -2526,7 +2538,7 @@ export default function Intro({ cue = null, theme = null }) {
       cancelAnimationFrame(raf);
       clearTimeout(outTimer);
       clearTimeout(waitTimer);
-      stopSfx();
+      stopSfx(exiting && toSection());
       if (audio?.__lp) audio.__lp.frequency.value = 20000; // LEWATI di tengah: musik langsung jernih
       if (audio) {
         audio.removeEventListener("loadedmetadata", seek);
@@ -2546,7 +2558,8 @@ export default function Intro({ cue = null, theme = null }) {
     function frame() {
       if (dead) return;
       const t = Math.max(0, clock());
-      draw(t);
+      // dipotong ke section: bekukan frame terakhir impact (kaca pecah) selama transisi keluar
+      if (!(exiting && cutAt() < T.out && t > cutAt())) draw(t);
       if (window.__introDebug) canvas.dataset.t = t.toFixed(3);
       if (unlocked && musicOn && audio.muted && t >= T.music) audio.muted = false;
       if (unlocked && lateMusic && t >= T.art) playFromCue();
@@ -2554,11 +2567,13 @@ export default function Intro({ cue = null, theme = null }) {
         audio.volume = envelope(t);
         setMuffle(t);
       }
-      if (t >= T.out && !exiting) {
+      if (t >= cutAt() && !exiting) {
         exiting = true;
         jump();
+        const cut = cutAt() < T.out;
         wrap.current?.classList.add("out");
-        outTimer = setTimeout(finish, 650);
+        if (cut) wrap.current?.classList.add("cut");
+        outTimer = setTimeout(finish, cut ? 620 : 650);
       }
       raf = requestAnimationFrame(frame);
     }
