@@ -45,11 +45,17 @@ export default function MenuPortal() {
 
   if (!open) return null;
   const close = () => setOpen(false);
-  const choose = (href, pt) =>
-    irisTransition(async () => {
+  const choose = (href, pt) => {
+    if (href === "#opening") {
+      close();
+      window.dispatchEvent(new Event("p3:play-opening"));
+      return;
+    }
+    return irisTransition(async () => {
       flushSync(close);
       await navTo(router, sectionHref(href));
     }, pt);
+  };
   return (
     <div className="menu-ov" role="dialog" aria-modal="true" aria-label="Menu">
       <TitleMenu key={key} reopen onChoose={choose} onSkip={close} />

@@ -18,8 +18,10 @@ const V_IDLE = "/opening/menu-idle.mp4";
 const POSTER = "/opening/menu-idle-poster.webp";
 const MATTE = "/opening/menu-head-matte.png";
 
-const ITEMS = [
-  ["#home", "Mulai", "Buka beranda"],
+// "#opening" = putar animasi opening; "#home" (Resume) = langsung ke beranda tanpa opening.
+const OPENING = ["#opening", "Opening", "Putar animasi opening"];
+const SECT = [
+  ["#home", "Resume", "Lanjut ke beranda"],
   ["#profile", "Profil", "Kenalan dengan Vassell"],
   ["#skills", "Skills", "Kemampuan & tools"],
   ["#projects", "Proyek", "Mission logs & karya"],
@@ -27,17 +29,21 @@ const ITEMS = [
   ["#playground", "Playground", "Mini game"],
   ["#contact", "Kontak", "Hubungi Vassell"],
 ];
+// menu pembuka: Opening paling atas; menu yang dibuka lagi (M): Opening paling bawah
+const ITEMS_INTRO = [OPENING, ...SECT];
+const ITEMS_REOPEN = [...SECT, OPENING];
 // tiap baris: geser horizontal (zigzag), putaran & skala sedikit beda, seperti menu P3R
 // nilai diambil dari menu jeda P3R: tepi kiri tiap baris berundak, ukuran tidak seragam, cyan beda-beda terang
-const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9];
-const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5];
-const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06];
-const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff"];
+const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9, 0.2];
+const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5, 1];
+const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06, 0.98];
+const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff", "#78e4f8"];
 
 const SONG = "/music/title-screen.mp3";
 
 // reopen: dibuka lagi dari tombol Menu di beranda (tanpa lagu sendiri, musik Jukebox dibiarkan).
 export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
+  const ITEMS = reopen ? ITEMS_REOPEN : ITEMS_INTRO;
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
   const [going, setGoing] = useState(-1);
@@ -240,7 +246,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     setGoing(i);
     playSfx("click");
     const href = ITEMS[i][0];
-    if (href === "#home" || reopen) song.current?._stop?.();
+    if (href === "#opening" || reopen) song.current?._stop?.();
     else song.current?._handoff?.();
     // kilat pilihan sebentar, lalu opening mulai di bawah menu (menu memudar di atasnya)
     const r = btns.current[i]?.getBoundingClientRect();
@@ -283,7 +289,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
   };
 
   return (
-    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}${going === 0 && !reopen ? " is-fade" : ""}`} onKeyDown={onKey}>
+    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}${going >= 0 && ITEMS[going][0] === "#opening" && !reopen ? " is-fade" : ""}`} onKeyDown={onKey}>
       {/* panggung 16:9: air, lalu nama besar, lalu kepala (potongan) di depannya, seperti nama di menu P3R */}
       <div className="tm-bg" aria-hidden="true">
         <div className="tm-stage">

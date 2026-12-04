@@ -361,6 +361,9 @@ function autoBgm(theme) {
 }
 
 export default function Intro({ cue = null, theme = null }) {
+  // opening bisa diputar ulang dari menu M ("Opening"): efek intro dijalankan lagi (run + 1) lalu langsung go()
+  const [run, setRun] = useState(0);
+  const replay = useRef(false);
   const ref = useRef(null);
   const wrap = useRef(null);
   const ctl = useRef(null);
@@ -2696,6 +2699,10 @@ export default function Intro({ cue = null, theme = null }) {
         ready.then(vidPrimed).then(start);
       },
     };
+    if (replay.current) {
+      replay.current = false;
+      ctl.current.go("#home");
+    }
 
     return () => {
       const wasDone = dead;
@@ -2725,22 +2732,39 @@ export default function Intro({ cue = null, theme = null }) {
       }
       ctl.current = null;
     };
-  }, [src, at, theme]);
+  }, [src, at, theme, run]);
 
   const skip = () => (ctl.current ? ctl.current.skip() : endIntro());
   const router = useRouter();
   const [menu, setMenu] = useState(true);
   const [picked, setPicked] = useState(false);
-  const choose = (href, pt) => {
-    // "Mulai": opening jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap)
-    if (href === "#home") {
+  // putar ulang opening dari menu M: beranda disiapkan di bawah, overlay intro dipasang lagi
+  useEffect(() => {
+    const onReplay = () => {
+      const root = document.documentElement;
+      if (root.classList.contains("intro")) return;
+      navTo(router, "/");
+      wrap.current?.classList.remove("out", "cut");
+      root.classList.add("intro");
+      replay.current = true;
+      setMenu(false);
       setPicked(true);
-      if (ctl.current?.go) ctl.current.go(href);
+      setRun((r) => r + 1);
+    };
+    window.addEventListener("p3:play-opening", onReplay);
+    return () => window.removeEventListener("p3:play-opening", onReplay);
+  }, [router]);
+
+  const choose = (href, pt) => {
+    // "Opening": opening jalan di bawah menu; menu memudar di atasnya lalu dilepas (tanpa layar putih/gelap)
+    if (href === "#opening") {
+      setPicked(true);
+      if (ctl.current?.go) ctl.current.go("#home");
       else endIntro();
       setTimeout(() => setMenu(false), 700);
       return;
     }
-    // section lain: tanpa opening, langsung ke section lewat transisi iris dari item yang dipilih
+    // Resume / section lain: tanpa opening, langsung ke tujuan lewat transisi iris dari item yang dipilih
     ctl.current?.leave?.();
     irisTransition(async () => {
       flushSync(() => setMenu(false));
