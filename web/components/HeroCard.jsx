@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
 import { prefersReduced } from "../lib/prefs";
+import { useX } from "../lib/useLang";
 
 
 const EMBERS = [
@@ -59,6 +60,7 @@ function Flames() {
 }
 
 export default function HeroCard({ name, role }) {
+  const tx = useX(); // teks dwibahasa (petunjuk, alt, aria-label)
   const stage = useRef(null);
   const holder = useRef(null);
   const card = useRef(null);
@@ -278,7 +280,7 @@ export default function HeroCard({ name, role }) {
           className="hero-card"
           role="button"
           tabIndex={0}
-          aria-label={`Kartu nama ${name}, ${role}. Tarik untuk mengayun, tekan Enter untuk membalik.`}
+          aria-label={tx(`Kartu nama ${name}, ${role}. Tarik untuk mengayun, tekan Enter untuk membalik.`, `${name}'s ID card, ${role}. Drag to swing, press Enter to flip.`)}
           onKeyDown={onKey}
         >
           {/* DEPAN: kartu nama bergaya Persona 3 (gambar jadi) */}
@@ -286,9 +288,9 @@ export default function HeroCard({ name, role }) {
             <span className="hc-aura" aria-hidden="true" />
             {/* kartu jadi: foto + langit Dark Hour + nama sudah menyatu di gambar */}
             {noPhoto ? (
-              <img ref={photo} className="hc-art" src="/foto-blue.jpg" alt={`Foto ${name}, ${role}`} draggable={false} />
+              <img ref={photo} className="hc-art" src="/foto-blue.jpg" alt={tx(`Foto ${name}, ${role}`, `Photo of ${name}, ${role}`)} draggable={false} />
             ) : (
-              <img ref={photo} className="hc-art" src="/card-front.webp" alt={`Kartu nama ${name}, ${role}`} draggable={false} onError={() => setNoPhoto(true)} />
+              <img ref={photo} className="hc-art" src="/card-front.webp" alt={tx(`Kartu nama ${name}, ${role}`, `${name}'s ID card, ${role}`)} draggable={false} onError={() => setNoPhoto(true)} />
             )}
           </div>
           {/* BELAKANG: Memento mori, kobaran api biru */}
@@ -330,7 +332,7 @@ export default function HeroCard({ name, role }) {
         </div>
       </div>
       <p className="hc-hint" aria-hidden="true">
-        <span>Tarik untuk mengayun · klik untuk membalik</span>
+        <span>{tx("Tarik untuk mengayun · klik untuk membalik", "Drag to swing · Click to flip")}</span>
       </p>
     </div>
   );

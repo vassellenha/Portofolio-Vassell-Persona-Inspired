@@ -167,7 +167,7 @@ export function Hero({ profile }) {
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:pt-12 lg:pt-16">
         <p className="mb-4 flex items-center gap-3">
-          <span className="text-sm font-bold italic tracking-wide text-[#bfe9ff] sm:text-lg">PORTOFOLIO // 2026</span>
+          <span className="text-sm font-bold italic tracking-wide text-[#bfe9ff] sm:text-lg"><T id="PORTOFOLIO // 2026" en="PORTFOLIO // 2026" /></span>
           <span aria-hidden="true" className="p3-bars"><i /><i /><i /></span>
         </p>
         <h1 id="hero-title" className="flex flex-col items-start gap-y-1 text-[clamp(2.8rem,10.5vw,8rem)] leading-[0.9] lg:max-w-[64%]">

@@ -33,20 +33,45 @@ export default function GlobalFx() {
     };
   }, [path]);
 
-  // atribut dwibahasa (aria-label, alt, title): tukar ke bahasa aktif saat bahasa / halaman berganti
+  // atribut dwibahasa (aria-label, alt, title), <html lang>, dan judul tab: ikuti bahasa aktif.
+  // Diterapkan saat bahasa / halaman berganti DAN setiap DOM berubah (MutationObserver): komponen yang dimuat
+  // belakangan (Jukebox) atau di-render ulang React (label Putar/Jeda) menulis nilai ID lagi, jadi disamakan ulang.
   useEffect(() => {
+    const TITLES = { Proyek: "Projects", Kontak: "Contact", Referensi: "References" };
+    const ID_OF = Object.fromEntries(Object.entries(TITLES).map(([k, v]) => [v, k]));
+    let busy = false;
     const apply = () => {
-      const en = document.documentElement.dataset.lang === "en";
+      busy = true;
+      const root = document.documentElement;
+      const en = root.dataset.lang === "en";
+      const lang = en ? "en" : "id";
+      if (root.lang !== lang) root.lang = lang;
       document.querySelectorAll("[data-aa]").forEach((el) => {
         const v = en ? el.dataset.ae : el.dataset.ai;
         if (v != null && el.getAttribute(el.dataset.aa) !== v) el.setAttribute(el.dataset.aa, v);
       });
+      // "Proyek | Vassell Enha Atthayya" <-> "Projects | Vassell Enha Atthayya" (judul beranda sama di kedua bahasa)
+      const [head, ...rest] = document.title.split(" | ");
+      const next = en ? TITLES[head] : ID_OF[head];
+      if (rest.length && next) document.title = [next, ...rest].join(" | ");
+      busy = false;
+    };
+    let raf = 0;
+    const schedule = () => {
+      if (busy || raf) return;
+      raf = requestAnimationFrame(() => ((raf = 0), apply()));
     };
     apply();
     const t = setTimeout(apply, 120); // sesudah halaman baru terpasang
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-label", "alt", "title", "placeholder", "data-ae"] });
+    mo.observe(document.head, { subtree: true, childList: true, characterData: true });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     window.addEventListener("p3:lang", apply);
     return () => {
       clearTimeout(t);
+      cancelAnimationFrame(raf);
+      mo.disconnect();
       window.removeEventListener("p3:lang", apply);
     };
   }, [path]);

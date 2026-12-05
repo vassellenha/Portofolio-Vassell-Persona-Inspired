@@ -40,13 +40,66 @@
   color: var(--fg);
 }
 
+/* ---------- Latar halaman: P3R "Dark Hour" bawah laut (murni CSS, ikut tema) ----------
+   .site-bg = lapisan tetap di belakang semua konten (layout.js). Section "band" (.torn) punya dekor sendiri di bawah. */
+:root {
+  --sb-top: #f4f8ff; --sb-mid: #e3eeff; --sb-bot: #d3e3ff;
+  --sb-line: rgba(6, 26, 68, .06); --sb-dot: rgba(10, 92, 255, .16); --sb-glow1: rgba(94, 200, 255, .38); --sb-glow2: rgba(10, 92, 255, .16);
+  --sb-shaft: rgba(255, 255, 255, .75); --sb-moon: rgba(10, 92, 255, .14); --sb-bub: rgba(10, 92, 255, .22);
+}
+.dark {
+  --sb-top: #0b2a73; --sb-mid: #061a44; --sb-bot: #030d2a;
+  --sb-line: rgba(94, 231, 255, .05); --sb-dot: rgba(94, 231, 255, .11); --sb-glow1: rgba(40, 120, 255, .32); --sb-glow2: rgba(94, 231, 255, .12);
+  --sb-shaft: rgba(120, 190, 255, .09); --sb-moon: rgba(190, 230, 255, .12); --sb-bub: rgba(170, 225, 255, .28);
+}
+.site-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, var(--sb-top) 0%, var(--sb-mid) 45%, var(--sb-bot) 100%); }
+.site-bg > i { position: absolute; display: block; }
+/* kilau cahaya air yang bergeser pelan */
+.sb-glow { width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+.sb-a { left: -22vmax; top: -26vmax; background: radial-gradient(closest-side, var(--sb-glow1), transparent 72%); animation: sb-drift-a 26s ease-in-out infinite alternate; }
+.sb-b { right: -28vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--sb-glow2), transparent 70%); animation: sb-drift-b 32s ease-in-out infinite alternate; }
+@keyframes sb-drift-a { to { transform: translate(14vmax, 10vmax) scale(1.12); } }
+@keyframes sb-drift-b { to { transform: translate(-12vmax, -8vmax) scale(.92); } }
+/* sorot cahaya diagonal dari permukaan air */
+.sb-shaft { inset: -20% -10%; background: linear-gradient(115deg, transparent 0 30%, var(--sb-shaft) 34%, transparent 41%, transparent 55%, var(--sb-shaft) 58%, transparent 62%); opacity: .9; animation: sb-shaft 18s ease-in-out infinite alternate; }
+@keyframes sb-shaft { to { transform: translateX(6vw); opacity: .55; } }
+/* garis diagonal tipis (pola majalah P3R) */
+.sb-lines { inset: 0; background: repeating-linear-gradient(115deg, transparent 0 46px, var(--sb-line) 46px 48px); }
+/* halftone di pojok kanan atas + kiri bawah */
+.sb-dots { inset: 0; background: radial-gradient(circle, var(--sb-dot) 1.3px, transparent 1.8px) 0 0 / 15px 15px; -webkit-mask-image: radial-gradient(42% 38% at 100% 0%, #000 0%, transparent 100%), radial-gradient(36% 34% at 0% 100%, #000 0%, transparent 100%); mask-image: radial-gradient(42% 38% at 100% 0%, #000 0%, transparent 100%), radial-gradient(36% 34% at 0% 100%, #000 0%, transparent 100%); }
+/* bulan sabit outline besar, samar */
+.sb-moon { right: -9vmin; top: 12vh; width: 46vmin; height: 46vmin; border-radius: 50%; border: 2px solid var(--sb-moon); box-shadow: inset -7vmin 3vmin 0 0 var(--sb-moon); }
+.sb-moon::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed var(--sb-moon); }
+/* gelembung naik pelan */
+.sb-bub { left: 0; right: 0; bottom: -40px; height: 100vh; background:
+  radial-gradient(circle at 50% 50%, transparent 3px, var(--sb-bub) 3.6px, transparent 4.6px) 8vw 100% / 40px 40px no-repeat,
+  radial-gradient(circle at 50% 50%, transparent 5px, var(--sb-bub) 5.6px, transparent 6.8px) 23vw 80% / 40px 40px no-repeat,
+  radial-gradient(circle at 50% 50%, transparent 2px, var(--sb-bub) 2.6px, transparent 3.4px) 47vw 92% / 40px 40px no-repeat,
+  radial-gradient(circle at 50% 50%, transparent 4px, var(--sb-bub) 4.6px, transparent 5.6px) 71vw 70% / 40px 40px no-repeat,
+  radial-gradient(circle at 50% 50%, transparent 3px, var(--sb-bub) 3.6px, transparent 4.6px) 88vw 96% / 40px 40px no-repeat,
+  radial-gradient(circle at 50% 50%, transparent 6px, var(--sb-bub) 6.6px, transparent 7.8px) 62vw 100% / 40px 40px no-repeat;
+  animation: sb-rise 22s linear infinite; }
+@keyframes sb-rise { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(-105vh); opacity: 0; } }
+
+/* section "band" (sobekan): halftone pojok + garis diagonal + sorot cahaya, warna diambil dari teks section */
+.torn { position: relative; isolation: isolate; }
+.torn::before, .torn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.torn::before { background: radial-gradient(circle, color-mix(in srgb, var(--fg) 16%, transparent) 1.4px, transparent 1.9px) 0 0 / 14px 14px; -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 34%), linear-gradient(20deg, #000 0%, transparent 22%); mask-image: linear-gradient(200deg, #000 0%, transparent 34%), linear-gradient(20deg, #000 0%, transparent 22%); }
+.torn::after { background:
+  linear-gradient(115deg, transparent 0 58%, color-mix(in srgb, var(--rt) 13%, transparent) 58% 61%, transparent 61% 63%, color-mix(in srgb, var(--rt) 8%, transparent) 63% 64%, transparent 64%),
+  repeating-linear-gradient(115deg, transparent 0 58px, color-mix(in srgb, var(--fg) 5%, transparent) 58px 60px),
+  radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--rt) 16%, transparent), transparent 70%); }
+
+html.rm .site-bg > i { animation: none !important; }
+html.rm .sb-bub { display: none; }
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
   background: var(--bg);
 }
 body {
-  background: var(--bg);
+  background: transparent; /* latar = .site-bg (dekor) di atas warna html */
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
 }
@@ -1695,7 +1748,9 @@ html.intro .intro-ov.is-menu { background: transparent; }
   .tm-hud { left: auto; right: 1rem; top: 3.6rem; min-width: 0; }
   .tm-hud b { font-size: 1.05rem; }
   .tm-menu { left: 12%; top: 52%; bottom: auto; transform: translateY(-50%) rotate(-9deg); }
-  .tm li { font-size: clamp(1.55rem, min(9.5vw, 6.4vh), 3rem); }
+  /* HP: baris diberi jarak (di desktop sengaja rapat ala P3R; di layar sempit huruf saling bertabrakan) */
+  .tm-menu { top: 50%; }
+  .tm li { font-size: clamp(1.5rem, min(9vw, 5.6vh), 3rem); line-height: 1; padding: .2em 0; }
   .tm-item { margin-left: calc(var(--zig) * .55em); }
   .tm-help { right: 1rem; bottom: 1rem; width: 62vw; min-height: 5rem; }
   .tm-help b { font-size: 1.05rem; }

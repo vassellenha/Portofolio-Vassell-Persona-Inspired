@@ -2,7 +2,11 @@
 // Calling Card Generator: render <canvas> native -> unduh PNG / share (Web Share API bila tersedia).
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../../lib/sfx";
-import { useX } from "../../lib/useLang";
+import { useX, useLang } from "../../lib/useLang";
+
+// teks bawaan per bahasa; pesan default ikut berganti selama pengunjung belum mengetiknya sendiri
+const HEAD = { id: "PESAN UNTUKMU", en: "A MESSAGE FOR YOU" };
+const DEF_MSG = { id: "Terima kasih sudah berkunjung", en: "Thanks for stopping by" };
 
 const W = 1000;
 const H = 560;
@@ -53,7 +57,7 @@ function wrap(ctx, text, maxW, size) {
   return lines.slice(0, 4);
 }
 
-function draw(canvas, name, msg) {
+function draw(canvas, name, msg, head = HEAD.id) {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#050a15";
@@ -63,7 +67,11 @@ function draw(canvas, name, msg) {
   poly(ctx, [[W * 0.84, H * 0.08], [W * 0.96, H * 0.02], [W * 0.92, H * 0.3]], "#ecf3fe");
 
   let y = 50;
-  y += slash(ctx, "PESAN UNTUKMU", 56, y, 54, "#ecf3fe", "#050a15", -1.5) + 16;
+  // judul diukur dulu: kecilkan bila terlalu lebar untuk kanvas (EN lebih panjang dari ID)
+  let hs = 54;
+  ctx.font = FONT(hs);
+  while (hs > 36 && ctx.measureText(head).width + hs * 0.7 > W * 0.8) ctx.font = FONT(--hs);
+  y += slash(ctx, head, 56, y, hs, "#ecf3fe", "#050a15", -1.5) + 16 + (54 - hs) * 1.3;
   y += slash(ctx, `TO: ${(name || "???").toUpperCase().slice(0, 24)}`, 70, y, 38, "#004dd1", "#ecf3fe", 1) + 22;
 
   const lines = wrap(ctx, (msg || "Your heart will be mine.").toUpperCase(), 640, 34);
@@ -75,15 +83,19 @@ function draw(canvas, name, msg) {
 
 export default function CallingCard() {
   const x = useX();
+  const lang = useLang();
   const canvasRef = useRef(null);
   const [name, setName] = useState("Vassell");
-  const [msg, setMsg] = useState("Terima kasih sudah berkunjung");
+  // null = pengunjung belum mengetik: pakai pesan bawaan bahasa aktif (ikut berganti saat bahasa diganti)
+  const [custom, setMsg] = useState(null);
+  const msg = custom ?? DEF_MSG[lang] ?? DEF_MSG.id;
   const [note, setNote] = useState("");
   const [canShare] = useState(() => typeof navigator !== "undefined" && typeof navigator.share === "function");
 
+  // kanvas statis: digambar ulang saat isi / bahasa berubah (tidak ada animasi yang terulang)
   useEffect(() => {
-    if (canvasRef.current) draw(canvasRef.current, name, msg);
-  }, [name, msg]);
+    if (canvasRef.current) draw(canvasRef.current, name, msg, HEAD[lang] || HEAD.id);
+  }, [name, msg, lang]);
 
   function toBlob() {
     return new Promise((res) => canvasRef.current.toBlob(res, "image/png"));

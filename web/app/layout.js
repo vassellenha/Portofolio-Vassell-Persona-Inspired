@@ -106,7 +106,17 @@ export default async function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-bg font-sans text-fg antialiased">
+      <body className="min-h-screen font-sans text-fg antialiased">
+        {/* latar dekoratif global ala P3R "Dark Hour" bawah laut: tetap di belakang semua halaman, ikut tema */}
+        <div className="site-bg" aria-hidden="true">
+          <i className="sb-glow sb-a" />
+          <i className="sb-glow sb-b" />
+          <i className="sb-shaft" />
+          <i className="sb-lines" />
+          <i className="sb-dots" />
+          <i className="sb-moon" />
+          <i className="sb-bub" />
+        </div>
         <a
           href="#main"
           className="absolute left-2 top-2 z-[60] -translate-y-20 bg-red px-4 py-2 font-black uppercase text-[#ecf3fe] focus:translate-y-0"
