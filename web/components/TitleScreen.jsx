@@ -267,9 +267,12 @@ export default function TitleScreen({ onChoose, start = "title" }) {
       <Logo className="ts-logo-a" title="VEA" />
       {/* Environment B: start menu di dalam kelas */}
       <nav className="ts-menu" aria-label="Start menu" aria-hidden={!menuOn}>
+        {/* logo dimiringkan 3D seperti papan nama di dinding kelas (P3R); .ts-brand mengatur masuk/keluar */}
         <div className="ts-brand">
-          <Logo className="ts-logo-b" title="VEA" />
-          <span>Vassell PORTOFOLIO</span>
+          <div className="ts-brand-3d">
+            <Logo className="ts-logo-b" title="VEA" />
+            <span>Vassell PORTOFOLIO</span>
+          </div>
         </div>
         <ul role="menu" style={{ "--act": act }}>
           <i className="ts-bar" aria-hidden="true" />
