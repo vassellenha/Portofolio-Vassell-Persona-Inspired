@@ -7,7 +7,9 @@
     "en": {
       "role": "Thesis Advisor",
       "quote": "[EDIT] Write the real testimonial from the thesis advisor here."
-    }
+    },
+    "arcana": "Hierophant",
+    "arcanaNo": "V"
   },
   {
     "name": "[EDIT] Nama Supervisor Lapangan",
@@ -17,7 +19,9 @@
     "en": {
       "role": "Supervisor — IT Bureau, Adhi Karya",
       "quote": "[EDIT] Write the real testimonial from the field supervisor here."
-    }
+    },
+    "arcana": "Emperor",
+    "arcanaNo": "IV"
   },
   {
     "name": "[EDIT] Nama Mentor",
@@ -27,7 +31,9 @@
     "en": {
       "role": "Mentor",
       "quote": "[EDIT] Write the real testimonial from the mentor here."
-    }
+    },
+    "arcana": "Priestess",
+    "arcanaNo": "II"
   },
   {
     "name": "[EDIT] Nama Rekan Tim",
@@ -37,6 +43,8 @@
     "en": {
       "role": "Teammate, AMANIN / Pharvia",
       "quote": "[EDIT] Write the real testimonial from the teammate here."
-    }
+    },
+    "arcana": "Chariot",
+    "arcanaNo": "VII"
   }
 ]

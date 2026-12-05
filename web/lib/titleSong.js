@@ -3,7 +3,7 @@
 // - stop(): memudar lalu berhenti (dipakai saat Opening diputar atau intro selesai).
 // - handoff(): dipindah ke elemen audio bersama (lib/bgm) di posisi yang sama, supaya Jukebox meneruskannya
 //   setelah pengunjung masuk ke portofolio (Resume / pilih section).
-import { sharedAudio } from "./bgm";
+import { sharedAudio, fadeOutShared } from "./bgm";
 import { playSfx } from "./sfx";
 
 export const TITLE_SONG = "/music/title-screen.mp3";
@@ -25,6 +25,8 @@ export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
     if (pf && pf.v === 2 && typeof pf.vol === "number") vol = Math.min(0.6, pf.vol * 1.4);
     if (sessionStorage.getItem("p5:bgm-off") === "1") vol = 0;
   } catch {}
+  // kembali dari portofolio: lagu Jukebox (mis. Color Your Night) memudar, lagu judul naik (crossfade)
+  fadeOutShared(1000);
   const a = new Audio(TITLE_SONG);
   a.loop = true;
   a.preload = "auto";
@@ -60,11 +62,11 @@ export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
   EV.forEach((e) => window.addEventListener(e, tryPlay, true));
   tryPlay();
 
-  const stop = () => {
+  const stop = (ms = 450) => {
     if (stopped || handed) return;
     stopped = true;
     off();
-    fadeTo(0, 450);
+    fadeTo(0, ms);
   };
   const handoff = () => {
     if (stopped || a.paused || !a.volume) return stop();

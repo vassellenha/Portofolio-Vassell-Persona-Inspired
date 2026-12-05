@@ -1,7 +1,7 @@
 "use client";
-// Mission Logs: lini masa pengalaman dengan lintasan berkelok. Sebuah van misi melaju di lintasan
+// Mission Logs: lini masa pengalaman dengan lintasan berkelok. Sebuah bulan melaju di lintasan
 // mengikuti scroll; tiap kali melewati pos, log di pos itu terbuka. Progres hanya maju — setelah
-// van tiba di tujuan semua log tetap terlihat. Refresh halaman = van kembali ke garis start.
+// bulan tiba di tujuan (purnama) semua log tetap terlihat. Fase bulan bertambah tiap pos. Refresh halaman = van kembali ke garis start.
 // Tanpa JS / prefers-reduced-motion: semua log langsung terlihat.
 import { useEffect, useRef, useState } from "react";
 import Slash from "./Slash";
@@ -13,26 +13,22 @@ import T, { L, ax } from "./T";
 const XP_ICON = { internship: IconBriefcase, competition: IconStar, photo: IconCamera, org: IconUsers, academic: IconCap };
 const XP_KIND = ["internship", "competition", "photo", "org", "academic"];
 
-// Van orisinal (tampak samping, menghadap kanan)
-const Van = () => (
-  <svg viewBox="0 0 84 52" width="84" height="52" aria-hidden="true" focusable="false">
-    <g stroke="#ecf3fe" strokeWidth="2.5" strokeLinejoin="round">
-      <path d="M4 38V14c0-3 2-5 5-5h42c3 0 5 1 7 4l8 11 10 3c3 1 4 3 4 6v5H4z" fill="#004dd1" />
-      <path d="M48 14h4l8 11H48z" fill="#04070f" />
-      <path d="M10 14h14v9H10zM28 14h14v9H28z" fill="#04070f" />
-    </g>
-    <path d="M4 30h76" stroke="#04070f" strokeWidth="4" />
-    <path d="M74 31h5v4h-5z" fill="#05d5ff" />
-    <g fill="#04070f" stroke="#ecf3fe" strokeWidth="2.5">
-      <circle className="ml-wheel" cx="22" cy="40" r="8" />
-      <circle className="ml-wheel" cx="62" cy="40" r="8" />
-    </g>
-    <g fill="#ecf3fe">
-      <circle cx="22" cy="40" r="2.5" />
-      <circle cx="62" cy="40" r="2.5" />
-    </g>
-  </svg>
-);
+// Penanda lintasan: bulan yang berganti fase tiap pos (tanpa bulan -> bulan penuh), tema Dark Hour P3R.
+// f = bagian yang terang (0..1), sisi terang di kanan (bulan muda / waxing).
+const Moon = ({ f }) => {
+  const c = 26;
+  const r = 20;
+  const rx = Math.abs(1 - 2 * f) * r;
+  const lit = f <= 0.001 ? null : f >= 0.999 ? `M${c} ${c - r}A${r} ${r} 0 1 1 ${c} ${c + r}A${r} ${r} 0 1 1 ${c} ${c - r}Z` : `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx.toFixed(2)} ${r} 0 0 ${f > 0.5 ? 1 : 0} ${c} ${c - r}Z`;
+  return (
+    <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" focusable="false" className={f >= 0.999 ? "is-full" : ""}>
+      <circle cx={c} cy={c} r={r + 4} className="ml-moon-halo" />
+      <circle cx={c} cy={c} r={r} fill="#0a1640" stroke="#9fdcff" strokeWidth="1.6" />
+      {lit && <path d={lit} className="ml-moon-lit" />}
+      <circle cx={c} cy={c} r={r} fill="none" stroke="#eaf6ff" strokeOpacity=".55" strokeWidth="1.2" />
+    </svg>
+  );
+};
 
 export default function MissionLogs({ items }) {
   const n = items.length;
@@ -59,7 +55,6 @@ export default function MissionLogs({ items }) {
     let target = 0;
     let opened = -1;
     let done = false;
-    let face = 1;
     let raf = 0;
     let last = 0;
     let visible = false;
@@ -121,14 +116,9 @@ export default function MissionLogs({ items }) {
     function place() {
       if (!G.ready) return;
       const p = road.getPointAtLength(cur);
-      const q = road.getPointAtLength(Math.min(G.total, cur + 6));
-      const dx = q.x - p.x;
-      if (Math.abs(dx) > 0.25) face = dx > 0 ? 1 : -1;
-      const tilt = Math.max(-16, Math.min(16, (q.y - p.y) * 2.2)) * face;
       const van = vanRef.current;
       if (van) {
         van.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-        van.firstElementChild.style.transform = `translate(-50%, -78%) scaleX(${face}) rotate(${tilt.toFixed(1)}deg)`;
       }
       if (doneRef.current) doneRef.current.style.strokeDashoffset = `${G.total - cur}`;
     }
@@ -234,7 +224,7 @@ export default function MissionLogs({ items }) {
           </span>
           <span ref={vanRef} className="ml-van">
             <span className="ml-van-in">
-              <Van />
+              <Moon f={arrived || !armed ? 1 : Math.max(0, shown + 1) / Math.max(1, n)} />
             </span>
           </span>
         </li>

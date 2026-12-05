@@ -16,9 +16,10 @@ import { useEffect, useRef, useState } from "react";
 import TT from "./T";
 import TitleScreen from "./TitleScreen";
 import { useRouter } from "next/navigation";
-import { irisTransition, navTo, sectionHref } from "../lib/sections";
+import { navTo, sectionHref } from "../lib/sections";
 import { flushSync } from "react-dom";
-import { sharedAudio, samePath } from "../lib/bgm";
+import { sharedAudio, samePath, playPortfolioSong } from "../lib/bgm";
+import { loadingWipe } from "../lib/loadWipe";
 import { isSfxOn, sfxOutput } from "../lib/sfx";
 
 const TAU = Math.PI * 2;
@@ -2786,14 +2787,15 @@ export default function Intro({ cue = null, theme = null }) {
       setTimeout(() => setMenu(false), 700);
       return;
     }
-    // Resume / section lain: tanpa opening, langsung ke tujuan lewat transisi iris dari item yang dipilih
+    // Enter Portfolio: layar loading ala P3R, lalu lagu berganti ke Color Your Night (crossfade)
     ctl.current?.leave?.();
-    irisTransition(async () => {
+    loadingWipe(async () => {
       flushSync(() => setMenu(false));
       endIntro();
       window.dispatchEvent(new Event("p3:intro-end"));
+      playPortfolioSong(1400);
       await navTo(router, sectionHref(href));
-    }, pt);
+    });
   };
 
   return (

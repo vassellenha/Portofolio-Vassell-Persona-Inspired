@@ -198,7 +198,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
     set("leaving");
     playSfx("click");
     if (href === "#opening") (song.current?.stop(), setFade(true));
-    else song.current?.handoff();
+    else song.current?.stop(1100); // lagu judul memudar; sesudah loading Color Your Night naik (crossfade, Intro.jsx)
     const r = btns.current[i]?.getBoundingClientRect();
     const pt = r ? { x: r.left + r.width * 0.25, y: r.top + r.height / 2 } : undefined;
     setTimeout(() => onChoose(href, pt), 160);
@@ -274,6 +274,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
         className={`ts-mute${musicOff ? " is-off" : ""}`}
         aria-pressed={!musicOff}
         aria-label={t("ts.music.aria")}
+        title={t("ts.music.aria")}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
           const next = !musicOff;
@@ -288,9 +289,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
           <circle cx="17" cy="16" r="3" />
           {musicOff ? <path className="x" d="M2 2l20 20" /> : null}
         </svg>
-        <span>
-          <T k="ts.music" /> {musicOff ? "OFF" : "ON"}
-        </span>
+
       </button>
       {/* Environment B: start menu di dalam kelas */}
       <nav className="ts-menu" aria-label="Start menu" aria-hidden={!menuOn}>

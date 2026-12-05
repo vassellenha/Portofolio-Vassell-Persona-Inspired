@@ -1,5 +1,5 @@
 import Slash from "./Slash";
-import TarotCard, { BurnDefs } from "./TarotCard";
+import SocialLink from "./SocialLink";
 import SocialStats from "./SocialStats";
 import MissionLogs from "./MissionLogs";
 import PlaygroundLoader from "./PlaygroundLoader";
@@ -453,14 +453,7 @@ export function Confidant({ confidants }) {
       <SectionTitle n={4} id="references-title" kicker={<T k="rf.kicker" />}>
         <T k="rf.title" />
       </SectionTitle>
-      <BurnDefs />
-      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-        {confidants.map((c, ci) => (
-          <li key={c.name} className={ci % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"}>
-            <TarotCard id={`ref-${ci}`} index={ci} role={c.role} name={c.name} quote={c.quote} en={c.en} />
-          </li>
-        ))}
-      </ul>
+      <SocialLink confidants={confidants} />
     </section>
   );
 }

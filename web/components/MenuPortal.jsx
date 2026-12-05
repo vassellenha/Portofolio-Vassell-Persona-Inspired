@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { irisTransition, navTo, sectionHref } from "../lib/sections";
 import { flushSync } from "react-dom";
+import { loadingWipe } from "../lib/loadWipe";
 
 const TitleMenu = dynamic(() => import("./TitleMenu"), { ssr: false });
 
@@ -18,12 +19,11 @@ export default function MenuPortal() {
   const [key, setKey] = useState(0);
   const closing = useRef(false);
   // tutup dengan transisi iris dari tengah layar (atau titik tombol); tanpa View Transitions / Motion Reduced = langsung
-  const animClose = useRef(null);
-  animClose.current = (pt) => {
+  const animClose = useRef((pt) => {
     if (closing.current) return;
     closing.current = true;
     irisTransition(() => flushSync(() => setOpen(false)), pt);
-  };
+  });
 
   useEffect(() => {
     const onOpen = () => {
@@ -56,9 +56,12 @@ export default function MenuPortal() {
   const close = () => setOpen(false);
   const choose = (href, pt) => {
     if (href === "#title") {
-      close();
-      window.dispatchEvent(new Event("p3:quit-title"));
-      return;
+      // Return to Title: layar loading ala P3R (cepat), layar judul dipasang di balik tirai
+      closing.current = true;
+      return loadingWipe(() => {
+        flushSync(close);
+        window.dispatchEvent(new Event("p3:quit-title"));
+      });
     }
     return irisTransition(async () => {
       flushSync(close);

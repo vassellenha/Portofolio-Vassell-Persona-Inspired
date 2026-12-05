@@ -10,7 +10,7 @@
 [![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 [![Render](https://img.shields.io/badge/Render-API-DC0000?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
 
-**6 proyek · 2 selesai · 2 lagu di Jukebox · tanpa database**
+**6 proyek · 2 selesai · 3 lagu di Jukebox · tanpa database**
 
 </div>
 
@@ -83,7 +83,8 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 | # | Track | Durasi |
 |---|---|---|
 | 01 | Because I Will Protect You (Title Screen) - ATLUS Sound Team (Persona 3 Reload) | 3:25 |
-| 02 | Full Moon Full Life - ATLUS Sound Team (Persona 3 Reload) | 4:49 |
+| 02 | Color Your Night - ATLUS Sound Team (Persona 3 Reload) | 3:44 |
+| 03 | Full Moon Full Life - ATLUS Sound Team (Persona 3 Reload) | 4:49 |
 
 <img src="assets/divider.svg" width="100%" alt=""/>
 
