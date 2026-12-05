@@ -1,7 +1,7 @@
 "use client";
 // Mission Logs: lini masa pengalaman dengan lintasan berkelok. Sebuah bulan melaju di lintasan
-// mengikuti scroll; tiap kali melewati pos, log di pos itu terbuka. Progres hanya maju — setelah
-// bulan tiba di tujuan (purnama) semua log tetap terlihat. Fase bulan bertambah tiap pos. Refresh halaman = van kembali ke garis start.
+// mengikuti scroll (bukan jalan aspal: garis cahaya bulan ala layar kalender P3R); tiap kali melewati pos, log terbuka. Progres hanya maju — setelah
+// bulan tiba di tujuan (purnama) semua log tetap terlihat. Fase bulan bertambah tiap pos. Refresh halaman = bulan kembali ke bulan baru.
 // Tanpa JS / prefers-reduced-motion: semua log langsung terlihat.
 import { useEffect, useRef, useState } from "react";
 import Slash from "./Slash";
@@ -13,22 +13,63 @@ import T, { L, ax } from "./T";
 const XP_ICON = { internship: IconBriefcase, competition: IconStar, photo: IconCamera, org: IconUsers, academic: IconCap };
 const XP_KIND = ["internship", "competition", "photo", "org", "academic"];
 
-// Penanda lintasan: bulan yang berganti fase tiap pos (tanpa bulan -> bulan penuh), tema Dark Hour P3R.
-// f = bagian yang terang (0..1), sisi terang di kanan (bulan muda / waxing).
-const Moon = ({ f }) => {
-  const c = 26;
-  const r = 20;
+// Bulan Dark Hour (desain sendiri): fase dihitung dari f = bagian yang terang (0 = bulan baru, 1 = purnama),
+// sisi terang di kanan (waxing). litPath dipakai juga untuk mengubah fase langsung lewat DOM saat bulan bergerak.
+export function litPath(f, c = 50, r = 40) {
+  if (f <= 0.002) return "";
+  if (f >= 0.998) return `M${c} ${c - r}A${r} ${r} 0 1 1 ${c} ${c + r}A${r} ${r} 0 1 1 ${c} ${c - r}Z`;
   const rx = Math.abs(1 - 2 * f) * r;
-  const lit = f <= 0.001 ? null : f >= 0.999 ? `M${c} ${c - r}A${r} ${r} 0 1 1 ${c} ${c + r}A${r} ${r} 0 1 1 ${c} ${c - r}Z` : `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx.toFixed(2)} ${r} 0 0 ${f > 0.5 ? 1 : 0} ${c} ${c - r}Z`;
-  return (
-    <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" focusable="false" className={f >= 0.999 ? "is-full" : ""}>
-      <circle cx={c} cy={c} r={r + 4} className="ml-moon-halo" />
-      <circle cx={c} cy={c} r={r} fill="#0a1640" stroke="#9fdcff" strokeWidth="1.6" />
-      {lit && <path d={lit} className="ml-moon-lit" />}
-      <circle cx={c} cy={c} r={r} fill="none" stroke="#eaf6ff" strokeOpacity=".55" strokeWidth="1.2" />
-    </svg>
-  );
-};
+  return `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx.toFixed(2)} ${r} 0 0 ${f > 0.5 ? 1 : 0} ${c} ${c - r}Z`;
+}
+const CRATERS = [[38, 34, 7], [60, 30, 4.5], [64, 54, 9], [42, 62, 5.5], [54, 72, 4], [30, 50, 3.5], [72, 40, 3]];
+
+// Bulan kecil untuk pos tiap log (seperti ikon fase bulan di kalender P3R)
+export const MoonDot = ({ f, size = 26 }) => (
+  <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false" className="ml-dot">
+    <circle cx="50" cy="50" r="40" className="ml-dot-dark" />
+    {f > 0.002 && <path d={litPath(f)} className="ml-dot-lit" />}
+    <circle cx="50" cy="50" r="40" fill="none" className="ml-dot-rim" />
+  </svg>
+);
+
+// Bulan besar yang menempuh lintasan: cakram gelap + permukaan terang bertekstur yang dimask oleh fase,
+// halo yang makin kuat mendekati purnama, dan cincin jam berangka Romawi yang berputar pelan.
+const BigMoon = ({ litRef, f }) => (
+  <svg viewBox="-20 -20 140 140" width="92" height="92" aria-hidden="true" focusable="false" className="ml-moon">
+    <defs>
+      <radialGradient id="mlHalo">
+        <stop offset="45%" stopColor="#bfe6ff" stopOpacity=".55" />
+        <stop offset="100%" stopColor="#5fb0ff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="mlSurf" cx="38%" cy="34%" r="75%">
+        <stop offset="0%" stopColor="#fffdf0" />
+        <stop offset="55%" stopColor="#f1ebcf" />
+        <stop offset="100%" stopColor="#c9c3a6" />
+      </radialGradient>
+      <clipPath id="mlPhase">
+        <path ref={litRef} d={litPath(f)} />
+      </clipPath>
+    </defs>
+    <circle cx="50" cy="50" r="68" fill="url(#mlHalo)" className="ml-moon-halo" />
+    <g className="ml-moon-ring">
+      <circle cx="50" cy="50" r="52" fill="none" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d="M50 -1v6" transform={`rotate(${i * 30} 50 50)`} className={i % 3 ? "" : "is-major"} />
+      ))}
+    </g>
+    <circle cx="50" cy="50" r="40" className="ml-moon-dark" />
+    {CRATERS.map(([x, y, r], i) => (
+      <circle key={`d${i}`} cx={x} cy={y} r={r} className="ml-moon-crd" />
+    ))}
+    <g clipPath="url(#mlPhase)">
+      <circle cx="50" cy="50" r="40" fill="url(#mlSurf)" />
+      {CRATERS.map(([x, y, r], i) => (
+        <circle key={`l${i}`} cx={x} cy={y} r={r} className="ml-moon-crl" />
+      ))}
+    </g>
+    <circle cx="50" cy="50" r="40" fill="none" className="ml-moon-rim" />
+  </svg>
+);
 
 export default function MissionLogs({ items }) {
   const n = items.length;
@@ -39,6 +80,7 @@ export default function MissionLogs({ items }) {
   const vanRef = useRef(null);
   const startRef = useRef(null);
   const endRef = useRef(null);
+  const litRef = useRef(null);
   const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(-1); // indeks log terakhir yang sudah terbuka
   const [arrived, setArrived] = useState(false);
@@ -108,6 +150,7 @@ export default function MissionLogs({ items }) {
       cur = keep * G.total;
       target = Math.max(target, cur);
       if (doneRef.current) doneRef.current.style.strokeDasharray = `${G.total} ${G.total}`;
+      if (dashRef.current) dashRef.current.style.strokeDasharray = `${G.total} ${G.total}`;
       if (startRef.current) startRef.current.style.transform = `translate(${S[0]}px, ${S[1]}px)`;
       if (endRef.current) endRef.current.style.transform = `translate(${E[0]}px, ${E[1]}px)`;
       place();
@@ -121,6 +164,11 @@ export default function MissionLogs({ items }) {
         van.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       }
       if (doneRef.current) doneRef.current.style.strokeDashoffset = `${G.total - cur}`;
+      if (dashRef.current) dashRef.current.style.strokeDashoffset = `${G.total - cur}`;
+      // fase bulan mengikuti jarak tempuh secara mulus: bulan baru di start -> purnama di tujuan
+      const f = Math.max(0, Math.min(1, cur / G.total));
+      litRef.current?.setAttribute("d", litPath(f));
+      van?.style.setProperty("--f", f.toFixed(3));
     }
 
     function tick(now) {
@@ -211,12 +259,13 @@ export default function MissionLogs({ items }) {
       <ol ref={listRef} className={`wx ${armed ? "is-armed" : ""} ${arrived ? "is-done" : ""}`} {...ax("Mission logs, terbaru di atas", "Mission logs, newest first")}>
         <li className="ml-layer" aria-hidden="true" role="presentation">
           <svg className="ml-road" preserveAspectRatio="none" focusable="false">
-            <path ref={roadRef} className="ml-asphalt" fill="none" />
+            <path ref={roadRef} className="ml-trail" fill="none" />
+            <path ref={dashRef} className="ml-glow" fill="none" />
             <path ref={doneRef} className="ml-done" fill="none" />
-            <path ref={dashRef} className="ml-dash" fill="none" />
           </svg>
           <span ref={startRef} className="ml-pin ml-start">
-            <b>Start</b>
+            <MoonDot f={0} size={30} />
+            <b>New Moon</b>
           </span>
           <span ref={endRef} className="ml-pin ml-goal">
             <i />
@@ -224,7 +273,7 @@ export default function MissionLogs({ items }) {
           </span>
           <span ref={vanRef} className="ml-van">
             <span className="ml-van-in">
-              <Moon f={arrived || !armed ? 1 : Math.max(0, shown + 1) / Math.max(1, n)} />
+              <BigMoon litRef={litRef} f={armed ? 0 : 1} />
             </span>
           </span>
         </li>
@@ -237,6 +286,9 @@ export default function MissionLogs({ items }) {
             <li key={i} className={`wx-row ${i % 2 ? "is-alt" : ""} ${on ? "is-shown" : ""}`}>
               <div className="wx-date" aria-hidden="true">
                 <span className="wx-yr">{e.year}</span>
+                <span className="wx-moon">
+                  <MoonDot f={(i + 1) / n} size={30} />
+                </span>
                 <span className="wx-no">{no}</span>
               </div>
               <article className="wx-card">

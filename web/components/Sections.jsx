@@ -371,7 +371,7 @@ export function Heists({ heists }) {
             const loot = h.loot ?? [];
             return (
               <li key={h.id ?? h.codename} data-type={h.type} className="pj">
-                <a href={`/projek/${slug}`} data-nav="dagger" className="pj-shot" {...ax(`${DICT.id["pj.openDetail"]} ${h.codename}`, `${DICT.en["pj.openDetail"]} ${h.codename}`)}>
+                <a href={`/projek/${slug}`} data-nav="tide" data-title={h.codename} className="pj-shot" {...ax(`${DICT.id["pj.openDetail"]} ${h.codename}`, `${DICT.en["pj.openDetail"]} ${h.codename}`)}>
                   <span className="pj-frame">
                     <span className="pj-img">
                       {h.image ? (
@@ -394,7 +394,7 @@ export function Heists({ heists }) {
 
                 <div className="pj-body">
                   <h3>
-                    <a href={`/projek/${slug}`} data-nav="dagger" className="pj-title">
+                    <a href={`/projek/${slug}`} data-nav="tide" data-title={h.codename} className="pj-title">
                       {h.codename}
                     </a>
                   </h3>
@@ -423,7 +423,7 @@ export function Heists({ heists }) {
                     )}
                   </ul>
                   <p className="mt-5 flex flex-wrap items-center gap-3">
-                    <a href={`/projek/${slug}`} data-nav="dagger" className="pj-btn is-main">
+                    <a href={`/projek/${slug}`} data-nav="tide" data-title={h.codename} className="pj-btn is-main">
                       <span>
                         <IconImage width={14} height={14} /> <T k="pj.detail" />
                       </span>

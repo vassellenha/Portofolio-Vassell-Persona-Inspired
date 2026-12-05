@@ -2,7 +2,7 @@ import { getSiteData } from "../../lib/api";
 import { Confidant } from "../../components/Sections";
 
 export const revalidate = 60;
-export const metadata = { title: "Referensi", description: "Testimoni relasi profesional Vassell Enha Atthayya.", alternates: { canonical: "/referensi" } };
+export const metadata = { title: "Referensi", description: "Social Link Vassell Enha Atthayya: teman seperjuangan dan portofolio mereka.", alternates: { canonical: "/referensi" } };
 
 export default async function Page() {
   const { confidants } = await getSiteData();

@@ -22,6 +22,12 @@ const EMB = {
       <path d="M60 50h18M69 41v18" {...S} strokeWidth="4" />
     </g>
   ),
+  Magician: (
+    <g>
+      <path d="M26 50c8-14 16-14 24 0s16 14 24 0c-8-14-16-14-24 0s-16 14-24 0z" fill="#f7efc8" stroke="#1a1060" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M50 18v10M50 72v10" {...S} strokeWidth="5" />
+    </g>
+  ),
   Chariot: (
     <g>
       <circle cx="50" cy="50" r="24" fill="#f7efc8" stroke="#1a1060" strokeWidth="3.5" />

@@ -1,6 +1,7 @@
 "use client";
 // Transisi antarhalaman (tanpa reload, jadi musik tetap jalan):
-//  - a[data-nav="dagger"] : belati menancap di titik klik, tinta merah menyebar menutup layar, lalu pindah halaman.
+//  - a[data-nav="tide"]   : (proyek) riak air dari titik klik, gelembung naik, lalu pita biru diagonal ala layar
+//                           pergantian hari P3R menyapu layar membawa nama proyek; laut malam menutup, lalu pindah halaman.
 //  - a[data-nav="wipe"]   : transisi iris ala menu P3R (layar baru terbuka dari lingkaran di titik klik),
 //                           langsung ke anchor tujuan tanpa gulir. Lihat irisTransition di lib/sections.js.
 // Setelah halaman baru siap, penutup disapu keluar. Elemen dibuat langsung di DOM (bukan state React).
@@ -108,7 +109,7 @@ export default function NavFx() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       e.preventDefault();
-      if (a.dataset.nav !== "dagger") {
+      if (a.dataset.nav !== "tide") {
         const r = a.getBoundingClientRect();
         irisTransition(() => navTo(router, a.href), { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 });
         return;
@@ -131,6 +132,27 @@ export default function NavFx() {
       document.body.appendChild(el);
       s.el = el;
 
+      if (kind === "tide") {
+        const esc = (t) => String(t || "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+        const title = esc(a.dataset.title);
+        const bubbles = Array.from({ length: 14 }, (_, i) => {
+          const bx = ((i * 73 + x) % 100).toFixed(1);
+          const sz = 6 + ((i * 37) % 18);
+          return `<u style="left:${bx}%;width:${sz}px;height:${sz}px;animation-delay:${(i % 7) * 45}ms;animation-duration:${620 + ((i * 53) % 380)}ms"></u>`;
+        }).join("");
+        el.insertAdjacentHTML(
+          "beforeend",
+          `<span class="nf-ring"></span><span class="nf-ring is-2"></span><span class="nf-ring is-3"></span>` +
+            `<span class="nf-bub">${bubbles}</span>` +
+            `<span class="nf-band"><span class="nf-band-in"><small>Project</small><b>${title}</b></span></span>`
+        );
+        const card = a.closest(".pj");
+        card?.classList.add("pj-hit");
+        setTimeout(() => card?.classList.remove("pj-hit"), 420);
+        playSfx("open");
+        go(a.href, 760);
+        return;
+      }
       if (kind === "dagger") {
         const D = Math.hypot(innerWidth, innerHeight);
         el.insertAdjacentHTML("beforeend", blob((x * 31 + y * 17) | 1) + `<span class="nf-blade">${DAGGER}</span>`);

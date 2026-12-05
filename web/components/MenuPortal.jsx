@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { irisTransition, navTo, sectionHref } from "../lib/sections";
 import { flushSync } from "react-dom";
 import { loadingWipe } from "../lib/loadWipe";
+import { setMenuMuffle } from "../lib/muffle";
 
 const TitleMenu = dynamic(() => import("./TitleMenu"), { ssr: false });
 
@@ -41,6 +42,13 @@ export default function MenuPortal() {
       window.removeEventListener("p3:close-menu", onClose);
     };
   }, []);
+
+  // musik apa pun yang sedang diputar terdengar "di bawah air" selama menu terbuka
+  useEffect(() => {
+    if (!open) return;
+    setMenuMuffle(true);
+    return () => setMenuMuffle(false);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

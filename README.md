@@ -71,10 +71,10 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 
 | Peran | Nama |
 |---|---|
-| **Dosen Pembimbing** | [EDIT] Nama Dosen Pembimbing |
-| **Supervisor - Biro TI Adhi Karya** | [EDIT] Nama Supervisor Lapangan |
-| **Mentor** | [EDIT] Nama Mentor |
-| **Rekan Tim AMANIN / Pharvia** | [EDIT] Nama Rekan Tim |
+| **Teman · [EDIT] Peran** | [EDIT] Nama Teman 1 |
+| **Teman · [EDIT] Peran** | [EDIT] Nama Teman 2 |
+| **Teman · [EDIT] Peran** | [EDIT] Nama Teman 3 |
+| **Teman · [EDIT] Peran** | [EDIT] Nama Teman 4 |
 
 </details>
 

@@ -1,50 +1,46 @@
 [
   {
-    "name": "[EDIT] Nama Dosen Pembimbing",
-    "role": "Dosen Pembimbing",
-    "rank": 7,
-    "quote": "[EDIT] Tulis testimoni asli dari dosen pembimbing di sini.",
-    "en": {
-      "role": "Thesis Advisor",
-      "quote": "[EDIT] Write the real testimonial from the thesis advisor here."
-    },
-    "arcana": "Hierophant",
-    "arcanaNo": "V"
-  },
-  {
-    "name": "[EDIT] Nama Supervisor Lapangan",
-    "role": "Supervisor — Biro TI Adhi Karya",
+    "name": "[EDIT] Nama Teman 1",
+    "role": "Teman · [EDIT] Peran",
     "rank": 8,
-    "quote": "[EDIT] Tulis testimoni asli dari supervisor lapangan di sini.",
+    "link": "",
+    "arcana": "Magician",
+    "arcanaNo": "I",
     "en": {
-      "role": "Supervisor — IT Bureau, Adhi Karya",
-      "quote": "[EDIT] Write the real testimonial from the field supervisor here."
-    },
-    "arcana": "Emperor",
-    "arcanaNo": "IV"
+      "role": "Friend · [EDIT] Role"
+    }
   },
   {
-    "name": "[EDIT] Nama Mentor",
-    "role": "Mentor",
-    "rank": 5,
-    "quote": "[EDIT] Tulis testimoni asli dari mentor di sini.",
-    "en": {
-      "role": "Mentor",
-      "quote": "[EDIT] Write the real testimonial from the mentor here."
-    },
-    "arcana": "Priestess",
-    "arcanaNo": "II"
-  },
-  {
-    "name": "[EDIT] Nama Rekan Tim",
-    "role": "Rekan Tim AMANIN / Pharvia",
-    "rank": 9,
-    "quote": "[EDIT] Tulis testimoni asli dari rekan tim di sini.",
-    "en": {
-      "role": "Teammate, AMANIN / Pharvia",
-      "quote": "[EDIT] Write the real testimonial from the teammate here."
-    },
+    "name": "[EDIT] Nama Teman 2",
+    "role": "Teman · [EDIT] Peran",
+    "rank": 6,
+    "link": "",
     "arcana": "Chariot",
-    "arcanaNo": "VII"
+    "arcanaNo": "VII",
+    "en": {
+      "role": "Friend · [EDIT] Role"
+    }
+  },
+  {
+    "name": "[EDIT] Nama Teman 3",
+    "role": "Teman · [EDIT] Peran",
+    "rank": 7,
+    "link": "",
+    "arcana": "Priestess",
+    "arcanaNo": "II",
+    "en": {
+      "role": "Friend · [EDIT] Role"
+    }
+  },
+  {
+    "name": "[EDIT] Nama Teman 4",
+    "role": "Teman · [EDIT] Peran",
+    "rank": 5,
+    "link": "",
+    "arcana": "Star",
+    "arcanaNo": "XVII",
+    "en": {
+      "role": "Friend · [EDIT] Role"
+    }
   }
 ]

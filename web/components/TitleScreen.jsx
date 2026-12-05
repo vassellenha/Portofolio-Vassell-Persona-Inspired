@@ -12,7 +12,7 @@ import Logo from "./Logo";
 import { playSfx } from "../lib/sfx";
 import { startTitleSong, titleMusicOff } from "../lib/titleSong";
 import T from "./T";
-import LangSwitch from "./LangSwitch";
+import { setLang, getLang } from "../lib/i18n";
 import { useT } from "../lib/useLang";
 import { prefersReduced } from "../lib/prefs";
 
@@ -291,6 +291,27 @@ export default function TitleScreen({ onChoose, start = "title" }) {
         </svg>
 
       </button>
+      {/* bahasa: tombol bulat sejajar tombol musik, klik = ganti ID <-> EN */}
+      <button
+        type="button"
+        className="ts-langbtn"
+        aria-label={t("ts.lang.aria")}
+        title={t("ts.lang.aria")}
+        onPointerDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          setLang(getLang() === "en" ? "id" : "en");
+          playSfx("move");
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z" />
+        </svg>
+        <b className="ts-lb-id">ID</b>
+        <b className="ts-lb-en">EN</b>
+      </button>
       {/* Environment B: start menu di dalam kelas */}
       <nav className="ts-menu" aria-label="Start menu" aria-hidden={!menuOn}>
         {/* logo dimiringkan 3D seperti papan nama di dinding kelas (P3R); .ts-brand mengatur masuk/keluar */}
@@ -330,7 +351,6 @@ export default function TitleScreen({ onChoose, start = "title" }) {
           <p className="ts-hint">
             <kbd>Enter</kbd> <T k="key.select" /> <kbd>Esc</kbd> <T k="key.back" />
           </p>
-          <LangSwitch className="ts-lang" />
         </div>
       </nav>
     </div>
