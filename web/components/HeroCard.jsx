@@ -26,7 +26,7 @@ function Burn() {
   );
 }
 
-// Lidah api biru yang menyala di sekeliling kartu belakang (SVG, tiap lidah berkedip sendiri)
+// Aura pemanggilan (biru-cyan) yang menyala di sekeliling kartu belakang (SVG, tiap lidah berkedip sendiri)
 const FLAMES = (() => {
   const out = [];
   const top = [28, 46, 64, 82, 100, 118, 136, 154, 172];
@@ -44,9 +44,9 @@ function Flames() {
     <svg className="hc-flames" viewBox="0 0 200 310" aria-hidden="true">
       <defs>
         <linearGradient id="hcf-g" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#3d0fb8" />
-          <stop offset=".45" stopColor="#b05cff" />
-          <stop offset=".85" stopColor="#f3e6ff" />
+          <stop offset="0" stopColor="#0a3fd0" />
+          <stop offset=".45" stopColor="#3fb4ff" />
+          <stop offset=".85" stopColor="#eaffff" />
         </linearGradient>
         <path id="hcf-p" d="M-11 0 C-15 -12 -6 -22 -7 -34 C-3 -28 -1 -24 0 -18 C1 -30 6 -38 3 -52 C12 -40 17 -26 12 -12 C13 -6 11 -2 8 0 Z" />
       </defs>
@@ -326,34 +326,39 @@ export default function HeroCard({ name, role }) {
             <span className="hc-aura" aria-hidden="true" />
             <Flames />
             <Burn />
-            <div className="hc-win is-dark">
+            {/* kartu tarot orisinal: bingkai perak berukir, kaca patri kotak-kotak, lambang bulan sabit memeluk jam XII */}
+            <div className="hc-win is-dark hc-tarot">
               <span className="hc-num">Open to work</span>
               <div className="hc-sun">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <defs>
-                    <clipPath id="hcs-r"><rect x="60" y="0" width="60" height="120" /></clipPath>
+                    <radialGradient id="hct-g" cx="45%" cy="40%" r="65%">
+                      <stop offset="0" stopColor="#ffffff" />
+                      <stop offset="1" stopColor="#b9d6ff" />
+                    </radialGradient>
                   </defs>
-                  <circle cx="60" cy="60" r="50" fill="#eaf2ff" />
-                  <circle cx="60" cy="60" r="50" fill="#061a44" clipPath="url(#hcs-r)" />
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="#eaf2ff" strokeWidth="3" />
-                  <g fill="#061a44" stroke="#061a44" strokeWidth="1">
-                    {Array.from({ length: 24 }, (_, i) => (
-                      <path key={i} transform={`rotate(${i * 15} 60 60)`} d="M56 6 L60 -6 L64 6 Z" />
-                    ))}
-                  </g>
-                  <g transform="translate(60 62) scale(.5) translate(-100 -75)">
-                    <g stroke="#0a5cff" strokeWidth="6" strokeLinejoin="round">
-                      <path d="M18 104c30 16 134 16 164-2l-10-12c-36 12-108 12-144 2z" fill="#0a5cff" />
-                      <path d="M52 92 62 30c24-10 56-10 78 2l8 58c-28 10-68 10-96 2z" fill="#0a5cff" />
-                    </g>
-                    <path d="M54 80c28 9 62 9 92-1l2 13c-28 10-68 10-96 2z" fill="#eaf2ff" />
-                  </g>
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#eaf2ff" strokeWidth="1.5" strokeDasharray="2 4" />
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <path key={i} d="M60 4l3 8h-6z" fill="#eaf2ff" transform={`rotate(${i * 30} 60 60)`} />
+                  ))}
+                  {/* bulan sabit */}
+                  <path d="M78 20a42 42 0 1 0 0 80a34 34 0 1 1 0-80z" fill="url(#hct-g)" stroke="#0a1a4a" strokeWidth="2.5" />
+                  {/* muka jam di dalam lengkung bulan */}
+                  <circle cx="66" cy="60" r="20" fill="#0a1a4a" stroke="#eaf2ff" strokeWidth="2.5" />
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <path key={i} d="M66 43v3.5" stroke="#eaf2ff" strokeWidth={i % 3 ? 1.2 : 2.4} transform={`rotate(${i * 30} 66 60)`} />
+                  ))}
+                  <path d="M66 60V46M66 60l7 4" stroke="#5fe3ff" strokeWidth="2.6" strokeLinecap="round" />
+                  <circle cx="66" cy="60" r="2.4" fill="#5fe3ff" />
+                  <path d="M28 26l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM98 92l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#eaf2ff" />
                 </svg>
               </div>
               <p className="hc-take">
                 <span>Hire</span> <span>Me</span>
               </p>
+              <span className="hc-arc-name">THE DEVELOPER</span>
             </div>
+            <span className="hc-tab" aria-hidden="true">0</span>
             <span className="hc-mori" aria-hidden="true">Memento mori</span>
           </div>
           <div ref={shine} className="hc-shine" aria-hidden="true" />

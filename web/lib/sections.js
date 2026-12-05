@@ -1,3 +1,4 @@
+import { playSfx } from "./sfx";
 // Peta section situs. Beranda ("/") hanya berisi Home, Profil, dan Skills (sampai mission logs);
 // section lain punya halaman sendiri. Dipakai header, menu cepat (M), dan menu pembuka.
 import { prefersReduced } from "./prefs";
@@ -88,6 +89,7 @@ export function irisTransition(update, { x, y } = {}) {
   root.style.setProperty("--iris-y", `${cy}px`);
   root.style.setProperty("--iris-r", `${Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)))}px`);
   const reduce = prefersReduced();
+  playSfx("flip"); // bunyi pergantian tab/layar menu
   if (!document.startViewTransition || reduce) return Promise.resolve(update());
   root.classList.add("iris");
   const vt = document.startViewTransition(update);

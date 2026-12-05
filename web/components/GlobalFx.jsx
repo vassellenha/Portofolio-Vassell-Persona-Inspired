@@ -84,7 +84,7 @@ export default function GlobalFx() {
   // M = menu P3R yang sama dengan menu pembuka (animasi nyebur air), dipasang di MenuPortal.jsx
   const openMenu = useCallback(() => {
     const c = document.documentElement.classList;
-    if (document.querySelector(".menu-ov") || c.contains("intro") || c.contains("iris")) return; // hanya di portofolio aktif
+    if (document.querySelector(".menu-ov") || c.contains("intro") || c.contains("iris") || c.contains("darkhour")) return; // hanya di portofolio aktif (dan tidak saat Dark Hour)
     playSfx("open");
     window.dispatchEvent(new Event("p3:open-menu"));
   }, []);

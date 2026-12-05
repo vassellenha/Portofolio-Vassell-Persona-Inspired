@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { useX } from "../lib/useLang";
 
 const GUIDE = {
-  home: ["Mau mulai dari mana?", "Where do you want to start?"],
   profile: ["Mau kenal lebih dekat?", "Want to get to know me?"],
   skills: ["Skill mana yang mau kamu lihat?", "Which skill do you want to view?"],
   projects: ["Proyek mana yang mau kamu buka?", "Which project do you want to open?"],

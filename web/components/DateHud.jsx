@@ -50,21 +50,22 @@ export default function DateHud() {
   }, []);
   if (!t) return null;
   const dh = isDarkHour(t);
-  const ghost = dh ? "DARK HOUR" : t.wd === 0 || t.wd === 6 ? "WEEKEND" : "WEEKDAY";
   const [pid, pen] = partOfDay(t.h);
   const { lit } = moonPhase(t.ms);
   const pct = Math.round(lit * 100);
+  const day = t.h >= 6 && t.h < 18;
   return (
-    <div className={`dhud ${dh ? "is-dh" : ""} ${up ? "" : "is-away"}`} role="status" aria-label={x(`Tanggal ${t.d}/${t.mo}, ${pid}, bulan ${pct}% terang`, `Date ${t.mo}/${t.d}, ${pen}, moon ${pct}% lit`)}>
-      <span className="dhud-ghost" aria-hidden="true">{ghost}</span>
-      <span className="dhud-date" aria-hidden="true">
-        <b>
-          {x(`${t.d}/${t.mo}`, `${t.mo}/${t.d}`)}
-        </b>
-        <small>{x(WD_ID[t.wd], WD_EN[t.wd])}</small>
+    <div className={`dhud ${dh ? "is-dh" : ""} ${up ? "" : "is-away"}`} role="status" aria-label={x(`Tanggal ${t.d}/${t.mo}, ${pid}`, `Date ${t.mo}/${t.d}, ${pen}`)}>
+      <span className="dhud-txt" aria-hidden="true">
+        <span className="dhud-row">
+          <b className="dhud-d">{x(`${t.d}/${t.mo}`, `${t.mo}/${t.d}`)}</b>
+          <span className="dhud-wd">{x(WD_ID[t.wd], WD_EN[t.wd])}</span>
+        </span>
+        <span className="dhud-part">{x(pid, pen)}</span>
       </span>
-      <span className="dhud-part" aria-hidden="true">{x(pid, pen)}</span>
-      {t.h >= 6 && t.h < 18 ? <SunIcon h={t.h} /> : <PhaseIcon ms={t.ms} />}
+      <span className="dhud-ico" aria-hidden="true" title={day ? x("Siang", "Day") : x(`Bulan ${pct}% terang`, `Moon ${pct}% lit`)}>
+        {day ? <SunIcon h={t.h} /> : <PhaseIcon ms={t.ms} />}
+      </span>
     </div>
   );
 }
