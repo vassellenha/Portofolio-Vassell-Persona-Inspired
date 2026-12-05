@@ -8,6 +8,7 @@ import GlobalFx from "../components/GlobalFx";
 import NavFx from "../components/NavFx";
 import Intro from "../components/Intro";
 import MenuPortal from "../components/MenuPortal";
+import T from "../components/T";
 
 
 // Expose Regular: hanya untuk tulisan di sisi belakang kartu nama. Teks lain tetap font sistem.
@@ -48,8 +49,9 @@ export const viewport = {
   ],
 };
 
-// Dijalankan sebelum paint: baca localStorage, fallback ke prefers-color-scheme. Mencegah flash tema.
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);if(!sessionStorage.getItem('p5:intro')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')document.documentElement.setAttribute('data-secret','')}catch(e){}})()`;
+// Dijalankan sebelum paint: tema, bahasa (vea:lang), dan motion (vea:motion; tanpa nilai = setelan OS).
+// Mencegah kedip tema/bahasa. html.rm = gerak dikurangi (menggantikan media query prefers-reduced-motion).
+const THEME_SCRIPT = `(function(){try{var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':mm('(prefers-color-scheme: dark)'));var l=localStorage.getItem('vea:lang')==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','')}catch(e){}})()`;
 
 // Baca playlist.json di server saat build; hanya lagu yang file-nya benar-benar ada yang dikirim ke client.
 async function loadTracks() {
@@ -109,7 +111,7 @@ export default async function RootLayout({ children }) {
           href="#main"
           className="absolute left-2 top-2 z-[60] -translate-y-20 bg-red px-4 py-2 font-black uppercase text-[#ecf3fe] focus:translate-y-0"
         >
-          Lewati ke konten
+          <T k="nav.skip" />
         </a>
         <div aria-hidden="true" className="wipe">
           <i className="w-b" />

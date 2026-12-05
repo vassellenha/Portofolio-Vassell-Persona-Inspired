@@ -17,31 +17,56 @@
       "key": "Analisis",
       "level": 8,
       "skill": "Sistem Informasi, analisis & perancangan sistem, SQL, JavaScript",
-      "rank": "Tajam"
+      "rank": "Tajam",
+      "en": {
+        "key": "Analysis",
+        "skill": "Information systems, systems analysis & design, SQL, JavaScript",
+        "rank": "Sharp"
+      }
     },
     {
       "key": "Eksekusi",
       "level": 7,
       "skill": "Deploy ke production, debugging, ikut kompetisi bisnis",
-      "rank": "Tangguh"
+      "rank": "Tangguh",
+      "en": {
+        "key": "Execution",
+        "skill": "Production deployment, debugging, business competitions",
+        "rank": "Resilient"
+      }
     },
     {
       "key": "Teknis",
       "level": 8,
       "skill": "Next.js, React, Node.js, Express, Tailwind CSS",
-      "rank": "Ahli"
+      "rank": "Ahli",
+      "en": {
+        "key": "Technical",
+        "skill": "Next.js, React, Node.js, Express, Tailwind CSS",
+        "rank": "Expert"
+      }
     },
     {
       "key": "Kolaborasi",
       "level": 7,
       "skill": "Code review, dokumentasi, kerja lintas tim",
-      "rank": "Solid"
+      "rank": "Solid",
+      "en": {
+        "key": "Collaboration",
+        "skill": "Code review, documentation, cross-team work",
+        "rank": "Solid"
+      }
     },
     {
       "key": "Komunikasi",
       "level": 6,
       "skill": "UI/UX, presentasi, storytelling produk",
-      "rank": "Luwes"
+      "rank": "Luwes",
+      "en": {
+        "key": "Communication",
+        "skill": "UI/UX, presentations, product storytelling",
+        "rank": "Flexible"
+      }
     }
   ],
   "skills": [
@@ -84,7 +109,15 @@
         "Analisis Sistem",
         "UI/UX",
         "Business Plan"
-      ]
+      ],
+      "en": {
+        "items": [
+          "Information Systems",
+          "Systems Analysis",
+          "UI/UX",
+          "Business Plan"
+        ]
+      }
     }
   ],
   "experience": [
@@ -95,7 +128,13 @@
       "desc": "Membangun Enterprise Helpdesk 2.0, platform manajemen tiket internal, menggunakan React.js, Laravel, dan MySQL. Menerapkan alur kerja berbasis peran, katalog layanan, proses approval, pemantauan SLA, dan audit trail.",
       "kind": "internship",
       "year": "2026",
-      "short": "Adhi Karya"
+      "short": "Adhi Karya",
+      "en": {
+        "role": "Fullstack Developer — Intern (KPPM)",
+        "org": "PT Adhi Karya (Persero) Tbk — Information Technology Bureau",
+        "period": "June 2026 – September 2026 (4 months)",
+        "desc": "Building Enterprise Helpdesk 2.0, an internal ticket management platform, using React.js, Laravel, and MySQL. Implementing role-based workflows, a service catalog, approval processes, SLA monitoring, and an audit trail."
+      }
     },
     {
       "role": "Peserta — RISE 2026 Business Plan Competition",
@@ -104,7 +143,13 @@
       "desc": "Merancang asisten AI anti-scam dan business plan-nya untuk kompetisi.",
       "kind": "competition",
       "year": "2026",
-      "short": "AMANIN BPC"
+      "short": "AMANIN BPC",
+      "en": {
+        "role": "Participant — RISE 2026 Business Plan Competition",
+        "org": "AMANIN Team",
+        "period": "2026",
+        "desc": "Designed an anti-scam AI assistant and its business plan for the competition."
+      }
     },
     {
       "role": "Lead Photographer — WebVenture (Divisi PDD)",
@@ -113,7 +158,13 @@
       "desc": "Memimpin divisi Publikasi, Dokumentasi & Desain (PDD) untuk kegiatan dan acara WebVenture. Mengoordinasikan produksi konten visual, dokumentasi acara, dan materi publikasi digital.",
       "kind": "photo",
       "year": "2025",
-      "short": "WebVenture"
+      "short": "WebVenture",
+      "en": {
+        "role": "Lead Photographer — WebVenture (PDD Division)",
+        "org": "Information Systems Student Association (HIMSI) — Jakarta",
+        "period": "April 2025 – October 2025 (7 months)",
+        "desc": "Led the Publication, Documentation & Design (PDD) division for WebVenture activities and events. Coordinated visual content production, event documentation, and digital publication materials."
+      }
     },
     {
       "role": "Research and Development Staff",
@@ -122,7 +173,13 @@
       "desc": "Berkontribusi mengembangkan HIMSI Web Platform untuk meningkatkan penyampaian informasi dan aksesibilitas bagi mahasiswa, melalui publikasi, dokumentasi, dan dukungan kolaboratif pada kegiatan organisasi.",
       "kind": "org",
       "year": "2024",
-      "short": "R&D HIMSI"
+      "short": "R&D HIMSI",
+      "en": {
+        "role": "Research and Development Staff",
+        "org": "Information Systems Student Association (HIMSI) — Jakarta",
+        "period": "January 2024 – October 2025 (1 year 10 months)",
+        "desc": "Contributed to developing the HIMSI Web Platform to improve information delivery and accessibility for students, through publication, documentation, and collaborative support for organizational activities."
+      }
     },
     {
       "role": "Lead Photographer — Ramadhan Berbagi",
@@ -131,7 +188,13 @@
       "desc": "Memimpin tim fotografi untuk Ramadhan Berbagi, acara sosial kampus bersama anak-anak panti asuhan. Mengoordinasikan liputan acara dari persiapan hingga selesai.",
       "kind": "photo",
       "year": "2024",
-      "short": "Ramadhan Berbagi"
+      "short": "Ramadhan Berbagi",
+      "en": {
+        "role": "Lead Photographer — Ramadhan Berbagi",
+        "org": "Campus social event",
+        "period": "March 2024 – April 2024 (2 months)",
+        "desc": "Led the photography team for Ramadhan Berbagi, a campus social event with orphanage children. Coordinated event coverage from preparation to completion."
+      }
     },
     {
       "role": "Asisten Praktikum — Sistem Enterprise (SAP)",
@@ -140,7 +203,13 @@
       "desc": "Mendampingi mahasiswa mempelajari integrasi proses bisnis menggunakan SAP Enterprise System. Meraih predikat Baik Sekali pada sertifikat penghargaan asisten praktikum semester ganjil 2024/2025.",
       "kind": "academic",
       "year": "2024",
-      "short": "Asisten SAP"
+      "short": "Asisten SAP",
+      "en": {
+        "role": "Lab Assistant — Enterprise Systems (SAP)",
+        "org": "Telkom University — Information Systems Undergraduate Program, Jakarta Campus",
+        "period": "September 2024 – February 2025 (6 months)",
+        "desc": "Guided students in learning business process integration using the SAP Enterprise System. Earned a \"Very Good\" (Baik Sekali) rating on the lab assistant award certificate for the 2024/2025 odd semester."
+      }
     },
     {
       "role": "Mahasiswa S1 Sistem Informasi",
@@ -149,7 +218,18 @@
       "desc": "Fokus pada pengembangan web, basis data, dan analisis sistem. IPK 3.71.",
       "kind": "academic",
       "year": "2023",
-      "short": "Telkom Univ."
+      "short": "Telkom Univ.",
+      "en": {
+        "role": "Undergraduate Student, Information Systems",
+        "org": "Telkom University",
+        "period": "2023 – 2026",
+        "desc": "Focused on web development, databases, and systems analysis. GPA 3.71."
+      }
     }
-  ]
+  ],
+  "en": {
+    "tagline": "Building clean, reliable, easy-to-use web applications.",
+    "bio": "Information Systems student at Telkom University focused on full stack web development, from database design to user interfaces. Currently interning at the Information Technology Bureau of PT Adhi Karya (Persero) Tbk, building a helpdesk ticketing system and a virtual assistant for internal IT service needs.",
+    "university": "Telkom University — Information Systems"
+  }
 }

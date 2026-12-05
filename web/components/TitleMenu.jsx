@@ -1,13 +1,14 @@
 "use client";
 
-// Menu pembuka gaya Persona 3 Reload: karakter terbalik di dalam air, daftar menu italic bertumpuk zigzag,
-// pilihan aktif ditandai bilah merah. Isinya jalan pintas ke tiap section halaman.
-// Lagu menu: public/music/title-screen.mp3 (berulang). Saat salah satu menu dipilih, lagu menu memudar,
-// opening dimainkan dengan lagu biasa, lalu halaman langsung dibuka di section yang dipilih.
+// Menu cepat gaya Persona 3 Reload (tombol M / tombol Menu): karakter terbalik di dalam air, daftar menu italic
+// bertumpuk zigzag, pilihan aktif ditandai bilah merah. Hanya tersedia di dalam portofolio.
+// 9 item: Home, Profil, Skills, Proyek, Referensi, Playground, Kontak, Settings, Return to Title.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
-import { sharedAudio } from "../lib/bgm";
 import ElapsedClock from "./ElapsedClock";
+import SettingsPanel from "./SettingsPanel";
+import T from "./T";
+import { prefersReduced } from "../lib/prefs";
 
 // Animasi latar (dibuat Vassell, 1280x720 @30fps): masuk 1 detik (cipratan air) diputar sekali,
 // lalu idle 4 detik berulang (kantor di balik air, rambut & dasi melayang). Frame terakhir "masuk" = frame
@@ -18,21 +19,18 @@ const V_IDLE = "/opening/menu-idle.mp4";
 const POSTER = "/opening/menu-idle-poster.webp";
 const MATTE = "/opening/menu-head-matte.png";
 
-// "#opening" = putar animasi opening; "#home" (Resume) = langsung ke beranda tanpa opening.
-const OPENING = ["#opening", "Opening", "Putar animasi opening"];
-const SECT = [
-  ["#home", "Resume", "Lanjut ke beranda"],
-  ["#profile", "Profil", "Kenalan dengan Vassell"],
-  ["#skills", "Skills", "Kemampuan & tools"],
-  ["#projects", "Proyek", "Mission logs & karya"],
-  ["#references", "Referensi", "Kata mereka"],
-  ["#playground", "Playground", "Mini game"],
-  ["#contact", "Kontak", "Hubungi Vassell"],
+// [href, kunci label, kunci deskripsi]; #settings membuka panel Settings, #title = Return to Title
+const ITEMS = [
+  ["#home", "qm.home", "qm.home.desc"],
+  ["#profile", "qm.profile", "qm.profile.desc"],
+  ["#skills", "qm.skills", "qm.skills.desc"],
+  ["#projects", "qm.projects", "qm.projects.desc"],
+  ["#references", "qm.references", "qm.references.desc"],
+  ["#playground", "qm.playground", "qm.playground.desc"],
+  ["#contact", "qm.contact", "qm.contact.desc"],
+  ["#settings", "qm.settings", "qm.settings.desc"],
+  ["#title", "qm.title_return", "qm.title_return.desc"],
 ];
-// menu pembuka: Opening paling atas; menu yang dibuka lagi (M): Opening paling bawah
-const ITEMS_INTRO = [OPENING, ...SECT];
-const QUIT = ["#title", "Quit to Title", "Kembali ke layar judul"];
-const ITEMS_REOPEN = [...SECT, QUIT];
 // tiap baris: geser horizontal (zigzag), putaran & skala sedikit beda, seperti menu P3R
 // nilai diambil dari menu jeda P3R: tepi kiri tiap baris berundak, ukuran tidak seragam, cyan beda-beda terang
 const ZIG = [0.55, 0.1, 1.0, 0.3, 1.25, 0.45, 0.9, 0.2, 0.7];
@@ -40,121 +38,33 @@ const ROT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.5, 1, -0.5];
 const SCL = [0.92, 1.05, 0.96, 1.12, 1, 0.94, 1.06, 0.98, 0.9];
 const TONE = ["#c4f9ff", "#7fe6fa", "#dcfcff", "#62dcf3", "#aef4ff", "#8aeafb", "#cbfaff", "#78e4f8", "#b6f6ff"];
 
-const SONG = "/music/title-screen.mp3";
-
-// reopen: dibuka lagi dari tombol Menu di beranda (tanpa lagu sendiri, musik Jukebox dibiarkan).
-export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
-  const ITEMS = reopen ? ITEMS_REOPEN : ITEMS_INTRO;
+export default function TitleMenu({ onChoose, onSkip }) {
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
   const [going, setGoing] = useState(-1);
-  const [needTap, setNeedTap] = useState(false);
+  const [view, setView] = useState("menu"); // menu | settings
   const btns = useRef([]);
   const hov = useRef(-1); // item di bawah kursor/jari (dihitung dari jarak ke huruf, bukan kotak tombol)
-  const song = useRef(null);
-  const fadeRaf = useRef(0);
   const vIn = useRef(null);
   const vIdle = useRef(null);
   const headCv = useRef(null);
   const [phase, setPhase] = useState("wait"); // wait -> in (cipratan) -> idle
 
-  // hanya tampil kalau intro memang berjalan (kunjungan pertama di tab ini)
-  useEffect(() => {
-    if (!reopen && !document.documentElement.classList.contains("intro")) return;
-    setOn(true);
-  }, [reopen]);
+  useEffect(() => setOn(true), []);
 
-  // lagu menu: coba langsung; kalau browser menolak, menyusul di klik / tombol pertama
+  // Esc: Settings -> kembali ke menu; menu -> tutup tanpa pindah halaman (M ditangani GlobalFx)
   useEffect(() => {
-    if (!on || reopen) return;
-    let vol = 0.38;
-    try {
-      const pf = JSON.parse(localStorage.getItem("p5:jukebox") || "{}");
-      if (pf && pf.v === 2 && typeof pf.vol === "number") vol = Math.min(0.6, pf.vol * 1.4);
-      if (sessionStorage.getItem("p5:bgm-off") === "1") vol = 0;
-    } catch {}
-    const a = new Audio(SONG);
-    a.loop = true;
-    a.preload = "auto";
-    a.volume = 0;
-    song.current = a;
-    let stopped = false;
-    const EV = ["pointerdown", "keydown", "touchend"];
-    const off = () => EV.forEach((e) => window.removeEventListener(e, tryPlay, true));
-    function fadeTo(target, ms) {
-      cancelAnimationFrame(fadeRaf.current);
-      const v0 = a.volume;
-      const t0 = performance.now();
-      const step = (now) => {
-        const k = Math.min(1, (now - t0) / ms);
-        a.volume = Math.max(0, Math.min(1, v0 + (target - v0) * k));
-        if (k < 1) fadeRaf.current = requestAnimationFrame(step);
-        else if (target === 0) a.pause();
-      };
-      fadeRaf.current = requestAnimationFrame(step);
-    }
-    function tryPlay() {
-      if (stopped || !vol) return;
-      a.play()
-        .then(() => {
-          off();
-          setNeedTap(false);
-          playSfx("open");
-          fadeTo(vol, 1600);
-        })
-        .catch(() => setNeedTap(true));
-    }
-    EV.forEach((e) => window.addEventListener(e, tryPlay, true));
-    tryPlay();
-    const stop = () => {
-      if (stopped || a._handed) return;
-      stopped = true;
-      off();
-      fadeTo(0, 450);
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.repeat) return;
+      e.preventDefault();
+      if (view === "settings") backToMenu();
+      else onSkip?.();
     };
-    a._stop = stop;
-    // Pilih section (bukan "Mulai"): lagu menu tidak berhenti, tapi dipindah ke elemen audio bersama
-    // supaya Jukebox meneruskannya di halaman (lagu yang sama, posisi yang sama).
-    a._handoff = () => {
-      if (stopped || a.paused || !a.volume) return stop();
-      a._handed = true;
-      off();
-      cancelAnimationFrame(fadeRaf.current);
-      const s = sharedAudio();
-      if (!s) return;
-      s.pause();
-      s.loop = false;
-      s.muted = false;
-      s.volume = a.volume;
-      s.src = SONG;
-      const pos = a.currentTime;
-      const go = () => {
-        try {
-          s.currentTime = Math.min(pos + 0.25, (s.duration || pos + 1) - 0.5);
-        } catch {}
-        s.play()
-          .then(() => {
-            stopped = true;
-            a.pause();
-          })
-          .catch(() => {
-            stopped = true;
-            a.pause();
-          });
-      };
-      if (s.readyState >= 1) go();
-      else s.addEventListener("loadedmetadata", go, { once: true });
-      s.load();
-      setTimeout(() => !stopped && ((stopped = true), a.pause()), 2500); // jaring pengaman
-    };
-    window.addEventListener("p3:intro-end", stop);
-    return () => {
-      window.removeEventListener("p3:intro-end", stop);
-      if (!a._handed) stop();
-    };
-  }, [on]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // video masuk -> idle, plus lapisan kepala di atas nama
+// video masuk -> idle, plus lapisan kepala di atas nama
   useEffect(() => {
     if (!on) return;
     const a = vIn.current;
@@ -163,7 +73,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     if (!a || !b || !cv) return;
     let dead = false;
     let raf = 0;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReduced();
     let idle = false;
     const toIdle = () => {
       if (dead || idle) return;
@@ -255,15 +165,18 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     setAct(n);
     btns.current[n]?.focus({ preventScroll: true });
   };
+  const backToMenu = () => {
+    playSfx("move");
+    setView("menu");
+    setTimeout(() => btns.current[7]?.focus({ preventScroll: true }), 30);
+  };
   const choose = (i) => {
-    if (going >= 0) return;
+    if (going >= 0 || view !== "menu") return;
     setAct(i);
-    setGoing(i);
     playSfx("click");
     const href = ITEMS[i][0];
-    if (href === "#opening" || reopen) song.current?._stop?.();
-    else song.current?._handoff?.();
-    // kilat pilihan sebentar, lalu opening mulai di bawah menu (menu memudar di atasnya)
+    if (href === "#settings") return setView("settings");
+    setGoing(i);
     const r = btns.current[i]?.getBoundingClientRect();
     const pt = r ? { x: r.left + r.width * 0.3, y: r.top + r.height / 2 } : undefined;
     setTimeout(() => onChoose(href, pt), 140);
@@ -293,7 +206,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
     if (best >= 0) move(best);
   };
   const onKey = (e) => {
-    if (going >= 0) return;
+    if (going >= 0 || view !== "menu") return;
     if (["ArrowDown", "s", "S"].includes(e.key)) {
       e.preventDefault();
       move(act + 1);
@@ -304,7 +217,7 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
   };
 
   return (
-    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}${going >= 0 && ITEMS[going][0] === "#opening" && !reopen ? " is-fade" : ""}`} onKeyDown={onKey}>
+    <div className={`tm is-${phase}${going >= 0 ? " is-going" : ""}${view === "settings" ? " is-settings" : ""}`} onKeyDown={onKey}>
       {/* panggung 16:9: air, lalu nama besar, lalu kepala (potongan) di depannya, seperti nama di menu P3R */}
       <div className="tm-bg" aria-hidden="true">
         <div className="tm-stage">
@@ -325,9 +238,9 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
 
       <ElapsedClock className="tm-hud" />
 
-      <nav className="tm-menu" aria-label="Menu pembuka: pilih section" onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => (hov.current = -1)}>
+      <nav className="tm-menu" aria-label="Menu" aria-hidden={view === "settings"} inert={view === "settings" ? "" : undefined} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => (hov.current = -1)}>
         <ul>
-          {ITEMS.map(([href, label], i) => (
+          {ITEMS.map(([href, lk], i) => (
             <li key={href} style={{ "--zig": ZIG[i], "--rot": `${ROT[i]}deg`, "--scl": SCL[i], "--c": TONE[i], "--i": i }}>
               <button
                 ref={(el) => (btns.current[i] = el)}
@@ -337,27 +250,28 @@ export default function TitleMenu({ onChoose, onSkip, reopen = false }) {
                 onClick={(e) => choose(e.detail > 0 && hov.current >= 0 ? hov.current : i)}
               >
                 <i className="tm-w" aria-hidden="true" />
-                <span>{label}</span>
+                <span>
+                  <T k={lk} />
+                </span>
               </button>
             </li>
           ))}
         </ul>
       </nav>
 
+      {view === "settings" && <SettingsPanel onBack={backToMenu} />}
+
       <div className="tm-help" aria-live="polite">
-        <b key={act}>{ITEMS[act][2]}</b>
+        <b key={act}>
+          <T k={ITEMS[act][2]} />
+        </b>
         <small>Command</small>
         <span>
-          <kbd>Enter</kbd> Pilih <kbd>Esc</kbd> {reopen ? "Tutup" : "Lewati"}
+          <kbd>Enter</kbd> <T k="key.select" /> <kbd>Esc</kbd> {view === "settings" ? <T k="key.back" /> : <T k="key.close" />} <kbd>M</kbd> <T k="key.menu" />
         </span>
       </div>
-      {needTap && (
-        <p className="tm-tap" aria-hidden="true">
-          &#9834; klik di mana saja untuk musik
-        </p>
-      )}
-      <button type="button" className="tm-skip" onClick={onSkip}>
-        {reopen ? "Tutup" : "Lewati"}
+      <button type="button" className="tm-skip" onClick={view === "settings" ? backToMenu : onSkip}>
+        {view === "settings" ? <T k="btn.back" /> : <T k="btn.close" />}
       </button>
     </div>
   );

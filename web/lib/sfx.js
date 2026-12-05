@@ -2,7 +2,7 @@
 // Sumber bunyi: paket "Persona 3 Reload SFX" (DeckThemes, suara milik ATLUS), dipetakan dari nama event UI-nya:
 //   click = default_activation, open = side_menu_fly_in, flip = tab_transition_01, hit = launch_game,
 //   miss = bumper_end_02, perfect = toast, rankup = achievement_toast, secret = out_of_game_detail.
-// Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX). Hanya aktif setelah interaksi user.
+// Tanpa library. Bisa dimatikan dari panel Jukebox (tombol SFX) atau Settings di menu cepat. Hanya aktif setelah interaksi user.
 // Untuk mengganti bunyi, cukup timpa file mp3 dengan nama yang sama.
 const KEY = "p5:sfx"; // kunci lama dipertahankan supaya setelan user tidak hilang
 const NAMES = ["click", "move", "open", "flip", "hit", "miss", "perfect", "rankup", "secret"];
@@ -39,6 +39,8 @@ export function setSfxOn(on) {
   try {
     localStorage.setItem(KEY, on ? "1" : "0");
   } catch {}
+  // Jukebox & Settings saling menyelaraskan tombol SFX lewat event ini
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("p3:sfx", { detail: !!on }));
 }
 
 function ac() {

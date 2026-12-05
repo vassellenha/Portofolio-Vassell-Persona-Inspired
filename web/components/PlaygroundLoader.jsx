@@ -3,14 +3,15 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { playSfx } from "../lib/sfx";
+import T from "./T";
 
 const Loading = () => <p className="p-4 text-sm font-black uppercase italic">Loading…</p>;
 const CallingCard = dynamic(() => import("./play/CallingCard"), { ssr: false, loading: Loading });
 const FishingGame = dynamic(() => import("./play/FishingGame"), { ssr: false, loading: Loading });
 
 const TILES = [
-  { id: "card", title: "Generator Kartu Pesan", desc: "Tulis pesan, unduh sebagai kartu PNG bergaya Persona.", Comp: CallingCard },
-  { id: "game", title: "Mancing", desc: "Kolam pemancingan: jaga penanda di zona merah, tarik, lalu All-Out Attack.", Comp: FishingGame },
+  { id: "card", k: "card", title: "Generator Kartu Pesan", desc: "Tulis pesan, unduh sebagai kartu PNG bergaya Persona.", Comp: CallingCard },
+  { id: "game", k: "fish", title: "Mancing", desc: "Kolam pemancingan: jaga penanda di zona merah, tarik, lalu All-Out Attack.", Comp: FishingGame },
 ];
 
 export default function PlaygroundLoader() {
@@ -37,10 +38,14 @@ export default function PlaygroundLoader() {
                 }`}
               >
                 <span className="block skew-x-6">
-                  <span className="block font-display text-xl font-black uppercase italic leading-tight tracking-tighter sm:text-2xl">{t.title}</span>
-                  <span className="mt-1 block text-sm font-bold">{t.desc}</span>
+                  <span className="block font-display text-xl font-black uppercase italic leading-tight tracking-tighter sm:text-2xl">
+                    <T k={`pl.${t.k}`} />
+                  </span>
+                  <span className="mt-1 block text-sm font-bold">
+                    <T k={`pl.${t.k}Desc`} />
+                  </span>
                   <span className="mt-3 inline-block text-xs font-black uppercase italic tracking-tighter underline">
-                    {on ? "Tutup" : "Buka"}
+                    <T k={on ? "pl.close" : "pl.open"} />
                   </span>
                 </span>
               </button>

@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { SECTIONS, sectionHref } from "../lib/sections";
+import T from "./T";
 
 export default function NavLinks() {
   const path = usePathname() || "/";
@@ -35,7 +36,7 @@ export default function NavLinks() {
 
   return (
     <ul className="flex w-max items-center gap-1 sm:gap-3">
-      {SECTIONS.filter((s) => s.id !== "home").map(({ id, page, label, rn }) => {
+      {SECTIONS.filter((s) => s.id !== "home").map(({ id, page, k, rn }) => {
         const on = active === id;
         const href = page === "/" && path === "/" ? `/#${id}` : sectionHref(id);
         return (
@@ -43,7 +44,7 @@ export default function NavLinks() {
             {/* semua link lewat transisi iris (NavFx): pindah langsung, tanpa gulir panjang */}
             <a href={href} data-nav="wipe" aria-current={on ? "true" : undefined} className={`nav-l${on ? " is-on" : ""}`}>
               {rn ? <span className="nav-rn">{rn}</span> : null}
-              {label}
+              <T k={k} />
             </a>
           </li>
         );

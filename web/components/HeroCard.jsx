@@ -4,6 +4,7 @@
 // Depan = foto formal (/foto.jpg) + nama & peran. Tanpa library; loop berhenti saat kartu diam.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
 
 
 const EMBERS = [
@@ -72,7 +73,7 @@ export default function HeroCard({ name, role }) {
   // Api ungu = filter SVG beranimasi (turbulence), paling berat di halaman. Hanya jalan saat kartu terlihat
   // dan tab aktif; di luar itu animasinya dicopot supaya browser tidak terus menggambar ulang.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReduced()) return;
     const el = stage.current;
     let seen = true;
     const upd = () => setFlame(seen && !document.hidden);
@@ -95,7 +96,7 @@ export default function HeroCard({ name, role }) {
   useEffect(() => {
     const host = stage.current;
     const el = card.current;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReduced();
     const ay = -14;
     let ax = 0;
     let L = 120; // panjang tali

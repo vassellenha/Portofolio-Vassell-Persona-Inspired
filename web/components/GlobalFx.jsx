@@ -6,6 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { playSfx } from "../lib/sfx";
 import { visitStart } from "./ElapsedClock";
+import { prefersReduced } from "../lib/prefs";
+import { useT } from "../lib/useLang";
+import T from "./T";
 
 const TakeYourHeart = dynamic(() => import("./TakeYourHeart"), { ssr: false });
 
@@ -14,6 +17,7 @@ const isTyping = (t) =>
   !!t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !["checkbox", "radio", "range", "button"].includes(t.type)));
 
 export default function GlobalFx() {
+  const t = useT();
   const [heart, setHeart] = useState(false);
 
   // Hemat render: animasi CSS di section yang sedang tidak terlihat dihentikan sementara (.fx-off),
@@ -29,6 +33,24 @@ export default function GlobalFx() {
     };
   }, [path]);
 
+  // atribut dwibahasa (aria-label, alt, title): tukar ke bahasa aktif saat bahasa / halaman berganti
+  useEffect(() => {
+    const apply = () => {
+      const en = document.documentElement.dataset.lang === "en";
+      document.querySelectorAll("[data-aa]").forEach((el) => {
+        const v = en ? el.dataset.ae : el.dataset.ai;
+        if (v != null && el.getAttribute(el.dataset.aa) !== v) el.setAttribute(el.dataset.aa, v);
+      });
+    };
+    apply();
+    const t = setTimeout(apply, 120); // sesudah halaman baru terpasang
+    window.addEventListener("p3:lang", apply);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("p3:lang", apply);
+    };
+  }, [path]);
+
   // catat kapan pengunjung tiba (dipakai penghitung "time elapsed" di menu pembuka & menu cepat)
   useEffect(() => {
     visitStart();
@@ -36,7 +58,8 @@ export default function GlobalFx() {
 
   // M = menu P3R yang sama dengan menu pembuka (animasi nyebur air), dipasang di MenuPortal.jsx
   const openMenu = useCallback(() => {
-    if (document.querySelector(".menu-ov")) return; // juga di layar judul / start menu
+    const c = document.documentElement.classList;
+    if (document.querySelector(".menu-ov") || c.contains("intro") || c.contains("iris")) return; // hanya di portofolio aktif
     playSfx("open");
     window.dispatchEvent(new Event("p3:open-menu"));
   }, []);
@@ -76,7 +99,7 @@ export default function GlobalFx() {
       }
     };
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = { get matches() { return prefersReduced(); } };
     const onDown = (e) => {
       if (e.target.closest?.("button,a,[role=button]")) playSfx("click");
       if (reduce.matches) return;
@@ -105,14 +128,16 @@ export default function GlobalFx() {
       <button
         type="button"
         onClick={openMenu}
-        aria-label="Buka menu (tombol M)"
+        aria-label={t("btn.menuAria")}
         aria-haspopup="dialog"
         className="p3-mbtn"
       >
         {/* gaya item terpilih di menu P3R: bilah putih-pink, pita hitam, huruf Anton */}
         <i className="p3-mbtn-w" aria-hidden="true" />
         <b>M</b>
-        <small>Menu</small>
+        <small>
+          <T k="btn.menu" />
+        </small>
       </button>
       {heart && <TakeYourHeart onDone={closeHeart} />}
     </>

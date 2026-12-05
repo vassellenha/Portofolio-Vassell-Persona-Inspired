@@ -1,3 +1,4 @@
+import T, { ax } from "./T";
 // Kartu arcana yang bisa dibalik (CSS-only, Server Component): checkbox tersembunyi + label.
 // Keyboard: Tab ke checkbox, Space/Enter membalik. Sisi yang tidak aktif visibility:hidden supaya tidak bisa di-Tab.
 // Tepinya "terbakar": lapisan bingkai dirusak filter SVG #tc-burn (turbulence + displacement) + arang + bara cyan.
@@ -59,11 +60,11 @@ export function BurnDefs() {
   );
 }
 
-export default function TarotCard({ id, index, role, name, quote }) {
+export default function TarotCard({ id, index, role, name, quote, en }) {
   const n = ROMAN[index + 1] ?? String(index + 1);
   return (
     <div className="tc">
-      <input id={id} type="checkbox" data-flip aria-label={`Balik kartu ${role}: ${name}`} className="peer sr-only" />
+      <input id={id} type="checkbox" data-flip {...ax(`Balik kartu ${role}: ${name}`, `Flip card ${en?.role ?? role}: ${name}`)} className="peer sr-only" />
       <div className="tc-inner">
         <label htmlFor={id} className="tc-face tc-front">
           <Frame tone="is-light">
@@ -76,17 +77,25 @@ export default function TarotCard({ id, index, role, name, quote }) {
             <span className="tc-orn tc-o2" aria-hidden="true" />
           </Frame>
           <span className="tc-cap">
-            <b>{role}</b>
+            <b>
+              <T id={role} en={en?.role ?? role} />
+            </b>
             <small>{name}</small>
-            <em>Klik untuk membaca</em>
+            <em>
+              <T k="tc.read" />
+            </em>
           </span>
         </label>
 
         <div className="tc-face tc-back">
           <Frame tone="is-dark">
             <span className="tc-num" aria-hidden="true">{n}</span>
-            <span className="tc-role">{role}</span>
-            <blockquote>“{quote}”</blockquote>
+            <span className="tc-role">
+              <T id={role} en={en?.role ?? role} />
+            </span>
+            <blockquote>
+              “<T id={quote} en={en?.quote ?? quote} />”
+            </blockquote>
             <span className="tc-who">{name}</span>
           </Frame>
           <label htmlFor={id} className="tc-flipback">

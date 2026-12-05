@@ -5,6 +5,7 @@
 // bahkan setelah halaman dimuat ulang di tab yang sama. Tampil sebagai kotak putih bergaris tipis
 // seperti kotak "current wallet" di menu P3R.
 import { useEffect, useState } from "react";
+import { ax } from "./T";
 
 const KEY = "p3:t0";
 
@@ -41,7 +42,7 @@ export default function ElapsedClock({ className = "" }) {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div className={`p3-elapsed ${className}`} role="timer" aria-label={`Lama berkunjung ${txt}`}>
+    <div className={`p3-elapsed ${className}`} role="timer" {...ax(`Lama berkunjung ${txt}`, `Time on site ${txt}`)}>
       <b>{txt}</b>
       <span>time elapsed</span>
     </div>

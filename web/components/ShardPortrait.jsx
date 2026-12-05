@@ -4,6 +4,7 @@
 // lalu semuanya memantul kembali ke tempat. Saat diam, <img> asli yang tampil (tanpa biaya render).
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
 
 const rng = (seed) => {
   let s = seed;
@@ -18,7 +19,7 @@ export default function ShardPortrait({ src, alt, focusX = 0.62 }) {
   const [hint, setHint] = useState(true);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReduced()) return;
     const host = box.current;
     const canvas = cv.current;
     const img = imgRef.current;

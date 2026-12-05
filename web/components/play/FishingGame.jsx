@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../../lib/sfx";
 import AllOutAttack from "../AllOutAttack";
+import { useLang, useX } from "../../lib/useLang";
 
 const KEY = "p5:fish-best";
 const DEX = "p5:fish-dex";
@@ -34,6 +35,24 @@ const HINT = {
   lost: "Yah, lepas. Coba lagi!",
   caught: "Mantap! Lempar lagi?",
 };
+const FISH_EN = { mas: "Goldfish", lele: "Catfish", gurame: "Gourami", boss: "Pond Lord" };
+const HINT_EN = {
+  idle: "Ready? Cast the line!",
+  waiting: "Be patient… wait for the “!” sign.",
+  bite: "NOW! Press PULL!!",
+  left: "The marker is drifting left — hold ▶",
+  right: "The marker is drifting right — hold ◀",
+  in: "In the red zone! Hit PULL!!",
+  edge: "Watch the gauge edge! Pull it back!",
+  out: "Don't reel outside the red!",
+  lost: "Aw, it got away. Try again!",
+  caught: "Nice! Cast again?",
+};
+const STEPS_EN = [
+  { t: "Cast & hook", d: "Press Cast, then wait. When the bobber sinks and a “!” appears, quickly press PULL!! to hook the fish." },
+  { t: "Stay in the red zone", d: "The fish pulls the marker left and right. Hold the ◀ ▶ buttons (or the ← → keys) to keep the marker inside the red zone." },
+  { t: "Reel in, don't snap", d: "While the marker is in the red zone, press PULL!! (or Space) repeatedly. Reeling outside the red or hitting the gauge edge snaps the line — you only get 3 chances." },
+];
 const STEPS = [
   { t: "Lempar & kait", d: "Tekan Lempar kail, lalu tunggu. Begitu pelampung tenggelam dan muncul tanda “!”, cepat tekan PULL!! untuk mengait ikannya.", demo: "bite" },
   { t: "Jaga di zona merah", d: "Ikan menarik penanda ke kiri dan kanan. Tahan tombol ◀ ▶ (atau ← → di keyboard) supaya penanda tetap di dalam zona merah.", demo: "hold" },
@@ -96,6 +115,9 @@ function Demo({ kind }) {
 }
 
 export default function FishingGame() {
+  const x = useX();
+  const en = useLang() === "en";
+  const fname = (f) => (en ? FISH_EN[f.id] ?? f.name : f.name);
   const [phase, setPhase] = useState("idle"); // idle | waiting | bite | fight | attack | caught | lost
   const [line, setLine] = useState(LINE);
   const [fish, setFish] = useState(FISH[0]);
@@ -152,20 +174,20 @@ export default function FishingGame() {
     setResult(null);
     setLine(LINE);
     setCombo(0);
-    setMsg("Menunggu ikan menyambar…");
+    setMsg(x("Menunggu ikan menyambar…", "Waiting for a bite…"));
     setPhase("waiting");
     say("waiting");
     playSfx("open");
     timer.current = setTimeout(() => {
       setPhase("bite");
       say("bite");
-      setMsg("Ada yang menyambar! Tekan PULL!!");
+      setMsg(x("Ada yang menyambar! Tekan PULL!!", "A bite! Press PULL!!"));
       playSfx("perfect");
       timer.current = setTimeout(() => {
         if (phaseRef.current !== "bite") return;
         setPhase("lost");
         say("lost");
-        setMsg("Terlambat… ikannya kabur.");
+        setMsg(x("Terlambat… ikannya kabur.", "Too late… the fish got away."));
         playSfx("miss");
       }, 1600);
     }, 1200 + Math.random() * 2200);
@@ -180,7 +202,7 @@ export default function FishingGame() {
     setFish(f);
     setLine(LINE);
     setCombo(0);
-    setMsg("Tahan ◀ ▶ agar penanda di zona merah, lalu PULL!!");
+    setMsg(x("Tahan ◀ ▶ agar penanda di zona merah, lalu PULL!!", "Hold ◀ ▶ to keep the marker in the red zone, then PULL!!"));
     setPhase("fight");
     playSfx("hit");
   }
@@ -198,7 +220,7 @@ export default function FishingGame() {
     if (s.line <= 0) {
       setPhase("lost");
       say("lost");
-      setMsg("Tali putus… ikannya lepas.");
+      setMsg(x("Tali putus… ikannya lepas.", "The line snapped… the fish escaped."));
     } else {
       setMsg(text);
       s.outUntil = now + 900;
@@ -218,9 +240,9 @@ export default function FishingGame() {
     setDex(nd);
     write(DEX, nd);
     setCount((c) => c + 1);
-    setResult({ name: f.name, size, record, fresh: !(f.id in dex) });
-    setLines([f.name, `${size} cm`]);
-    setMsg(`Dapat ${f.name}, ${size} cm!`);
+    setResult({ name: f.name, nameEn: FISH_EN[f.id], size, record, fresh: !(f.id in dex) });
+    setLines([fname(f), `${size} cm`]);
+    setMsg(x(`Dapat ${f.name}, ${size} cm!`, `Caught a ${fname(f)}, ${size} cm!`));
     setPhase("attack");
   }
 
@@ -237,7 +259,7 @@ export default function FishingGame() {
       setSplash((n) => n + 1);
       playSfx("click");
       if (s.prog >= 1) win();
-    } else damage(performance.now(), "Jangan menggulung di luar zona merah!", "out");
+    } else damage(performance.now(), x("Jangan menggulung di luar zona merah!", "Don't reel outside the red zone!"), "out");
   }
 
   // Space / Enter = PULL di mana pun fokusnya selama permainan berjalan (tanpa menggulir halaman).
@@ -291,7 +313,7 @@ export default function FishingGame() {
         s.force = 0;
         s.next = now + 350;
         s.target = 0;
-        damage(now, "Penanda membentur ujung gauge!", "edge");
+        damage(now, x("Penanda membentur ujung gauge!", "The marker hit the gauge edge!"), "edge");
       }
       s.prog = Math.max(0, s.prog - 0.03 * dt);
 
@@ -368,16 +390,18 @@ export default function FishingGame() {
   return (
     <div className="fish relative">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-black uppercase italic tracking-tighter">
-        <span>Tangkapan {count}</span>
+        <span>{x("Tangkapan", "Catches")} {count}</span>
         <span>
-          Tali{" "}
-          <span aria-label={`${line} dari ${LINE}`}>
+          {x("Tali", "Line")}{" "}
+          <span aria-label={x(`${line} dari ${LINE}`, `${line} of ${LINE}`)}>
             {Array.from({ length: LINE }, (_, i) => (
               <span key={i} aria-hidden="true" className={`ml-1 inline-block h-3 w-4 -skew-x-12 border-2 border-current ${i < line ? "bg-red" : ""}`} />
             ))}
           </span>
         </span>
-        <span>Rekor {best ? `${best} cm` : "—"}</span>
+        <span>
+          {x("Rekor", "Best")} {best ? `${best} cm` : "—"}
+        </span>
         <button
           type="button"
           onClick={() => {
@@ -385,10 +409,10 @@ export default function FishingGame() {
             playSfx("open");
           }}
           disabled={live}
-          aria-label="Buka tutorial mancing"
+          aria-label={x("Buka tutorial mancing", "Open the fishing tutorial")}
           className="-skew-x-12 border-2 border-fg px-2.5 py-0.5 transition-colors duration-100 hover:bg-fg hover:text-bg disabled:opacity-30"
         >
-          <span className="inline-block skew-x-12">? Cara main</span>
+          <span className="inline-block skew-x-12">{x("? Cara main", "? How to play")}</span>
         </button>
       </div>
 
@@ -396,7 +420,7 @@ export default function FishingGame() {
       <div ref={pondRef} className={`fish-pond relative mt-4 overflow-hidden border-[3px] border-fg ${tut >= 0 ? "h-[23rem]" : "h-64 sm:h-80"} ${fighting ? "is-fight" : ""}`}>
         {hurt > 0 && fighting && <span key={hurt} aria-hidden="true" className="flash-red pointer-events-none absolute inset-0 z-[4] bg-[#004dd1]" />}
         <span aria-hidden="true" className="fish-date">
-          <b>Kolam</b> Pemancingan
+          <b>{x("Kolam", "Pond")}</b> {x("Pemancingan", "Fishing")}
         </span>
 
         {/* pemancing + joran + tali */}
@@ -446,14 +470,14 @@ export default function FishingGame() {
         {phase === "idle" && (
           <p className="absolute inset-0 z-[2] grid place-items-center px-6 text-center text-sm font-black uppercase italic tracking-tighter text-[#ecf3fe]">
             <span className="-skew-x-12 bg-[#03060e] px-4 py-2">
-              <span className="inline-block skew-x-12">Lempar kail, tunggu tanda “!”, lalu tarik.</span>
+              <span className="inline-block skew-x-12">{x("Lempar kail, tunggu tanda “!”, lalu tarik.", "Cast the line, wait for the “!” sign, then pull.")}</span>
             </span>
           </p>
         )}
         {phase === "lost" && (
           <p className="absolute inset-0 z-[2] grid place-items-center">
             <span className="pop -skew-x-12 bg-[#03060e] px-4 py-2 font-display text-2xl font-black uppercase italic tracking-tighter text-[#ecf3fe] sm:text-4xl">
-              Lepas…
+              {x("Lepas…", "Got away…")}
             </span>
           </p>
         )}
@@ -465,11 +489,11 @@ export default function FishingGame() {
                 <small>Size</small>
                 <strong>{result.size}</strong>
                 <small>cm</small>
-                {(result.record || result.fresh) && <em>{result.fresh ? "Baru!" : "Rekor!"}</em>}
+                {(result.record || result.fresh) && <em>{result.fresh ? x("Baru!", "New!") : x("Rekor!", "Record!")}</em>}
               </p>
               <p className="mt-3 inline-block -skew-x-12 bg-[#03060e] px-4 py-1.5 text-sm font-black uppercase italic tracking-tighter text-[#ecf3fe] sm:text-base">
                 <span className="inline-block skew-x-12">
-                  Dapat <span className="text-[#0c65ff]">{result.name}</span>!
+                  {x("Dapat", "Caught")} <span className="text-[#0c65ff]">{en ? result.nameEn ?? result.name : result.name}</span>!
                 </span>
               </p>
             </div>
@@ -478,7 +502,7 @@ export default function FishingGame() {
 
         {/* gauge */}
         {(fighting || phase === "bite") && (
-          <div ref={gaugeRef} className="fish-gauge" role="img" aria-label="Gauge mancing. Jaga penanda tetap di zona merah lalu tekan Pull.">
+          <div ref={gaugeRef} className="fish-gauge" role="img" aria-label={x("Gauge mancing. Jaga penanda tetap di zona merah lalu tekan Pull.", "Fishing gauge. Keep the marker in the red zone, then press Pull.")}>
             <span className="fish-cap">{line}</span>
             <div className="fish-track">
               <span className="fish-zone" style={{ left: `${(0.5 - zone / 2) * 100}%`, width: `${zone * 100}%` }} />
@@ -495,41 +519,36 @@ export default function FishingGame() {
         {/* pemandu */}
         {live && tut < 0 && (
           <p key={hint} className={`fish-guide ${hint === "in" || hint === "bite" ? "is-go" : ""} ${hint === "edge" || hint === "out" ? "is-warn" : ""}`}>
-            <span className="fish-guide-tag" aria-hidden="true">Pemandu</span>
-            <span>{HINT[hint]}</span>
+            <span className="fish-guide-tag" aria-hidden="true">{x("Pemandu", "Guide")}</span>
+            <span>{(en ? HINT_EN : HINT)[hint]}</span>
           </p>
         )}
 
         {/* tutorial */}
         {tut >= 0 && (
-          <div className="fish-tut" role="dialog" aria-modal="false" aria-label={`Tutorial mancing, langkah ${tut + 1} dari ${STEPS.length}`}>
+          <div className="fish-tut" role="dialog" aria-modal="false" aria-label={x(`Tutorial mancing, langkah ${tut + 1} dari ${STEPS.length}`, `Fishing tutorial, step ${tut + 1} of ${STEPS.length}`)}>
             <div className="fish-tut-card">
               <p className="fish-tut-title" aria-hidden="true">
-                <span>T</span>
-                <span>u</span>
-                <span>t</span>
-                <span>o</span>
-                <span>r</span>
-                <span>i</span>
-                <span>a</span>
-                <span>l</span>
+                {[..."Tutorial"].map((c, ci) => (
+                  <span key={ci}>{c}</span>
+                ))}
               </p>
               <p className="fish-tut-step">
                 <b>
                   {tut + 1}/{STEPS.length}
                 </b>
-                {STEPS[tut].t}
+                {en ? STEPS_EN[tut].t : STEPS[tut].t}
               </p>
               <Demo kind={STEPS[tut].demo} />
-              <p className="fish-tut-body">{STEPS[tut].d}</p>
+              <p className="fish-tut-body">{en ? STEPS_EN[tut].d : STEPS[tut].d}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <button type="button" onClick={closeTut} className="text-xs font-black uppercase italic tracking-tighter underline">
-                  Lewati
+                  {x("Lewati", "Skip")}
                 </button>
                 <span className="flex gap-2">
                   {tut > 0 && (
                     <button type="button" onClick={() => setTut(tut - 1)} className="-skew-x-12 border-2 border-[#ecf3fe] px-3 py-1.5 text-xs font-black uppercase italic tracking-tighter">
-                      <span className="inline-block skew-x-12">◀ Balik</span>
+                      <span className="inline-block skew-x-12">{x("◀ Balik", "◀ Back")}</span>
                     </button>
                   )}
                   <button
@@ -538,7 +557,7 @@ export default function FishingGame() {
                     onClick={() => (tut + 1 < STEPS.length ? (setTut(tut + 1), playSfx("click")) : closeTut())}
                     className="-skew-x-12 bg-[#004dd1] px-4 py-1.5 text-xs font-black uppercase italic tracking-tighter text-[#ecf3fe]"
                   >
-                    <span className="inline-block skew-x-12">{tut + 1 < STEPS.length ? "Lanjut ▶" : "Paham, mulai!"}</span>
+                    <span className="inline-block skew-x-12">{tut + 1 < STEPS.length ? x("Lanjut ▶", "Next ▶") : x("Paham, mulai!", "Got it, start!")}</span>
                   </button>
                 </span>
               </div>
@@ -549,22 +568,22 @@ export default function FishingGame() {
 
       {/* seberapa dekat ikan ke darat */}
       <div className="mt-2 flex items-center gap-2 text-[0.65rem] font-black uppercase italic tracking-tighter text-mu">
-        <span>Gulung</span>
+        <span>{x("Gulung", "Reel")}</span>
         <span className="relative h-3 flex-1 -skew-x-12 overflow-hidden border-2 border-fg">
           <span ref={progRef} className="absolute inset-0 origin-left bg-red" style={{ transform: `scaleX(${phase === "caught" ? 1 : 0})` }} />
         </span>
-        <span>Darat</span>
+        <span>{x("Darat", "Shore")}</span>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {!live && phase !== "attack" && (
           <button type="button" onClick={cast} disabled={tut >= 0} className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg disabled:opacity-40`}>
-            <span className="inline-block skew-x-12">{phase === "idle" ? "Lempar kail" : "Lempar lagi"}</span>
+            <span className="inline-block skew-x-12">{phase === "idle" ? x("Lempar kail", "Cast line") : x("Lempar lagi", "Cast again")}</span>
           </button>
         )}
         {live && (
           <>
-            <button type="button" aria-label="Geser penanda ke kiri (tahan)" disabled={!fighting} {...hold(-1)} className={`${btn} touch-none border-[3px] border-fg hover:bg-fg hover:text-bg disabled:opacity-30`}>
+            <button type="button" aria-label={x("Geser penanda ke kiri (tahan)", "Move the marker left (hold)")} disabled={!fighting} {...hold(-1)} className={`${btn} touch-none border-[3px] border-fg hover:bg-fg hover:text-bg disabled:opacity-30`}>
               <span className="inline-block skew-x-12">◀</span>
             </button>
             <button
@@ -572,26 +591,26 @@ export default function FishingGame() {
               type="button"
               onClick={pull}
               disabled={phase === "waiting"}
-              aria-label="Pull! (Space atau Enter)"
+              aria-label={x("Pull! (Space atau Enter)", "Pull! (Space or Enter)")}
               className={`${btn} min-w-36 touch-manipulation bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg disabled:opacity-40`}
             >
-              <span className="inline-block skew-x-12">{phase === "waiting" ? "Tunggu…" : "Pull!!"}</span>
+              <span className="inline-block skew-x-12">{phase === "waiting" ? x("Tunggu…", "Wait…") : "Pull!!"}</span>
             </button>
-            <button type="button" aria-label="Geser penanda ke kanan (tahan)" disabled={!fighting} {...hold(1)} className={`${btn} touch-none border-[3px] border-fg hover:bg-fg hover:text-bg disabled:opacity-30`}>
+            <button type="button" aria-label={x("Geser penanda ke kanan (tahan)", "Move the marker right (hold)")} disabled={!fighting} {...hold(1)} className={`${btn} touch-none border-[3px] border-fg hover:bg-fg hover:text-bg disabled:opacity-30`}>
               <span className="inline-block skew-x-12">▶</span>
             </button>
           </>
         )}
         <p className="text-xs font-bold text-mu">
-          <kbd className="border-2 border-current px-1">←</kbd> <kbd className="border-2 border-current px-1">→</kbd> tahan penanda ·{" "}
-          <kbd className="border-2 border-current px-1">Space</kbd> gulung
+          <kbd className="border-2 border-current px-1">←</kbd> <kbd className="border-2 border-current px-1">→</kbd> {x("tahan penanda", "hold the marker")} ·{" "}
+          <kbd className="border-2 border-current px-1">Space</kbd> {x("gulung", "reel")}
         </p>
       </div>
 
       {/* koleksi */}
       <div className="mt-5">
         <p className="text-xs font-black uppercase italic tracking-tighter text-rt">
-          Koleksi ikan {caughtN}/{FISH.length}
+          {x("Koleksi ikan", "Fish collection")} {caughtN}/{FISH.length}
         </p>
         <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {FISH.map((f) => {
@@ -599,9 +618,9 @@ export default function FishingGame() {
             return (
               <li key={f.id} className={`fish-dex ${got ? "is-got" : ""}`}>
                 <FishIcon className="fish-dex-ico" />
-                <span className="block text-xs font-black uppercase italic leading-tight tracking-tighter">{got ? f.name : "???"}</span>
+                <span className="block text-xs font-black uppercase italic leading-tight tracking-tighter">{got ? fname(f) : "???"}</span>
                 <span className="block text-[0.65rem] font-bold text-mu">
-                  {"★".repeat(f.stars)} {got ? `· ${dex[f.id]} cm` : "· belum tertangkap"}
+                  {"★".repeat(f.stars)} {got ? `· ${dex[f.id]} cm` : x("· belum tertangkap", "· not caught yet")}
                 </span>
               </li>
             );

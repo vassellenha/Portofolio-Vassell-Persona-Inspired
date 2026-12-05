@@ -1,13 +1,14 @@
 // Peta section situs. Beranda ("/") hanya berisi Home, Profil, dan Skills (sampai mission logs);
 // section lain punya halaman sendiri. Dipakai header, menu cepat (M), dan menu pembuka.
+import { prefersReduced } from "./prefs";
 export const SECTIONS = [
-  { id: "home", page: "/", label: "Home", rn: "" },
-  { id: "profile", page: "/", label: "Profil", rn: "I" },
-  { id: "skills", page: "/", label: "Skills", rn: "II" },
-  { id: "projects", page: "/proyek", label: "Proyek", rn: "III" },
-  { id: "references", page: "/referensi", label: "Referensi", rn: "IV" },
-  { id: "playground", page: "/playground", label: "Playground", rn: "V" },
-  { id: "contact", page: "/kontak", label: "Kontak", rn: "VI" },
+  { id: "home", page: "/", label: "Home", k: "nav.home", rn: "" },
+  { id: "profile", page: "/", label: "Profil", k: "nav.profile", rn: "I" },
+  { id: "skills", page: "/", label: "Skills", k: "nav.skills", rn: "II" },
+  { id: "projects", page: "/proyek", label: "Proyek", k: "nav.projects", rn: "III" },
+  { id: "references", page: "/referensi", label: "Referensi", k: "nav.references", rn: "IV" },
+  { id: "playground", page: "/playground", label: "Playground", k: "nav.playground", rn: "V" },
+  { id: "contact", page: "/kontak", label: "Kontak", k: "nav.contact", rn: "VI" },
 ];
 
 const byId = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
@@ -86,7 +87,7 @@ export function irisTransition(update, { x, y } = {}) {
   root.style.setProperty("--iris-x", `${cx}px`);
   root.style.setProperty("--iris-y", `${cy}px`);
   root.style.setProperty("--iris-r", `${Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)))}px`);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = prefersReduced();
   if (!document.startViewTransition || reduce) return Promise.resolve(update());
   root.classList.add("iris");
   const vt = document.startViewTransition(update);

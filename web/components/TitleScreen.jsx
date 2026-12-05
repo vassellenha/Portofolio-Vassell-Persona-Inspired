@@ -11,15 +11,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { playSfx } from "../lib/sfx";
 import { startTitleSong } from "../lib/titleSong";
+import T from "./T";
+import LangSwitch from "./LangSwitch";
+import { useT } from "../lib/useLang";
+import { prefersReduced } from "../lib/prefs";
 
+// Label start menu sengaja tetap bahasa Inggris di kedua bahasa; deskripsinya mengikuti bahasa aktif.
 const ITEMS = [
-  ["#home", "Enter Portfolio"],
-  ["#opening", "Play Opening"],
-  ["#projects", "Projects"],
-  ["#cv", "Download CV"], // unduh /cv.pdf, tetap di start menu
-  ["#contact", "Contact"],
+  ["#home", "Enter Portfolio", "ts.enter.desc"],
+  ["#opening", "Play Opening", "ts.opening.desc"],
 ];
-const CV = "/cv.pdf";
 const SRC = {
   ti: "/title/title-idle.mp4",
   tm: "/title/title-to-menu.mp4",
@@ -32,10 +33,10 @@ const MENU_AT = 0.5; // title-to-menu: ayunan selesai di frame 21 dari 32
 const TITLE_AT = 0.66; // menu-to-title: ayunan selesai di frame 21 dari 161
 const BLEND = 40; // ms: klip transisi menimpa loop hampir seketika (ayunan cepat menyamarkan beda posisi tirai; crossfade panjang malah berbayang)
 
-// M tidak dihitung "any button": M membuka menu cepat bawah air (GlobalFx), juga di layar ini
-const IGNORE = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Escape", "F5", "F12", "m", "M"]);
+// Tombol yang tidak dihitung "any button" (navigasi fokus, modifier, tombol sistem). M = tombol biasa di sini:
+// menu cepat hanya tersedia di dalam portofolio.
+const IGNORE = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Escape", "F5", "F11", "F12"]);
 
-// start="menu": langsung di start menu kelas (dipakai "Quit to Title" dari menu cepat)
 export default function TitleScreen({ onChoose, start = "title" }) {
   const [phase, setPhase] = useState(start); // title | toMenu | menu | toTitle | leaving
   const [act, setAct] = useState(0);
@@ -47,6 +48,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   const btns = useRef([]);
   const song = useRef(null);
   const reduce = useRef(false);
+  const t = useT();
 
   const set = useCallback((p) => {
     phaseRef.current = p;
@@ -102,7 +104,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
 
   // pasang sumber video hanya saat layar judul benar-benar tampil
   useEffect(() => {
-    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reduce.current = prefersReduced();
     if (!document.documentElement.classList.contains("intro")) return;
     for (const k of Object.keys(SRC)) {
       const el = v[k].current;
@@ -185,22 +187,10 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- pilih item ----------
-  // i = indeks item start menu; hrefIn = tujuan dari menu cepat (M) yang tidak ada di start menu
-  const choose = (i, ptIn, any = false, hrefIn = null) => {
+  const choose = (i) => {
     const p = phaseRef.current;
-    if ((!any && p !== "menu" && p !== "menuIn") || p === "leaving" || picked >= 0) return;
-    const href = hrefIn || ITEMS[i][0];
-    if (href === "#cv") {
-      setAct(i);
-      playSfx("click");
-      const a = document.createElement("a");
-      a.href = CV;
-      a.download = "CV-Vassell-Enha-Atthayya.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      return;
-    }
+    if ((p !== "menu" && p !== "menuIn") || picked >= 0) return;
+    const href = ITEMS[i][0];
     setAct(i);
     setPicked(i);
     set("leaving");
@@ -208,7 +198,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
     if (href === "#opening") (song.current?.stop(), setFade(true));
     else song.current?.handoff();
     const r = btns.current[i]?.getBoundingClientRect();
-    const pt = ptIn || (r ? { x: r.left + r.width * 0.25, y: r.top + r.height / 2 } : undefined);
+    const pt = r ? { x: r.left + r.width * 0.25, y: r.top + r.height / 2 } : undefined;
     setTimeout(() => onChoose(href, pt), 160);
   };
   const move = (i) => {
@@ -219,22 +209,10 @@ export default function TitleScreen({ onChoose, start = "title" }) {
     btns.current[n]?.focus({ preventScroll: true });
   };
 
-  // pilihan dari menu cepat (M) yang dibuka di atas layar ini
-  useEffect(() => {
-    const onPick = (e) => {
-      const href = e.detail?.href;
-      if (!href) return;
-      const i = ITEMS.findIndex(([h]) => h === href);
-      choose(Math.max(0, i), e.detail?.pt, true, href);
-    };
-    window.addEventListener("p3:intro-pick", onPick);
-    return () => window.removeEventListener("p3:intro-pick", onPick);
-  });
-
-  // keyboard global selama layar judul aktif (diam saat menu cepat M terbuka di atasnya)
+  // keyboard global selama layar judul aktif
   useEffect(() => {
     const onKey = (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".menu-ov")) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const p = phaseRef.current;
       if (p === "title" || p === "titleIn") {
         if (IGNORE.has(e.key)) return;
@@ -279,27 +257,14 @@ export default function TitleScreen({ onChoose, start = "title" }) {
       {/* Environment A: layar judul */}
       <section className="ts-title" aria-hidden={!titleOn}>
         <p className="ts-kicker">Vassell PORTOFOLIO</p>
-        <button type="button" className="ts-press" onClick={toMenu} tabIndex={titleOn ? 0 : -1} aria-label="Tekan tombol apa saja untuk membuka menu">
+        <button type="button" className="ts-press" onClick={toMenu} tabIndex={titleOn ? 0 : -1} aria-label={t("ts.pressAria")}>
           <span>Press</span>
           <span>Any</span>
           <span>Button</span>
         </button>
-        {needTap ? <p className="ts-sound">Sentuh untuk menyalakan suara</p> : null}
+        {needTap ? <p className="ts-sound"><T k="ts.tap" /></p> : null}
       </section>
       <Logo className="ts-logo-a" title="VEA" />
-      {/* tombol M: menu cepat bawah air, sama seperti di portofolio */}
-      <button
-        type="button"
-        className="p3-mbtn ts-mbtn"
-        aria-label="Buka menu (tombol M)"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => !document.querySelector(".menu-ov") && (playSfx("open"), window.dispatchEvent(new Event("p3:open-menu")))}
-      >
-        <i className="p3-mbtn-w" aria-hidden="true" />
-        <b>M</b>
-        <small>Menu</small>
-      </button>
-
       {/* Environment B: start menu di dalam kelas */}
       <nav className="ts-menu" aria-label="Start menu" aria-hidden={!menuOn}>
         <div className="ts-brand">
@@ -319,15 +284,25 @@ export default function TitleScreen({ onChoose, start = "title" }) {
                 onPointerEnter={(e) => e.pointerType === "mouse" && menuOn && picked < 0 && move(i)}
                 onFocus={() => setAct(i)}
                 onClick={() => choose(i)}
+                aria-describedby="ts-desc"
               >
                 {label}
               </button>
             </li>
           ))}
         </ul>
-        <p className="ts-hint">
-          <kbd>Enter</kbd> Pilih <kbd>Esc</kbd> Kembali
+        {/* deskripsi item aktif: tinggi dicadangkan, teks berganti dengan fade singkat */}
+        <p id="ts-desc" className="ts-desc" aria-live="polite">
+          <span key={act}>
+            <T k={ITEMS[act][2]} />
+          </span>
         </p>
+        <div className="ts-foot">
+          <p className="ts-hint">
+            <kbd>Enter</kbd> <T k="key.select" /> <kbd>Esc</kbd> <T k="key.back" />
+          </p>
+          <LangSwitch className="ts-lang" />
+        </div>
       </nav>
     </div>
   );

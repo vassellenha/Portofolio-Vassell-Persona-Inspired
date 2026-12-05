@@ -13,6 +13,7 @@
 // Jam animasi mengikuti posisi lagu (lib/bgm.js), jadi gambar, SFX (public/sfx/intro.mp3) dan musik selalu serempak.
 // Sekali per sesi; Esc / "Lewati" menutup. Dilewati sepenuhnya bila prefers-reduced-motion.
 import { useEffect, useRef, useState } from "react";
+import TT from "./T";
 import TitleScreen from "./TitleScreen";
 import { useRouter } from "next/navigation";
 import { irisTransition, navTo, sectionHref } from "../lib/sections";
@@ -2739,7 +2740,8 @@ export default function Intro({ cue = null, theme = null }) {
   const router = useRouter();
   const [menu, setMenu] = useState(true);
   const [picked, setPicked] = useState(false);
-  // "Quit to Title" dari menu cepat: layar judul dipasang lagi, langsung di start menu kelas
+  // "Return to Title" dari menu cepat: layar judul dipasang lagi dari awal (PRESS ANY BUTTON).
+  // Timer kunjungan & preferensi tidak direset.
   const [tsStart, setTsStart] = useState("title");
   const [tsKey, setTsKey] = useState(0);
   useEffect(() => {
@@ -2748,7 +2750,7 @@ export default function Intro({ cue = null, theme = null }) {
       if (root.classList.contains("intro")) return;
       wrap.current?.classList.remove("out", "cut");
       root.classList.add("intro");
-      setTsStart("menu");
+      setTsStart("title");
       setTsKey((k) => k + 1);
       setPicked(false);
       setMenu(true);
@@ -2795,11 +2797,11 @@ export default function Intro({ cue = null, theme = null }) {
   };
 
   return (
-    <div ref={wrap} className={`intro-ov${menu && !picked ? " is-menu" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka situs">
+    <div ref={wrap} className={`intro-ov${menu && !picked ? " is-menu" : ""}`} role="dialog" aria-modal="true" aria-label="Opening">
       <canvas ref={ref} className="intro-canvas" aria-hidden="true" />
       {menu && <TitleScreen key={tsKey} start={tsStart} onChoose={choose} />}
       <button type="button" className="intro-skip" onClick={skip}>
-        Lewati
+        <TT k="intro.skip" />
       </button>
     </div>
   );

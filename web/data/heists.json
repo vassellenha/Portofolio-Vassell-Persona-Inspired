@@ -14,7 +14,13 @@
     "code": "VEA-01",
     "category": "Berkas Layanan TI",
     "tagline": "Tiket · Approval · SLA",
-    "type": "internal"
+    "type": "internal",
+    "en": {
+      "target": "Internal helpdesk ticketing system for PT Adhi Karya + the E.V.A virtual assistant (KPPM internship, IT Bureau)",
+      "status": "Completed",
+      "category": "IT Service Files",
+      "tagline": "Tickets · Approval · SLA"
+    }
   },
   {
     "id": 2,
@@ -30,26 +36,44 @@
     "shots": [
       {
         "src": "/projects/amanin/screen-landing.jpg",
-        "alt": "Landing — ajakan scan cepat tanpa login"
+        "alt": "Landing — ajakan scan cepat tanpa login",
+        "en": {
+          "alt": "Landing: quick-scan call to action, no login"
+        }
       },
       {
         "src": "/projects/amanin/screen-scan.jpg",
-        "alt": "Cek Risiko — scan chat, screenshot, tautan, dan QR"
+        "alt": "Cek Risiko — scan chat, screenshot, tautan, dan QR",
+        "en": {
+          "alt": "Risk Check: scan chats, screenshots, links, and QR codes"
+        }
       },
       {
         "src": "/projects/amanin/screen-news.jpg",
-        "alt": "Radar Scam & Siber — panduan modus penipuan"
+        "alt": "Radar Scam & Siber — panduan modus penipuan",
+        "en": {
+          "alt": "Scam & Cyber Radar: a guide to fraud schemes"
+        }
       },
       {
         "src": "/projects/amanin/screen-login.jpg",
-        "alt": "Masuk — profil lokal atau lanjut sebagai tamu"
+        "alt": "Masuk — profil lokal atau lanjut sebagai tamu",
+        "en": {
+          "alt": "Sign in: local profile or continue as a guest"
+        }
       }
     ],
     "code": "VEA-02",
     "category": "Berkas Ancaman Digital",
     "tagline": "Scan · Deteksi · Lindungi",
     "type": "web",
-    "image": "/projects/amanin/hero.jpg"
+    "image": "/projects/amanin/hero.jpg",
+    "en": {
+      "target": "Anti-scam AI assistant that protects people from digital fraud — RISE 2026 Business Plan Competition",
+      "status": "Ongoing",
+      "category": "Digital Threat Files",
+      "tagline": "Scan · Detect · Protect"
+    }
   },
   {
     "id": 3,
@@ -65,7 +89,13 @@
     "category": "Registrasi Pengembalian",
     "tagline": "Scan · Kembalikan · Lacak",
     "type": "web",
-    "image": "/projects/pharvia/hero.jpg"
+    "image": "/projects/pharvia/hero.jpg",
+    "en": {
+      "target": "Digital pharmaceutical take-back platform: returning leftover or expired medicines safely",
+      "status": "Ongoing",
+      "category": "Return Registration",
+      "tagline": "Scan · Return · Track"
+    }
   },
   {
     "id": 4,
@@ -81,7 +111,13 @@
     "category": "Berkas Wirausaha",
     "tagline": "Stok · Kasir · Analitik",
     "type": "web",
-    "image": "/projects/brread/hero.jpg"
+    "image": "/projects/brread/hero.jpg",
+    "en": {
+      "target": "All-in-one bakery management app: online storefront & cart, MRP stock sync, sales analytics (best sellers & trends), a cash book with Excel export, and role-based access.",
+      "status": "Ongoing",
+      "category": "Entrepreneurship Files",
+      "tagline": "Stock · Cashier · Analytics"
+    }
   },
   {
     "id": 5,
@@ -98,12 +134,18 @@
     "category": "Arsip Permainan",
     "tagline": "Pancing · Lawan · Kumpulkan",
     "type": "game",
-    "image": "/projects/catchclash/hero.jpg"
+    "image": "/projects/catchclash/hero.jpg",
+    "en": {
+      "target": "Roblox multiplayer game: players fish, fight, and collect unique fish with various weapons, then battle other players in PvP.",
+      "status": "Ongoing",
+      "category": "Game Archive",
+      "tagline": "Fish · Fight · Collect"
+    }
   },
   {
     "id": 6,
     "codename": "Portfolio",
-    "target": "Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 3, tanpa library animasi",
+    "target": "Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 5, tanpa library animasi",
     "loot": [
       "Next.js",
       "Express",
@@ -115,6 +157,12 @@
     "code": "VEA-06",
     "category": "Berkas Arsip Diri",
     "tagline": "Kaca Pecah · Lanyard · Jukebox",
-    "type": "web"
+    "type": "web",
+    "en": {
+      "target": "The personal portfolio site you are viewing now: lightweight, Persona-themed, with no animation library",
+      "status": "Completed",
+      "category": "Self Archive File",
+      "tagline": "Broken Glass · Lanyard · Jukebox"
+    }
   }
 ]

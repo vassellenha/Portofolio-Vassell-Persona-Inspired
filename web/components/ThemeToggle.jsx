@@ -1,23 +1,17 @@
 "use client";
-// Client Component kecil. Ikon diganti murni lewat CSS (dark:) -> tidak ada state, tidak ada hydration mismatch, tidak ada layout shift.
-
+// Ikon diganti murni lewat CSS (dark:) -> tanpa state, tanpa hydration mismatch. Sinkron dengan Settings (lib/prefs).
 import { IconMoon, IconSun } from "./Icons";
+import { isDark, setTheme } from "../lib/prefs";
+import { useT } from "../lib/useLang";
 
 export default function ThemeToggle() {
-  function toggle() {
-    const root = document.documentElement;
-    const dark = root.classList.toggle("dark");
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {}
-  }
-
+  const t = useT();
   return (
     <button
       type="button"
-      onClick={toggle}
-      aria-label="Ganti tema terang atau gelap"
-      title="Ganti tema"
+      onClick={() => setTheme(!isDark())}
+      aria-label={t("theme.toggle")}
+      title={t("theme.toggle")}
       className="grid h-11 w-11 shrink-0 -skew-x-12 place-items-center bg-[#2fd9ff] text-[#061a44] transition-colors duration-100 hover:bg-[#eaf2ff]"
     >
       <span className="skew-x-12">

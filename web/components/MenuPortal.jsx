@@ -1,10 +1,8 @@
 "use client";
-// Menu P3R yang dibuka lagi dari tombol "Menu" di beranda (event "p3:open-menu").
-// Tampil di atas halaman dengan animasi nyebur air yang sama seperti saat pertama masuk.
-// Memilih item langsung membawa ke section-nya; musik Jukebox tidak diubah.
-// Bisa juga dibuka di atas layar judul / start menu: Resume = tutup menu (tetap di layar judul),
-// pilihan lain diteruskan ke TitleScreen ("p3:intro-pick").
-// "Quit to Title" (#title) membuka lagi layar judul di start menu kelas ("p3:quit-title", lihat Intro.jsx).
+// Menu cepat P3R, dibuka dari tombol Menu / tombol M. HANYA di portofolio yang sedang aktif:
+// tidak bisa dibuka saat layar judul, start menu, transisi, atau opening (html.intro / html.iris).
+// Esc, M, atau Tutup menutupnya tanpa pindah halaman (konteks sebelumnya dipulihkan).
+// Memilih item pindah lewat transisi iris; Return to Title ("p3:quit-title", lihat Intro.jsx) kembali ke PRESS ANY BUTTON.
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,18 +18,17 @@ export default function MenuPortal() {
 
   useEffect(() => {
     const onOpen = () => {
+      const c = document.documentElement.classList;
+      if (c.contains("intro") || c.contains("iris")) return; // bukan di portofolio aktif
       setKey((k) => k + 1);
       setOpen(true);
     };
     const onClose = () => setOpen(false);
-    const onKey = (e) => e.key === "Escape" && document.querySelector(".menu-ov") && setOpen(false);
     window.addEventListener("p3:open-menu", onOpen);
     window.addEventListener("p3:close-menu", onClose);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("p3:open-menu", onOpen);
       window.removeEventListener("p3:close-menu", onClose);
-      window.removeEventListener("keydown", onKey);
     };
   }, []);
 
@@ -48,21 +45,9 @@ export default function MenuPortal() {
   if (!open) return null;
   const close = () => setOpen(false);
   const choose = (href, pt) => {
-    const inIntro = document.documentElement.classList.contains("intro");
     if (href === "#title") {
       close();
-      if (!inIntro) window.dispatchEvent(new Event("p3:quit-title"));
-      return;
-    }
-    if (inIntro) {
-      close();
-      if (href === "#home") return; // Resume di atas layar judul = kembali ke layar judul
-      window.dispatchEvent(new CustomEvent("p3:intro-pick", { detail: { href, pt } }));
-      return;
-    }
-    if (href === "#opening") {
-      close();
-      window.dispatchEvent(new Event("p3:play-opening"));
+      window.dispatchEvent(new Event("p3:quit-title"));
       return;
     }
     return irisTransition(async () => {
@@ -72,7 +57,7 @@ export default function MenuPortal() {
   };
   return (
     <div className="menu-ov" role="dialog" aria-modal="true" aria-label="Menu">
-      <TitleMenu key={key} reopen onChoose={choose} onSkip={close} />
+      <TitleMenu key={key} onChoose={choose} onSkip={close} />
     </div>
   );
 }

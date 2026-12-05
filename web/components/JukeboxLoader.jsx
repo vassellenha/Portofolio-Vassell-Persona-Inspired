@@ -5,6 +5,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { MusicButton, PanelButton } from "./MusicButton";
+import { sharedAudio } from "../lib/bgm";
 
 function Placeholder({ onPlay, onOpen }) {
   return (
@@ -40,6 +41,29 @@ export default function JukeboxLoader({ tracks }) {
       clearTimeout(timer);
     };
   }, []);
+
+  // Settings mengubah musik sebelum Jukebox sempat dimuat: simpan volume, lalu muat Jukebox sekarang.
+  useEffect(() => {
+    if (mode) return;
+    const onSet = (e) => {
+      const d = e.detail || {};
+      if (typeof d.vol === "number") {
+        try {
+          const p = JSON.parse(localStorage.getItem("p5:jukebox") || "{}") || {};
+          localStorage.setItem("p5:jukebox", JSON.stringify({ ...p, v: 2, vol: d.vol }));
+        } catch {}
+      }
+      if (d.on === false) {
+        try {
+          sessionStorage.setItem("p5:bgm-off", "1");
+        } catch {}
+        sharedAudio()?.pause();
+      }
+      setMode({ autoStart: d.on === true && tracks.length > 0, open: false });
+    };
+    window.addEventListener("p3:bgm-set", onSet);
+    return () => window.removeEventListener("p3:bgm-set", onSet);
+  }, [mode, tracks.length]);
 
   if (!mode) {
     return (

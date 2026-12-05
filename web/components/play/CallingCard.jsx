@@ -2,6 +2,7 @@
 // Calling Card Generator: render <canvas> native -> unduh PNG / share (Web Share API bila tersedia).
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../../lib/sfx";
+import { useX } from "../../lib/useLang";
 
 const W = 1000;
 const H = 560;
@@ -73,6 +74,7 @@ function draw(canvas, name, msg) {
 }
 
 export default function CallingCard() {
+  const x = useX();
   const canvasRef = useRef(null);
   const [name, setName] = useState("Vassell");
   const [msg, setMsg] = useState("Terima kasih sudah berkunjung");
@@ -96,7 +98,7 @@ export default function CallingCard() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     playSfx("rankup");
-    setNote("Kartu diunduh.");
+    setNote(x("Kartu diunduh.", "Card downloaded."));
   }
 
   async function share() {
@@ -106,9 +108,9 @@ export default function CallingCard() {
     try {
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "Calling Card" });
       else await navigator.share({ title: "Calling Card", text: `${name}: ${msg}`, url: location.href });
-      setNote("Dibagikan.");
+      setNote(x("Dibagikan.", "Shared."));
     } catch {
-      setNote("Share dibatalkan.");
+      setNote(x("Share dibatalkan.", "Sharing cancelled."));
     }
   }
 
@@ -121,19 +123,19 @@ export default function CallingCard() {
     <div className="grid gap-6 md:grid-cols-[1fr_1.4fr]">
       <div className="space-y-4">
         <label className="block text-sm font-black uppercase italic tracking-tighter">
-          Nama target
-          <input className={field} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder="Nama" />
+          {x("Nama target", "Recipient name")}
+          <input className={field} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder={x("Nama", "Name")} />
         </label>
         <label className="block text-sm font-black uppercase italic tracking-tighter">
-          Pesan ({msg.length}/90)
-          <textarea className={field} rows={3} value={msg} maxLength={90} onChange={(e) => setMsg(e.target.value)} placeholder="Tulis pesanmu" />
+          {x("Pesan", "Message")} ({msg.length}/90)
+          <textarea className={field} rows={3} value={msg} maxLength={90} onChange={(e) => setMsg(e.target.value)} placeholder={x("Tulis pesanmu", "Write your message")} />
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={download} aria-label="Unduh kartu sebagai PNG" className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg`}>
+          <button type="button" onClick={download} aria-label={x("Unduh kartu sebagai PNG", "Download the card as PNG")} className={`${btn} bg-red text-[#ecf3fe] hover:bg-fg hover:text-bg`}>
             <span className="inline-block skew-x-12">Download PNG</span>
           </button>
           {canShare && (
-            <button type="button" onClick={share} aria-label="Bagikan kartu" className={`${btn} border-[3px] border-fg hover:bg-fg hover:text-bg`}>
+            <button type="button" onClick={share} aria-label={x("Bagikan kartu", "Share the card")} className={`${btn} border-[3px] border-fg hover:bg-fg hover:text-bg`}>
               <span className="inline-block skew-x-12">Share</span>
             </button>
           )}
@@ -147,7 +149,7 @@ export default function CallingCard() {
         width={W}
         height={H}
         role="img"
-        aria-label={`Pratinjau calling card untuk ${name}: ${msg}`}
+        aria-label={x(`Pratinjau calling card untuk ${name}: ${msg}`, `Calling card preview for ${name}: ${msg}`)}
         className="h-auto w-full border-[3px] border-fg"
       />
     </div>

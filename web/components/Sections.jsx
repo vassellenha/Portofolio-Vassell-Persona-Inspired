@@ -6,6 +6,8 @@ import PlaygroundLoader from "./PlaygroundLoader";
 import CopyEmail from "./CopyEmail";
 import HeroCard from "./HeroCard";
 import MenuButton from "./MenuButton";
+import T, { L, ax } from "./T";
+import { DICT } from "../lib/i18n";
 import { IconGithub, IconInstagram, IconLinkedin, IconImage } from "./Icons";
 
 const TONES = ["w", "r", "k"];
@@ -18,7 +20,7 @@ function SectionTitle({ id, children, kicker, n }) {
       {kicker && <p className="mb-2 text-xs font-black uppercase italic tracking-tighter text-rt sm:text-sm">{kicker}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {n ? (
-          <span aria-hidden="true" className="rn" title={`Bagian ${n}`}>
+          <span aria-hidden="true" className="rn" {...ax(`${DICT.id["sec.part"]} ${n}`, `${DICT.en["sec.part"]} ${n}`, "title")}>
             <span>{ROMAN[n]}</span>
           </span>
         ) : null}
@@ -138,7 +140,11 @@ function Building() {
 export function Hero({ profile }) {
   const words = profile.name.split(" ");
   const HT = ["w", "c", "w"];
-  const ticker = Array.from({ length: 4 }, () => `Sistem Informasi — Telkom University  /  ${profile.title} // ${profile.nickname}  /`);
+  const ticker = Array.from({ length: 4 }, (_, i) => (
+    <span key={i}>
+      <T k="hero.ticker" />  /  {profile.title} // {profile.nickname}  /
+    </span>
+  ));
 
   return (
     <section id="home" aria-labelledby="hero-title" className="p5-dark p3-sky relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-hidden">
@@ -156,7 +162,7 @@ export function Hero({ profile }) {
 
       {/* Kartu nama yang digantung dengan lanyard: bisa ditarik, diayun, dibalik */}
       <div className="pointer-events-none relative z-20 px-4 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[38%]">
-        <HeroCard name={profile.name} role="Fullstack Developer · Cloud Engineer" />
+        <HeroCard name={profile.name} role={DICT.id["hero.role"]} />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:pt-12 lg:pt-16">
@@ -177,7 +183,9 @@ export function Hero({ profile }) {
           </Slash>
           <span className="text-sm font-black uppercase italic tracking-tighter sm:text-lg">a.k.a. “{profile.nickname}”</span>
         </p>
-        <p className="mt-6 max-w-xl border-l-[6px] border-[#2fd9ff] py-1 pl-4 text-base font-bold sm:text-lg">{profile.tagline}</p>
+        <p className="mt-6 max-w-xl border-l-[6px] border-[#2fd9ff] py-1 pl-4 text-base font-bold sm:text-lg">
+          <L o={profile} k="tagline" />
+        </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <MenuButton className="-skew-x-12 bg-[#ecf3fe] px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#061a44] transition-colors duration-100 hover:bg-[#ff1438] hover:text-[#ecf3fe]" />
@@ -186,14 +194,18 @@ export function Hero({ profile }) {
             data-nav="wipe"
             className="-skew-x-12 bg-[#2fd9ff] px-6 py-3 text-base font-black uppercase italic tracking-tighter text-[#061a44] transition-colors duration-100 hover:bg-fg hover:text-bg"
           >
-            <span className="inline-block skew-x-12">Lihat Proyek</span>
+            <span className="inline-block skew-x-12">
+              <T k="hero.projects" />
+            </span>
           </a>
           <a
             href="/playground"
             data-nav="wipe"
             className="-skew-x-12 border-[3px] border-fg px-6 py-3 text-base font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-fg hover:text-bg"
           >
-            <span className="inline-block skew-x-12">Playground</span>
+            <span className="inline-block skew-x-12">
+              <T k="nav.playground" />
+            </span>
           </a>
         </div>
       </div>
@@ -205,9 +217,7 @@ export function Hero({ profile }) {
           <div className="marquee flex w-max whitespace-nowrap font-display text-base font-black uppercase italic tracking-tighter text-[#061a44] sm:text-2xl">
             {[0, 1].map((k) => (
               <span key={k} className="flex shrink-0 gap-8 pr-8">
-                {ticker.map((t, i) => (
-                  <span key={i}>{t}</span>
-                ))}
+                {ticker}
               </span>
             ))}
           </div>
@@ -228,17 +238,21 @@ export function Profile({ profile }) {
   return (
     <section id="profile" aria-labelledby="profile-title" className="p5-dark torn -mt-5 pb-20 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle n={1} id="profile-title" kicker="Ringkasan profil — social stats">
-          Profil
+        <SectionTitle n={1} id="profile-title" kicker={<T k="pf.kicker" />}>
+          <T k="pf.title" />
         </SectionTitle>
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
           <div>
-            <p className="text-lg font-bold leading-snug sm:text-xl">{profile.bio}</p>
+            <p className="text-lg font-bold leading-snug sm:text-xl">
+              <L o={profile} k="bio" />
+            </p>
             <p className="mt-4">
-              <Slash tone="r" className="text-sm sm:text-base">{profile.university}</Slash>
+              <Slash tone="r" className="text-sm sm:text-base">
+                <L o={profile} k="university" />
+              </Slash>
             </p>
             <p className="mt-6 text-xs font-black uppercase italic tracking-tighter text-mu">
-              Ketuk tiap parameter untuk melihat rinciannya — dan coba klik bintang emasnya.
+              <T k="pf.hint" />
             </p>
           </div>
           <SocialStats stats={profile.stats} />
@@ -252,7 +266,7 @@ export function Profile({ profile }) {
 export function Skills({ profile }) {
   return (
     <section id="skills" aria-labelledby="skills-title" className="mx-auto max-w-6xl px-4 py-20">
-      <SectionTitle n={2} id="skills-title" kicker="Keahlian & teknologi">
+      <SectionTitle n={2} id="skills-title" kicker={<T k="sk.kicker" />}>
         Skills
       </SectionTitle>
       <div className="grid gap-8 md:grid-cols-2">
@@ -260,16 +274,18 @@ export function Skills({ profile }) {
           <div key={g.group}>
             <h3 className="mb-3">
               <Slash tone="w" className="text-base sm:text-lg">
-                {g.group}
+                <L o={g} k="group" />
               </Slash>
             </h3>
             <ul className="flex flex-wrap gap-2">
-              {g.items.map((it) => (
+              {g.items.map((it, ii) => (
                 <li
                   key={it}
                   className="-skew-x-12 border-[3px] border-fg px-3 py-1 text-sm font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe]"
                 >
-                  <span className="inline-block skew-x-12">{it}</span>
+                  <span className="inline-block skew-x-12">
+                    <T id={it} en={g.en?.items?.[ii] ?? it} />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -280,29 +296,36 @@ export function Skills({ profile }) {
       <MissionLogs items={profile.experience} />
 
       <h3 className="mb-6 mt-14">
-        <Slash tone="r" className="text-2xl sm:text-3xl">Sertifikat</Slash>
+        <Slash tone="r" className="text-2xl sm:text-3xl">
+          <T k="sk.cert" />
+        </Slash>
       </h3>
       <div className="max-w-xl overflow-hidden">
         <a href="/sertifikat-sap.jpg" target="_blank" rel="noreferrer" className="cert-frame block transition-opacity duration-100 hover:opacity-90">
-          <span className="cert-ribbon" aria-hidden="true">Diperoleh</span>
+          <span className="cert-ribbon" aria-hidden="true">
+            <T k="sk.certBadge" />
+          </span>
           <img
             src="/sertifikat-sap.jpg"
-            alt="Sertifikat Penghargaan — Asisten Praktikum Sistem Enterprise, Telkom University"
+            {...ax(DICT.id["sk.certAlt"], DICT.en["sk.certAlt"], "alt")}
             className="block w-full"
             loading="lazy"
           />
         </a>
       </div>
       <p className="mt-3 max-w-xl text-sm text-mu">
-        <span className="font-black uppercase italic tracking-tighter text-rt">Predikat Baik Sekali</span> — Asisten Praktikum Sistem Enterprise (SAP), Prodi S1 Sistem Informasi Telkom University, Semester Ganjil 2024/2025.
+        <span className="font-black uppercase italic tracking-tighter text-rt">
+          <T k="sk.certNote1" />
+        </span>
+        <T k="sk.certNote2" />
       </p>
     </section>
   );
 }
 
 /* ---------------- PROYEK (berkas target: foto miring + pelat judul) ---------------- */
-const PF_LABEL = { all: "Semua", web: "Web App", internal: "Internal", game: "Game" };
-const PF_NOIMG = { internal: "Internal perusahaan — tanpa tangkapan layar publik", web: "Situs yang sedang kamu buka" };
+const PF_LABEL = { all: <T k="pj.all" />, web: "Web App", internal: "Internal", game: "Game" };
+const PF_NOIMG = { internal: <T k="pj.noimgInternal" />, web: <T k="pj.noimgWeb" /> };
 
 export function Heists({ heists }) {
   const done = heists.filter((h) => h.status === "Selesai" || h.status === "Secured").length;
@@ -310,17 +333,23 @@ export function Heists({ heists }) {
   return (
     <section id="projects" aria-labelledby="projects-title" className="inv torn -mt-5 pb-24 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle n={3} id="projects-title" kicker="Proyek — klik berkas untuk membuka detail">
-          Proyek
+        <SectionTitle n={3} id="projects-title" kicker={<T k="pj.kicker" />}>
+          <T k="nav.projects" />
         </SectionTitle>
 
         <p className="-mt-6 mb-8 flex flex-wrap gap-x-6 gap-y-1 text-xs font-black uppercase italic tracking-tighter text-mu">
-          <span><span className="text-rt">{heists.length}</span> Total</span>
-          <span><span className="text-rt">{done}</span> Selesai</span>
-          <span><span className="text-rt">{heists.length - done}</span> Berjalan</span>
+          <span>
+            <span className="text-rt">{heists.length}</span> <T k="pj.total" />
+          </span>
+          <span>
+            <span className="text-rt">{done}</span> <T k="pj.done" />
+          </span>
+          <span>
+            <span className="text-rt">{heists.length - done}</span> <T k="pj.wip" />
+          </span>
         </p>
 
-        <div className="pf-tabs mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter tipe proyek">
+        <div className="pf-tabs mb-10 flex flex-wrap gap-2" role="group" {...ax(DICT.id["pj.filter"], DICT.en["pj.filter"])}>
           {types.map((t, ti) => (
             <span key={t}>
               <input type="radio" name="pf" id={`pf-${t}`} className="peer sr-only" defaultChecked={ti === 0} />
@@ -338,25 +367,29 @@ export function Heists({ heists }) {
           {heists.map((h, i) => {
             const slug = (h.code ? h.code : `vea-${String(i + 1).padStart(2, "0")}`).toLowerCase();
             const status = { Secured: "Selesai", "In Progress": "Berjalan" }[h.status] ?? h.status;
+            const statusEn = h.en?.status ?? { Selesai: "Completed", Berjalan: "Ongoing" }[status] ?? status;
             const loot = h.loot ?? [];
             return (
               <li key={h.id ?? h.codename} data-type={h.type} className="pj">
-                <a href={`/projek/${slug}`} data-nav="dagger" className="pj-shot" aria-label={`Buka detail ${h.codename}`}>
+                <a href={`/projek/${slug}`} data-nav="dagger" className="pj-shot" {...ax(`${DICT.id["pj.openDetail"]} ${h.codename}`, `${DICT.en["pj.openDetail"]} ${h.codename}`)}>
                   <span className="pj-frame">
                     <span className="pj-img">
                       {h.image ? (
-                        <img src={h.image} alt={`Tampilan ${h.codename}`} loading="lazy" />
+                        <img src={h.image} {...ax(`${DICT.id["pj.view"]} ${h.codename}`, `${DICT.en["pj.view"]} ${h.codename}`, "alt")} loading="lazy" />
                       ) : (
                         <span className="pj-noimg">
                           <b>{h.code ?? String(i + 1).padStart(2, "0")}</b>
-                          <i>{PF_NOIMG[h.type] ?? "Tanpa tangkapan layar"}</i>
+                          <i>{PF_NOIMG[h.type] ?? <T k="pj.noimg" />}</i>
                         </span>
                       )}
                     </span>
                   </span>
                   {h.code && <span className="pj-code">{h.code}</span>}
-                  <span className={`pj-stamp ${status === "Selesai" ? "" : "is-wip"}`}>{status}</span>
-                  <span className="pj-open">Buka berkas →</span>
+                  <span className={`pj-stamp ${status === "Selesai" ? "" : "is-wip"}`}><T id={status} en={statusEn} />
+                  </span>
+                  <span className="pj-open">
+                    <T k="pj.open" />
+                  </span>
                 </a>
 
                 <div className="pj-body">
@@ -366,11 +399,18 @@ export function Heists({ heists }) {
                     </a>
                   </h3>
                   <p className="mt-4 text-[0.7rem] font-black uppercase italic tracking-tighter text-rt sm:text-xs">
-                    {h.category ?? PF_LABEL[h.type] ?? "Proyek"}
-                    {h.tagline && <span className="text-mu"> — {h.tagline}</span>}
+                    {h.category ? <L o={h} k="category" /> : PF_LABEL[h.type] ?? <T k="nav.projects" />}
+                    {h.tagline && (
+                      <span className="text-mu">
+                        {" "}
+                        — <L o={h} k="tagline" />
+                      </span>
+                    )}
                   </p>
-                  <p className="mt-2 text-sm font-semibold leading-relaxed">{h.target}</p>
-                  <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Teknologi">
+                  <p className="mt-2 text-sm font-semibold leading-relaxed">
+                    <L o={h} k="target" />
+                  </p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5" {...ax(DICT.id["pj.tech"], DICT.en["pj.tech"])}>
                     {loot.slice(0, 5).map((l) => (
                       <li key={l} className="-skew-x-12 border-2 border-current px-2 py-0.5 text-[0.7rem] font-black uppercase italic tracking-tighter">
                         <span className="inline-block skew-x-12">{l}</span>
@@ -385,13 +425,13 @@ export function Heists({ heists }) {
                   <p className="mt-5 flex flex-wrap items-center gap-3">
                     <a href={`/projek/${slug}`} data-nav="dagger" className="pj-btn is-main">
                       <span>
-                        <IconImage width={14} height={14} /> Detail
+                        <IconImage width={14} height={14} /> <T k="pj.detail" />
                       </span>
                     </a>
                     {h.link && (
-                      <a href={h.link} target="_blank" rel="noopener noreferrer" aria-label={`Buka kode ${h.codename} di GitHub (tab baru)`} className="pj-btn">
+                      <a href={h.link} target="_blank" rel="noopener noreferrer" {...ax(`${h.codename}: ${DICT.id["pj.openCode"]}`, `${h.codename}: ${DICT.en["pj.openCode"]}`)} className="pj-btn">
                         <span>
-                          <IconGithub width={14} height={14} /> Kode
+                          <IconGithub width={14} height={14} /> <T k="pj.code" />
                         </span>
                       </a>
                     )}
@@ -410,14 +450,14 @@ export function Heists({ heists }) {
 export function Confidant({ confidants }) {
   return (
     <section id="references" aria-labelledby="references-title" className="mx-auto max-w-6xl px-4 py-20">
-      <SectionTitle n={4} id="references-title" kicker="Relasi profesional - klik kartu untuk membaca testimoni">
-        Referensi
+      <SectionTitle n={4} id="references-title" kicker={<T k="rf.kicker" />}>
+        <T k="rf.title" />
       </SectionTitle>
       <BurnDefs />
       <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {confidants.map((c, ci) => (
           <li key={c.name} className={ci % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"}>
-            <TarotCard id={`ref-${ci}`} index={ci} role={c.role} name={c.name} quote={c.quote} />
+            <TarotCard id={`ref-${ci}`} index={ci} role={c.role} name={c.name} quote={c.quote} en={c.en} />
           </li>
         ))}
       </ul>
@@ -430,12 +470,13 @@ export function Playground() {
   return (
     <section id="playground" aria-labelledby="playground-title" className="inv torn -mt-5 pb-20 pt-24">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle n={5} id="playground-title" kicker="Mini-game & alat">
-          Playground
+        <SectionTitle n={5} id="playground-title" kicker={<T k="pg.kicker" />}>
+          <T k="nav.playground" />
         </SectionTitle>
         <p className="mb-8 max-w-xl font-bold">
-          Beberapa proyek kecil interaktif. Dimuat hanya saat dibuka — tombol <kbd className="border-2 border-current px-1">M</kbd> membuka menu cepat. Ada
-          kejutan kecil untuk yang menemukan kode lama.
+          <T k="pg.p1" />
+          <kbd className="border-2 border-current px-1">M</kbd>
+          <T k="pg.p2" />
         </p>
         <PlaygroundLoader />
       </div>
@@ -453,10 +494,12 @@ const SOCIALS = [
 export function Contact({ profile }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-6xl px-4 pb-28 pt-20">
-      <SectionTitle n={6} id="contact-title" kicker="Hubungi saya">
-        Kontak
+      <SectionTitle n={6} id="contact-title" kicker={<T k="ct.kicker" />}>
+        <T k="ct.title" />
       </SectionTitle>
-      <p className="mb-8 max-w-xl text-lg font-bold">Tertarik berkolaborasi atau punya pertanyaan? Silakan hubungi saya, akan saya balas secepatnya.</p>
+      <p className="mb-8 max-w-xl text-lg font-bold">
+        <T k="ct.p" />
+      </p>
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <a
           href={`mailto:${profile.email}`}
@@ -468,10 +511,12 @@ export function Contact({ profile }) {
         <a
           href={profile.cv}
           download
-          aria-label="Unduh CV (PDF)"
+          {...ax(DICT.id["ct.cvAria"], DICT.en["ct.cvAria"])}
           className="-skew-x-12 border-[3px] border-fg px-5 py-2 text-sm font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-fg hover:text-bg"
         >
-          <span className="inline-block skew-x-12">Download CV</span>
+          <span className="inline-block skew-x-12">
+            <T k="ct.cv" />
+          </span>
         </a>
       </div>
       <ul className="grid gap-4 sm:grid-cols-3">
@@ -481,7 +526,7 @@ export function Contact({ profile }) {
               href={profile.links[k]}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${label} (buka di tab baru)`}
+              {...ax(`${label} ${DICT.id["ct.newTab"]}`, `${label} ${DICT.en["ct.newTab"]}`)}
               className="flex -skew-x-6 items-center gap-4 border-[3px] border-fg bg-bg p-5 shadow-[6px_6px_0_var(--red)] transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe] hover:shadow-[6px_6px_0_var(--fg)]"
             >
               <Icon className="h-8 w-8 shrink-0" />
@@ -491,7 +536,7 @@ export function Contact({ profile }) {
         ))}
       </ul>
       <footer className="mt-20 border-t-[3px] border-fg pt-6 text-xs font-bold uppercase text-mu">
-        © {new Date().getFullYear()} {profile.name} · Built with Next.js + Express · Take your time.
+        © {new Date().getFullYear()} {profile.name} · <T k="ct.footer" />
       </footer>
     </section>
   );

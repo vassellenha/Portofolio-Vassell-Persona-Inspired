@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { isSfxOn } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
 
 const FONT = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 const RED = "#0055e8";
@@ -38,7 +39,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
     const cv = ref.current;
     const ctx = cv.getContext("2d");
     const { title, lines } = text.current;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReduced();
     let W = 0;
     let H = 0;
     let D = 0;

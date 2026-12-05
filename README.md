@@ -63,7 +63,7 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 | **Pharvia** | `BERJALAN` | Platform digital pharmaceutical take-back: mengembalikan obat sisa/kedaluwarsa dengan aman | Web Platform, HTML |
 | **KWU-BRREAD** | `BERJALAN` | Aplikasi manajemen toko roti all-in-one: storefront & keranjang online, sinkronisasi stok MRP, analitik penjualan (best seller & tren), buku kas dengan ekspor Excel, serta akses berbasis peran. | Laravel, Blade |
 | **Catch & Clash** | `BERJALAN` | Game multiplayer Roblox: pemain memancing, bertarung, dan mengumpulkan ikan unik dengan berbagai senjata, lalu bertanding PvP melawan pemain lain. | Roblox, Python, Lua |
-| **Portfolio** | `SELESAI` | Situs portofolio pribadi yang sedang kamu lihat - ringan, bertema Persona 3, tanpa library animasi | Next.js, Express, Tailwind CSS, Vercel |
+| **Portfolio** | `SELESAI` | Situs portofolio pribadi yang sedang kamu lihat - ringan, bertema Persona 5, tanpa library animasi | Next.js, Express, Tailwind CSS, Vercel |
 
 </details>
 

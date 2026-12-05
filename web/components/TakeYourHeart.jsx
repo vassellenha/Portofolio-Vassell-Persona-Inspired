@@ -1,6 +1,7 @@
 "use client";
 // Easter egg Konami: overlay layar penuh (pecahan kaca + glitch, murni CSS). Tema merah aktif lewat html[data-secret].
 import { useEffect, useRef } from "react";
+import T, { ax } from "./T";
 
 const SHARDS = Array.from({ length: 6 }, (_, i) => {
   const w = 100 / 6;
@@ -34,19 +35,21 @@ export default function TakeYourHeart({ onDone }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Tema rahasia"
+      {...ax("Tema rahasia", "Secret theme")}
       onClick={() => done.current()}
       className="fixed inset-0 z-[300] grid place-items-center overflow-hidden bg-[#050a15] text-[#ecf3fe]"
     >
       <div className="relative text-center">
         <p
-          data-text="TEMA RAHASIA"
+          data-text="SECRET THEME"
           className="glitch relative -skew-x-12 font-display text-[clamp(2.2rem,11vw,7rem)] font-black uppercase italic leading-none tracking-tighter"
         >
-          TEMA RAHASIA
+          <T id="TEMA RAHASIA" en="SECRET THEME" />
         </p>
         <p className="mt-6 text-sm font-black uppercase italic tracking-tighter text-[#004dd1] [text-shadow:0_0_0_#ecf3fe]">
-          <span className="bg-[#ecf3fe] px-3 py-1">Tema rahasia aktif — ulangi kode untuk mematikan</span>
+          <span className="bg-[#ecf3fe] px-3 py-1">
+            <T k="secret.on" />
+          </span>
         </p>
       </div>
       {SHARDS.map((s, i) => (

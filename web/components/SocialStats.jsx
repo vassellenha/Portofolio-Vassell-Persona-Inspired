@@ -4,6 +4,8 @@
 // untuk melihat rincian. Level maksimum 9 (mengikuti data profile.json).
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
+import T, { L, ax } from "./T";
 
 const MAX = 9;
 const C = [300, 312]; // pusat bintang di viewBox 600x600
@@ -79,7 +81,7 @@ export default function SocialStats({ stats }) {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    if (prefersReduced() || !("IntersectionObserver" in window)) {
       setK(1);
       return;
     }
@@ -171,7 +173,7 @@ export default function SocialStats({ stats }) {
         ))}
 
         {/* tombol di tengah: putar bintangnya */}
-        <button type="button" className="ss-core" onClick={twirl} aria-label="Putar bintang dan lihat parameter berikutnya">
+        <button type="button" className="ss-core" onClick={twirl} {...ax("Putar bintang dan lihat parameter berikutnya", "Spin the star and view the next parameter")}>
           {spin > 0 && (
             <span key={spin} className="ss-burst" aria-hidden="true">
               {Array.from({ length: 10 }, (_, n) => (
@@ -196,15 +198,22 @@ export default function SocialStats({ stats }) {
               onMouseEnter={() => setSel(i)}
               onFocus={() => setSel(i)}
               aria-pressed={sel === i}
-              aria-label={`${s.key}, level ${s.level} dari ${MAX}, ${rank}`}
+              {...ax(`${s.key}, level ${s.level} dari ${MAX}, ${rank}`, `${s.en?.key ?? s.key}, level ${s.level} of ${MAX}, ${s.en?.rank ?? rank}`)}
               className={`ss-label ${sel === i ? "is-on" : ""}`}
               style={{ left: p.left, right: p.right, top: p.top, translate: `${p.tx} 0`, textAlign: p.align, alignItems: p.align === "center" ? "center" : p.align === "right" ? "flex-end" : "flex-start" }}
             >
               <span className="ss-name">
-                <Cut text={s.key} seed={i + 3} />
+                <span className="i-id">
+                  <Cut text={s.key} seed={i + 3} />
+                </span>
+                <span className="i-en">
+                  <Cut text={s.en?.key ?? s.key} seed={i + 3} />
+                </span>
                 <span className="ss-lv">{s.level}</span>
               </span>
-              <span className="ss-rank">{rank}</span>
+              <span className="ss-rank">
+                <T id={rank} en={s.en?.rank ?? rank} />
+              </span>
             </button>
           );
         })}
@@ -212,15 +221,23 @@ export default function SocialStats({ stats }) {
 
       <div className="ss-detail" role="status" aria-live="polite">
         <p className="ss-detail-head">
-          <span>{cur.key}</span>
+          <span>
+            <L o={cur} k="key" />
+          </span>
           <span className="ss-detail-lv">
             Lv {cur.level}
             <small>/{MAX}</small>
           </span>
-          <span className="ss-detail-rank">{cur.rank ?? FALLBACK[Math.min(MAX, cur.level)]}</span>
+          <span className="ss-detail-rank">
+            <T id={cur.rank ?? FALLBACK[Math.min(MAX, cur.level)]} en={cur.en?.rank ?? cur.rank ?? FALLBACK[Math.min(MAX, cur.level)]} />
+          </span>
         </p>
-        <p className="ss-detail-body">{cur.skill}</p>
-        <p className="ss-detail-tip" aria-hidden="true">★ Klik bintang emasnya{spin > 0 ? ` — putaran ke-${spin}` : ""}</p>
+        <p className="ss-detail-body">
+          <L o={cur} k="skill" />
+        </p>
+        <p className="ss-detail-tip" aria-hidden="true"><T k="ss.tip" />
+          {spin > 0 ? <> — <T id={`putaran ke-${spin}`} en={`spin #${spin}`} /></> : null}
+        </p>
       </div>
     </div>
   );

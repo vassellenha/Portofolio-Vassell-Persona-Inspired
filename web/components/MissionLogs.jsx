@@ -7,9 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import Slash from "./Slash";
 import { IconBriefcase, IconUsers, IconCamera, IconCap, IconStar } from "./Icons";
 import { playSfx } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
+import T, { L, ax } from "./T";
 
 const XP_ICON = { internship: IconBriefcase, competition: IconStar, photo: IconCamera, org: IconUsers, academic: IconCap };
-const XP_KIND = { internship: "Magang", competition: "Kompetisi", photo: "Dokumentasi", org: "Organisasi", academic: "Akademik" };
+const XP_KIND = ["internship", "competition", "photo", "org", "academic"];
 
 // Van orisinal (tampak samping, menghadap kanan)
 const Van = () => (
@@ -49,7 +51,7 @@ export default function MissionLogs({ items }) {
     const list = listRef.current;
     const road = roadRef.current;
     if (!list || !road || !road.getTotalLength) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // semua log langsung terlihat
+    if (prefersReduced()) return; // semua log langsung terlihat
     setArmed(true);
 
     const G = { total: 0, nodes: [], y0: 0, y1: 0, ready: false };
@@ -203,17 +205,20 @@ export default function MissionLogs({ items }) {
     <div className="ml">
       <div className="mb-8 mt-14 flex flex-wrap items-end gap-x-4 gap-y-2">
         <h3>
-          <Slash tone="r" className="text-2xl sm:text-3xl">Mission Logs</Slash>
+          <Slash tone="r" className="text-2xl sm:text-3xl">
+            <T k="ml.title" />
+          </Slash>
         </h3>
         <p className="text-xs font-black uppercase italic tracking-tighter text-mu" aria-live="polite">
           <span className="text-rt">
             {open}/{n}
           </span>{" "}
-          log terbuka{armed && !arrived ? " — scroll, van misi membuka sisanya" : ""}
+          <T k="ml.open" />
+          {armed && !arrived ? <T k="ml.scroll" /> : null}
         </p>
       </div>
 
-      <ol ref={listRef} className={`wx ${armed ? "is-armed" : ""} ${arrived ? "is-done" : ""}`} aria-label="Mission logs, terbaru di atas">
+      <ol ref={listRef} className={`wx ${armed ? "is-armed" : ""} ${arrived ? "is-done" : ""}`} {...ax("Mission logs, terbaru di atas", "Mission logs, newest first")}>
         <li className="ml-layer" aria-hidden="true" role="presentation">
           <svg className="ml-road" preserveAspectRatio="none" focusable="false">
             <path ref={roadRef} className="ml-asphalt" fill="none" />
@@ -225,7 +230,7 @@ export default function MissionLogs({ items }) {
           </span>
           <span ref={endRef} className="ml-pin ml-goal">
             <i />
-            <b>{arrived ? "Mission complete" : "Tujuan"}</b>
+            <b>{arrived ? <T k="ml.done" /> : <T k="ml.goal" />}</b>
           </span>
           <span ref={vanRef} className="ml-van">
             <span className="ml-van-in">
@@ -245,7 +250,9 @@ export default function MissionLogs({ items }) {
                 <span className="wx-no">{no}</span>
               </div>
               <article className="wx-card">
-                {i === 0 && <span className="wx-new">Terbaru</span>}
+                {i === 0 && <span className="wx-new">
+                    <T k="ml.new" />
+                  </span>}
                 <div className="wx-in inv">
                   <span className="wx-dots" aria-hidden="true" />
                   <span className="wx-ghost" aria-hidden="true">{no}</span>
@@ -255,18 +262,26 @@ export default function MissionLogs({ items }) {
                     </span>
                     <span className="-skew-x-12 bg-fg px-2 py-0.5 text-[0.7rem] font-black uppercase italic tracking-tighter text-bg">
                       <span className="inline-block skew-x-12">
-                        Log {no} · {XP_KIND[e.kind] ?? "Misi"}
+                        Log {no} · <T k={`ml.kind.${XP_KIND.includes(e.kind) ? e.kind : "other"}`} />
                       </span>
                     </span>
-                    <span className="text-[0.7rem] font-black uppercase italic tracking-tighter text-rt sm:text-xs">{e.period}</span>
+                    <span className="text-[0.7rem] font-black uppercase italic tracking-tighter text-rt sm:text-xs">
+                      <L o={e} k="period" />
+                    </span>
                   </div>
-                  <h4 className="relative mt-4 font-display text-xl font-black uppercase italic leading-[1.05] tracking-tighter sm:text-2xl">{e.role}</h4>
+                  <h4 className="relative mt-4 font-display text-xl font-black uppercase italic leading-[1.05] tracking-tighter sm:text-2xl">
+                    <L o={e} k="role" />
+                  </h4>
                   <p className="relative mt-2">
                     <span className="inline-block -skew-x-12 bg-red px-2 py-1 text-xs font-black tracking-tight text-[#ecf3fe] sm:text-sm">
-                      <span className="inline-block skew-x-12">{e.org}</span>
+                      <span className="inline-block skew-x-12">
+                        <L o={e} k="org" />
+                      </span>
                     </span>
                   </p>
-                  <p className="relative mt-3 text-sm font-semibold leading-relaxed">{e.desc}</p>
+                  <p className="relative mt-3 text-sm font-semibold leading-relaxed">
+                    <L o={e} k="desc" />
+                  </p>
                 </div>
               </article>
             </li>

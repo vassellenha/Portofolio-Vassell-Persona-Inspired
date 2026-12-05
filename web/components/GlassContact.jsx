@@ -5,6 +5,7 @@
 // jadi isi tetap bisa dijangkau tanpa mouse.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
+import { prefersReduced } from "../lib/prefs";
 
 const TAU = Math.PI * 2;
 const NEED = 3;
@@ -27,7 +28,7 @@ export default function GlassContact({ children }) {
     const host = wrap.current;
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReduced();
     const now = () => performance.now() / 1000;
     let W = 0;
     let H = 0;

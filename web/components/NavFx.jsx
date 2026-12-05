@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { playSfx } from "../lib/sfx";
 import { irisTransition, navTo } from "../lib/sections";
+import { prefersReduced } from "../lib/prefs";
 
 const DAGGER = `<svg viewBox="0 0 60 220" width="60" height="220" aria-hidden="true">
   <g stroke="#04070f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -86,7 +87,7 @@ export default function NavFx() {
 
   useEffect(() => {
     const s = st.current;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = { get matches() { return prefersReduced(); } };
 
     function go(href, delay) {
       const url = new URL(href, location.href);

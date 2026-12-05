@@ -6,6 +6,7 @@ import { MusicButton, PanelButton } from "./MusicButton";
 import { isSfxOn, setSfxOn, playSfx } from "../lib/sfx";
 import { sharedAudio, samePath } from "../lib/bgm";
 import { IconClose, IconNext, IconPause, IconPlay, IconPrev, IconShuffle } from "./Icons";
+import T, { ax } from "./T";
 
 const KEY = "p5:jukebox";
 
@@ -207,6 +208,26 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
     writePrefs({ v: 2, vol: volume, shuffle: shuffleOn, track: track?.file, on: playing });
   }, [volume, shuffleOn, track, playing]);
 
+  // Settings (menu cepat) memakai kontroler yang sama: "p3:bgm-set" {on?, vol?} masuk, "p3:bgm-state" keluar.
+  useEffect(() => {
+    window.__p3bgm = { playing, volume, n };
+    window.dispatchEvent(new CustomEvent("p3:bgm-state", { detail: window.__p3bgm }));
+  }, [playing, volume, n]);
+  useEffect(() => {
+    const onSet = (e) => {
+      const d = e.detail || {};
+      if (typeof d.vol === "number") setVolume(Math.max(0, Math.min(1, d.vol)));
+      if (typeof d.on === "boolean") api.current.toggle(d.on);
+    };
+    const onSfx = (e) => setSfx(!!e.detail);
+    window.addEventListener("p3:bgm-set", onSet);
+    window.addEventListener("p3:sfx", onSfx);
+    return () => {
+      window.removeEventListener("p3:bgm-set", onSet);
+      window.removeEventListener("p3:sfx", onSfx);
+    };
+  }, []);
+
   // Media Session: judul/artis di lock screen + tombol hardware
   useEffect(() => {
     if (!("mediaSession" in navigator) || !track) return;
@@ -269,7 +290,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Tutup Jukebox"
+            {...ax("Tutup Jukebox", "Close Jukebox")}
             className="absolute -right-2 -top-5 z-10 grid h-10 w-10 -skew-x-12 place-items-center border-[3px] border-[#ecf3fe] bg-[#050a15] text-[#ecf3fe] transition-colors duration-100 hover:bg-[#ecf3fe] hover:text-[#050a15]"
           >
             <span className="skew-x-12">
@@ -284,7 +305,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                   <span className="inline-block skew-x-12">No tracks yet</span>
                 </p>
                 <p className="mt-3 text-sm font-bold">
-                  Taruh file .mp3 di <b>web/public/music</b> lalu daftarkan di <b>playlist.json</b>.
+                  <T id="Taruh file .mp3 di web/public/music lalu daftarkan di playlist.json." en="Put .mp3 files in web/public/music and register them in playlist.json." />
                 </p>
               </div>
             ) : (
@@ -319,7 +340,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                   <input
                     type="range"
                     className="p5-range"
-                    aria-label="Posisi lagu"
+                    {...ax("Posisi lagu", "Track position")}
                     min={0}
                     max={Math.max(1, Math.floor(dur))}
                     step={1}
@@ -339,7 +360,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <button type="button" onClick={prev} aria-label="Lagu sebelumnya" className={CTRL}>
+                  <button type="button" onClick={prev} {...ax("Lagu sebelumnya", "Previous track")} className={CTRL}>
                     <span className="skew-x-12">
                       <IconPrev />
                     </span>
@@ -347,12 +368,12 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                   <button
                     type="button"
                     onClick={() => toggle()}
-                    aria-label={playing ? "Jeda" : "Putar"}
+                    {...ax(playing ? "Jeda" : "Putar", playing ? "Pause" : "Play")}
                     className={`${CTRL} !h-12 !w-16 !border-[#050a15] !bg-[#ecf3fe] !text-[#050a15] hover:!border-[#ecf3fe] hover:!bg-[#050a15] hover:!text-[#ecf3fe]`}
                   >
                     <span className="skew-x-12">{playing ? <IconPause /> : <IconPlay />}</span>
                   </button>
-                  <button type="button" onClick={next} aria-label="Lagu berikutnya" className={CTRL}>
+                  <button type="button" onClick={next} {...ax("Lagu berikutnya", "Next track")} className={CTRL}>
                     <span className="skew-x-12">
                       <IconNext />
                     </span>
@@ -360,7 +381,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                   <button
                     type="button"
                     onClick={toggleShuffle}
-                    aria-label="Acak urutan lagu"
+                    {...ax("Acak urutan lagu", "Shuffle tracks")}
                     aria-pressed={shuffleOn}
                     className={`${CTRL} ${shuffleOn ? "!bg-[#ecf3fe] !text-[#050a15]" : ""}`}
                   >
@@ -388,7 +409,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
                   <button
                     type="button"
                     aria-pressed={sfx}
-                    aria-label="Efek suara (SFX)"
+                    {...ax("Efek suara (SFX)", "Sound effects (SFX)")}
                     onClick={() => {
                       const v = !sfx;
                       setSfx(v);
