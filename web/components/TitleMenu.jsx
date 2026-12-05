@@ -270,7 +270,15 @@ export default function TitleMenu({ onChoose, onSkip }) {
           <kbd>Enter</kbd> <T k="key.select" /> <kbd>Esc</kbd> {view === "settings" ? <T k="key.back" /> : <T k="key.close" />} <kbd>M</kbd> <T k="key.menu" />
         </span>
       </div>
-      <button type="button" className="tm-skip" onClick={view === "settings" ? backToMenu : onSkip}>
+      <button
+        type="button"
+        className="tm-skip"
+        onClick={(e) => {
+          if (view === "settings") return backToMenu();
+          const r = e.currentTarget.getBoundingClientRect();
+          onSkip?.(e.detail ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined); // iris dari tombol bila diklik
+        }}
+      >
         {view === "settings" ? <T k="btn.back" /> : <T k="btn.close" />}
       </button>
     </div>
