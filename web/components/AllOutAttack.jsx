@@ -420,7 +420,7 @@ export default function AllOutAttack({ title = "All-Out Attack", lines = [], onD
       ref={ref}
       role="img"
       aria-label={`${title}. ${lines.join(". ")}. Klik untuk lanjut.`}
-      style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", zIndex: 9999, cursor: "pointer", touchAction: "none", background: RED }}
+      style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", zIndex: 9999, cursor: "var(--cur-p, pointer)", touchAction: "none", background: RED }}
     />,
     document.body
   );

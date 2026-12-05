@@ -8,6 +8,9 @@ import GlobalFx from "../components/GlobalFx";
 import NavFx from "../components/NavFx";
 import Intro from "../components/Intro";
 import MenuPortal from "../components/MenuPortal";
+import DateHud from "../components/DateHud";
+import SectionHud from "../components/SectionHud";
+import DarkHour from "../components/DarkHour";
 import T from "../components/T";
 
 
@@ -135,6 +138,10 @@ export default async function RootLayout({ children }) {
         <GlobalFx />
         <NavFx />
         <MenuPortal />
+        {/* HUD gaya game: tanggal + fase bulan, lantai Tartarus + Guide, dan easter egg Dark Hour */}
+        <DateHud />
+        <SectionHud />
+        <DarkHour />
       </body>
     </html>
   );

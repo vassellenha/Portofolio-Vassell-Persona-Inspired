@@ -6,13 +6,13 @@ import { Hero, Profile, Skills } from "../components/Sections";
 export const revalidate = 60;
 
 export default async function Page() {
-  const { profile } = await getSiteData();
+  const { profile, heists } = await getSiteData();
 
   return (
     <main id="main">
       <Hero profile={profile} />
       <Profile profile={profile} />
-      <Skills profile={profile} />
+      <Skills profile={profile} heists={heists} />
     </main>
   );
 }

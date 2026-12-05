@@ -1,35 +1,72 @@
 [
   {
     "id": 1,
-    "codename": "Enterprise Helpdesk 2.0 & E.V.A",
-    "target": "Sistem tiket helpdesk internal PT Adhi Karya + asisten virtual E.V.A (magang KPPM, Biro TI)",
+    "codename": "Enterprise IT Helpdesk System",
+    "target": "Platform manajemen tiket helpdesk internal untuk PT Adhi Karya, dilengkapi asisten virtual E.V.A yang membantu karyawan membuat dan melacak permintaan layanan TI.",
     "loot": [
-      "Next.js",
-      "Node.js",
+      "React.js",
+      "Laravel",
+      "MySQL",
       "REST API",
       "Tailwind CSS"
     ],
     "status": "Selesai",
     "link": null,
     "code": "VEA-01",
-    "category": "Berkas Layanan TI",
+    "category": "Layanan TI Internal",
     "tagline": "Tiket · Approval · SLA",
     "type": "internal",
     "en": {
-      "target": "Internal helpdesk ticketing system for PT Adhi Karya + the E.V.A virtual assistant (KPPM internship, IT Bureau)",
+      "target": "An internal helpdesk ticketing platform for PT Adhi Karya, with the E.V.A virtual assistant that helps employees raise and track IT service requests.",
       "status": "Completed",
-      "category": "IT Service Files",
-      "tagline": "Tickets · Approval · SLA"
-    }
+      "category": "Internal IT Services",
+      "tagline": "Tickets · Approval · SLA",
+      "period": "Jun – Sep 2026",
+      "role": "Fullstack Developer (KPPM Internship)",
+      "team": "IT Bureau, PT Adhi Karya (Persero) Tbk",
+      "problem": "Internal IT service requests were scattered across chat and email, making them hard to track, prioritise, and measure.",
+      "solution": "A single ticketing portal with a service catalogue, role-based approval flows, SLA monitoring and an audit trail, plus a virtual assistant to guide users.",
+      "features": [
+        "Service tickets with category, priority, and status history",
+        "Tiered approval flow before a ticket is worked on",
+        "SLA tracking for every ticket",
+        "E.V.A virtual assistant that answers common questions and routes tickets"
+      ],
+      "contrib": [
+        "Built the React.js front end and Laravel API",
+        "Designed the MySQL schema for tickets, roles and SLAs",
+        "Presented the results at the internship defence"
+      ],
+      "outcome": "Built during the KPPM internship at the IT Bureau and presented at the internship defence."
+    },
+    "demo": "",
+    "period": "2026",
+    "role": "Fullstack Developer Intern",
+    "team": "Biro TI, PT Adhi Karya (Persero) Tbk",
+    "problem": "Permintaan layanan TI internal masih tersebar di chat dan email, sehingga sulit dilacak, diprioritaskan, dan diukur waktu penyelesaiannya.",
+    "solution": "Satu portal tiket dengan katalog layanan, alur approval berbasis peran, pemantauan SLA, dan jejak audit, ditambah asisten virtual untuk memandu pengguna.",
+    "features": [
+      "Tiket layanan dengan kategori, prioritas, dan riwayat status",
+      "Alur persetujuan berjenjang sebelum tiket dikerjakan",
+      "Pemantauan SLA untuk tiap tiket",
+      "Asisten virtual E.V.A untuk menjawab pertanyaan umum dan mengarahkan tiket"
+    ],
+    "contrib": [
+      "Membangun antarmuka dengan React.js dan API dengan Laravel",
+      "Merancang skema basis data MySQL untuk tiket, peran, dan SLA",
+      "Mempresentasikan hasil pada sidang kerja praktik"
+    ],
+    "outcome": "Dikembangkan selama magang KPPM di Biro TI dan dipresentasikan pada sidang kerja praktik."
   },
   {
     "id": 2,
-    "codename": "AMANIN",
-    "target": "Asisten AI anti-scam untuk melindungi masyarakat dari penipuan digital — RISE 2026 Business Plan Competition",
+    "codename": "AMANIN: AI Anti-Scam Platform",
+    "target": "Platform anti-penipuan berbasis AI yang membantu pengguna mengenali penipuan online sebelum percaya atau membayar.",
     "loot": [
+      "JavaScript",
+      "Responsive Web",
       "AI Assistant",
-      "Business Plan",
-      "JavaScript"
+      "Vercel"
     ],
     "status": "Berjalan",
     "link": "https://github.com/vassellenha/AMANIN-Project",
@@ -64,21 +101,60 @@
       }
     ],
     "code": "VEA-02",
-    "category": "Berkas Ancaman Digital",
+    "category": "Keamanan Digital",
     "tagline": "Scan · Deteksi · Lindungi",
     "type": "web",
     "image": "/projects/amanin/hero.jpg",
     "en": {
-      "target": "Anti-scam AI assistant that protects people from digital fraud — RISE 2026 Business Plan Competition",
+      "target": "An AI-powered anti-scam platform that helps users spot online fraud before they trust or pay.",
       "status": "Ongoing",
-      "category": "Digital Threat Files",
-      "tagline": "Scan · Detect · Protect"
-    }
+      "category": "Digital Safety",
+      "tagline": "Scan · Detect · Protect",
+      "period": "Aug – Oct 2026",
+      "role": "Full-Stack Developer",
+      "team": "Team of 3 (with Rizky Sandi & Evan)",
+      "problem": "Digital scams through chats, links, and QR codes keep rising, and most people have no quick way to check before they trust or pay.",
+      "solution": "Users paste a message, link, screenshot or QR; AMANIN analyses it and returns a Scam Risk Score with clear recommendations.",
+      "features": [
+        "Analysis of suspicious messages, links, screenshots, and QR codes",
+        "Scam Risk Score with safe next-step recommendations",
+        "Quick scan with no login required",
+        "Responsive, mobile-first interface"
+      ],
+      "contrib": [
+        "Built a responsive, component-based interface",
+        "Designed the scan flow and risk result screens",
+        "Shipped iteratively to Vercel"
+      ],
+      "results": "Submitted to the RISE 2026 Business Plan Competition.",
+      "outcome": "Submitted to the RISE 2026 Business Plan Competition; the web version is live on Vercel."
+    },
+    "demo": "https://mobile-webpage-amanin.vercel.app",
+    "period": "Agu – Okt 2026",
+    "role": "Frontend & Product",
+    "team": "Tim kompetisi Telkom University",
+    "problem": "Penipuan digital lewat chat, tautan, dan QR makin sering, sementara banyak orang tidak punya cara cepat untuk mengecek sebelum percaya atau membayar.",
+    "solution": "Pengguna menempel pesan, tautan, tangkapan layar, atau QR; AMANIN menganalisisnya lalu memberi Scam Risk Score dan rekomendasi yang jelas.",
+    "features": [
+      "Analisis pesan, tautan, screenshot, dan QR yang mencurigakan",
+      "Scam Risk Score beserta rekomendasi langkah aman",
+      "Scan cepat tanpa perlu login",
+      "Antarmuka responsif yang dirancang mobile-first"
+    ],
+    "contrib": [
+      "Membangun antarmuka berbasis komponen yang responsif",
+      "Menyusun alur pemindaian & tampilan hasil risiko",
+      "Deploy ke Vercel secara iteratif"
+    ],
+    "results": "Diajukan pada RISE 2026 Business Plan Competition.",
+    "shotDesktop": "/projects/amanin/desktop.jpg",
+    "shotMobile": "/projects/amanin/mobile.jpg",
+    "outcome": "Diajukan pada RISE 2026 Business Plan Competition; versi web sudah live di Vercel."
   },
   {
     "id": 3,
-    "codename": "Pharvia",
-    "target": "Platform digital pharmaceutical take-back: mengembalikan obat sisa/kedaluwarsa dengan aman",
+    "codename": "Pharvia: Pharmaceutical Traceability Platform",
+    "target": "Platform mobile-first untuk mengembalikan obat sisa atau kedaluwarsa dengan aman, terlacak, dan berkelanjutan.",
     "loot": [
       "Web Platform",
       "HTML"
@@ -86,83 +162,234 @@
     "status": "Berjalan",
     "link": "https://github.com/vassellenha/PHARVIA-Project",
     "code": "VEA-03",
-    "category": "Registrasi Pengembalian",
+    "category": "Kesehatan & Keberlanjutan",
     "tagline": "Scan · Kembalikan · Lacak",
     "type": "web",
     "image": "/projects/pharvia/hero.jpg",
     "en": {
-      "target": "Digital pharmaceutical take-back platform: returning leftover or expired medicines safely",
+      "target": "A mobile-first platform for returning unused or expired medicine safely, traceably and sustainably.",
       "status": "Ongoing",
-      "category": "Return Registration",
-      "tagline": "Scan · Return · Track"
-    }
+      "category": "Health & Sustainability",
+      "tagline": "Scan · Return · Track",
+      "award": "1st Place, Business Model Canvas, USK Pharmacy Fair 2026",
+      "period": "Sep – Oct 2026",
+      "role": "Product & Web Developer",
+      "team": "Team of 3 (with Rizky Sandi & Evan)",
+      "problem": "Medicine returns and traceability were still manual, so product history was hard to follow from distributor to pharmacy.",
+      "solution": "A take-back ecosystem connecting consumers, pharmacy collection points, pharmaceutical companies and licensed waste partners, on a B2B2C model.",
+      "features": [
+        "Recording of medicine returns with reason and status",
+        "End-to-end product history tracing",
+        "Business model designed with the Business Model Canvas"
+      ],
+      "contrib": [
+        "Co-designed the product and business model",
+        "Built the responsive web UI/UX"
+      ],
+      "results": "1st Place, Business Model Canvas, USK Pharmacy Fair 2026.",
+      "outcome": "Won 1st Place in the Business Model Canvas Competition, USK Pharmacy Fair 2026."
+    },
+    "demo": "",
+    "award": "Juara 1 Business Model Canvas, USK Pharmacy Fair 2026",
+    "period": "2026",
+    "role": "Product & Web Developer",
+    "team": "Tim kompetisi Telkom University",
+    "problem": "Proses retur dan penelusuran obat masih manual, sehingga riwayat produk sulit dilacak dari distributor sampai apotek.",
+    "solution": "Ekosistem take-back yang menghubungkan konsumen, apotek titik kumpul, perusahaan farmasi, dan mitra pengelola limbah berizin, dengan model bisnis B2B2C.",
+    "features": [
+      "Pencatatan retur obat beserta alasan dan statusnya",
+      "Penelusuran riwayat produk dari hulu ke hilir",
+      "Model bisnis yang dirancang dengan Business Model Canvas"
+    ],
+    "contrib": [
+      "Ikut merancang produk dan model bisnis",
+      "Membangun UI/UX web yang responsif"
+    ],
+    "results": "Juara 1 Business Model Canvas, USK Pharmacy Fair 2026.",
+    "outcome": "Meraih Juara 1 Business Model Canvas Competition, USK Pharmacy Fair 2026."
   },
   {
     "id": 4,
-    "codename": "KWU-BRREAD",
-    "target": "Aplikasi manajemen toko roti all-in-one: storefront & keranjang online, sinkronisasi stok MRP, analitik penjualan (best seller & tren), buku kas dengan ekspor Excel, serta akses berbasis peran.",
+    "codename": "Brread: Commerce & Back-Office Web App",
+    "target": "Aplikasi web untuk usaha es krim sandwich ala gerobak Singapura: toko online untuk pelanggan dan back office berbasis peran untuk staf.",
     "loot": [
       "Laravel",
-      "Blade"
+      "PHP",
+      "Tailwind CSS",
+      "Alpine.js",
+      "Three.js",
+      "PostgreSQL",
+      "Docker"
     ],
     "status": "Berjalan",
     "link": "https://github.com/vassellenha/KWU-BRREAD",
     "code": "VEA-04",
-    "category": "Berkas Wirausaha",
-    "tagline": "Stok · Kasir · Analitik",
+    "category": "Bisnis & Ritel",
+    "tagline": "Storefront · Stok · Analitik",
     "type": "web",
     "image": "/projects/brread/hero.jpg",
     "en": {
-      "target": "All-in-one bakery management app: online storefront & cart, MRP stock sync, sales analytics (best sellers & trends), a cash book with Excel export, and role-based access.",
+      "target": "A web app for a Singapore street-cart style ice cream sandwich business: an online store for customers and a role-based back office for staff.",
       "status": "Ongoing",
-      "category": "Entrepreneurship Files",
-      "tagline": "Stock · Cashier · Analytics"
-    }
+      "category": "Business & Retail",
+      "tagline": "Storefront · Stock · Analytics",
+      "period": "Sep 2026 – present",
+      "role": "Full-Stack Developer",
+      "team": "Team of 4 (with Rizky Sandi, Evan and another member)",
+      "problem": "A street-cart ice cream sandwich business needed one system to take online orders and also manage stock, staff shifts, and cash.",
+      "solution": "One app combining a storefront with a live 3D sandwich builder, stock-locking checkout, and MRP, HR, accounting and analytics modules for staff.",
+      "features": [
+        "Interactive 3D sandwich builder with 24 combinations",
+        "Persistent cart and checkout that locks stock to prevent overselling",
+        "Role-based back office: Admin, MRP, HR, and Accounting",
+        "Low-stock alerts, shift scheduling, cash ledger with Excel export",
+        "Separate staff and admin logins, per-module access control, rate limiting"
+      ],
+      "contrib": [
+        "Built the Laravel backend and back-office modules",
+        "Containerised with Docker and deployed to Railway"
+      ],
+      "outcome": "Live on Railway and Docker-ready."
+    },
+    "demo": "https://kwu-brread-production.up.railway.app",
+    "period": "Sep 2026 – sekarang",
+    "role": "Fullstack Developer",
+    "team": "Bersama Rizky Sandi, Evan, dan 1 anggota lain",
+    "problem": "Usaha es krim roti gerobak butuh satu sistem untuk menerima pesanan online sekaligus mengelola stok, jadwal karyawan, dan kas.",
+    "solution": "Satu aplikasi yang menggabungkan storefront dengan pembuat sandwich 3D, checkout yang mengunci stok, serta modul MRP, HR, akuntansi, dan analitik untuk staf.",
+    "features": [
+      "Sandwich builder 3D interaktif dengan 24 kombinasi",
+      "Keranjang persisten dan checkout yang mengunci stok agar tidak oversell",
+      "Back office per peran: Admin, MRP, HR, dan Akuntansi",
+      "Peringatan stok menipis, jadwal shift, buku kas dengan ekspor Excel",
+      "Login staf dan admin terpisah, kontrol akses per modul, rate limit"
+    ],
+    "contrib": [
+      "Membangun backend Laravel dan modul back office",
+      "Mengemas aplikasi dengan Docker dan deploy ke Railway"
+    ],
+    "shotDesktop": "/projects/brread/desktop.jpg",
+    "outcome": "Live di Railway dan siap Docker."
   },
   {
     "id": 5,
-    "codename": "Catch & Clash",
-    "target": "Game multiplayer Roblox: pemain memancing, bertarung, dan mengumpulkan ikan unik dengan berbagai senjata, lalu bertanding PvP melawan pemain lain.",
+    "codename": "Catch & Clash: Multiplayer Fishing Game",
+    "target": "Game memancing multiplayer di Roblox: lempar kail, tunggu umpan dimakan, menangkan minigame tarik untuk mendapat ikan dan uang.",
     "loot": [
-      "Roblox",
-      "Python",
-      "Lua"
+      "Roblox Studio",
+      "Luau",
+      "Rojo",
+      "DataStore",
+      "Python"
     ],
     "status": "Berjalan",
     "link": "https://github.com/vassellenha/CatchAndClash_Roblox_Project",
     "code": "VEA-05",
-    "category": "Arsip Permainan",
+    "category": "Game",
     "tagline": "Pancing · Lawan · Kumpulkan",
     "type": "game",
     "image": "/projects/catchclash/hero.jpg",
     "en": {
-      "target": "Roblox multiplayer game: players fish, fight, and collect unique fish with various weapons, then battle other players in PvP.",
+      "target": "A multiplayer fishing game on Roblox: cast, wait for a bite, and win a reel-in minigame to catch fish and earn cash.",
       "status": "Ongoing",
-      "category": "Game Archive",
-      "tagline": "Fish · Fight · Collect"
-    }
+      "category": "Game",
+      "tagline": "Cast · Clash · Collect",
+      "period": "Jul 2026 – present",
+      "role": "Game Developer",
+      "team": "Team of 2 (with Rizky Sandi)",
+      "problem": "Build a fair, hard-to-exploit multiplayer fishing game on Roblox.",
+      "solution": "A server-authoritative design: the server controls bite timing, fish selection, the minigame and payouts, while the client only sends input.",
+      "features": [
+        "Reel minigame: hold the mouse or Space to keep the indicator in the zone",
+        "10 fish across 5 rarity tiers with weighted drop rates",
+        "Server-authoritative design: the server controls bites, fish, and payouts",
+        "Cash and catch counts saved with DataStore",
+        "Client/server/shared architecture with Rojo, plus a Python port for balancing"
+      ],
+      "contrib": [
+        "Set up the client/server/shared architecture with Rojo",
+        "Ported the minigame logic to Python for simulation & balancing"
+      ],
+      "outcome": "In development; the rod, pond, and fish visuals are all generated in code."
+    },
+    "demo": "",
+    "period": "Jul 2026 – sekarang",
+    "role": "Game Developer",
+    "team": "Bersama Rizky Sandi",
+    "problem": "Membuat game memancing multiplayer di Roblox yang adil dan tidak mudah dicurangi.",
+    "solution": "Desain server-authoritative: server mengatur waktu gigitan, pemilihan ikan, minigame, dan hadiah, klien hanya mengirim input.",
+    "features": [
+      "Minigame tarik pancing: tahan mouse atau Space agar indikator tetap di zona",
+      "10 ikan dalam 5 tingkat kelangkaan dengan peluang berbobot",
+      "Desain server-authoritative: server mengatur gigitan, ikan, dan hadiah",
+      "Uang dan jumlah tangkapan tersimpan dengan DataStore",
+      "Arsitektur client/server/shared dengan Rojo, plus port Python untuk simulasi"
+    ],
+    "contrib": [
+      "Menyusun arsitektur client/server/shared dengan Rojo",
+      "Membuat port logika minigame ke Python untuk simulasi & balancing"
+    ],
+    "outcome": "Masih dikembangkan; visual pancing, kolam, dan ikan dibuat sepenuhnya lewat kode."
   },
   {
     "id": 6,
-    "codename": "Portfolio",
-    "target": "Situs portofolio pribadi yang sedang kamu lihat — ringan, bertema Persona 5, tanpa library animasi",
+    "codename": "Interactive Game-Inspired Portfolio",
+    "target": "Situs portofolio interaktif yang sedang kamu lihat, terinspirasi bahasa visual menu Persona 3 Reload, tetap mudah dibaca recruiter.",
     "loot": [
       "Next.js",
+      "React",
       "Express",
       "Tailwind CSS",
+      "Web Audio",
       "Vercel"
     ],
     "status": "Selesai",
-    "link": "https://github.com/vassellenha/Persona5_Inspired_Portofolio_Vassell-Enha-Atthayya",
+    "link": "https://github.com/vassellenha/Portofolio-Vassell-Persona-Inspired",
     "code": "VEA-06",
-    "category": "Berkas Arsip Diri",
-    "tagline": "Kaca Pecah · Lanyard · Jukebox",
+    "category": "Web Pribadi",
+    "tagline": "Title Screen · Social Stats · Jukebox",
     "type": "web",
     "en": {
-      "target": "The personal portfolio site you are viewing now: lightweight, Persona-themed, with no animation library",
+      "target": "The interactive portfolio you are looking at, inspired by the visual language of Persona 3 Reload's menus while staying easy for recruiters to read.",
       "status": "Completed",
-      "category": "Self Archive File",
-      "tagline": "Broken Glass · Lanyard · Jukebox"
-    }
+      "category": "Personal Website",
+      "tagline": "Title Screen · Social Stats · Jukebox",
+      "period": "Nov 2026 – present",
+      "role": "Designer & Developer (solo)",
+      "team": "Personal project",
+      "problem": "Most developer portfolios look the same. The challenge: an experience that feels like a game while staying fast, accessible, and informative for recruiters.",
+      "solution": "A game-style portfolio experience: title screen, animated transitions, Social Stats, Mission Logs and a jukebox, without sacrificing accessibility.",
+      "features": [
+        "Game-style title screen, menus, and transitions",
+        "Social Stats and Mission Logs for skills and experience",
+        "Interactive ID card with lanyard physics",
+        "Jukebox, SFX, two languages, light and dark themes",
+        "Data through an Express API with a local JSON fallback"
+      ],
+      "contrib": [
+        "Design, animation and all front-end & API code"
+      ],
+      "outcome": "Live on Vercel; an independent personal project not affiliated with ATLUS or SEGA."
+    },
+    "demo": "https://vassellenha.vercel.app/",
+    "period": "Nov 2026 – sekarang",
+    "role": "Designer & Fullstack Developer",
+    "team": "Proyek pribadi",
+    "problem": "Portofolio developer kebanyakan terlihat sama. Tantangannya: membuat pengalaman yang berkesan seperti game, tapi tetap cepat, mudah diakses, dan informatif untuk recruiter.",
+    "solution": "Portofolio sebagai pengalaman bergaya game: layar judul, transisi animasi, Social Stats, Mission Logs, dan jukebox, tanpa mengorbankan aksesibilitas.",
+    "features": [
+      "Title screen, menu, dan transisi bergaya game",
+      "Social Stats dan Mission Logs untuk kompetensi dan pengalaman",
+      "Kartu nama interaktif dengan fisika tali",
+      "Jukebox, SFX, dua bahasa, serta tema terang dan gelap",
+      "Data lewat API Express dengan cadangan JSON lokal"
+    ],
+    "contrib": [
+      "Desain, animasi, dan seluruh kode front end & API"
+    ],
+    "shotDesktop": "/projects/portfolio/desktop.jpg",
+    "shotMobile": "/projects/portfolio/mobile.jpg",
+    "image": "/projects/portfolio/desktop.jpg",
+    "outcome": "Live di Vercel; proyek pribadi yang tidak berafiliasi dengan ATLUS atau SEGA."
   }
 ]

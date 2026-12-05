@@ -56,12 +56,12 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 
 | Proyek | Status | Deskripsi | Teknologi |
 |---|---|---|---|
-| **Enterprise Helpdesk 2.0 & E.V.A** | `SELESAI` | Sistem tiket helpdesk internal PT Adhi Karya + asisten virtual E.V.A (magang KPPM, Biro TI) | Next.js, Node.js, REST API, Tailwind CSS |
-| **AMANIN** | `BERJALAN` | Asisten AI anti-scam untuk melindungi masyarakat dari penipuan digital - RISE 2026 Business Plan Competition | AI Assistant, Business Plan, JavaScript |
-| **Pharvia** | `BERJALAN` | Platform digital pharmaceutical take-back: mengembalikan obat sisa/kedaluwarsa dengan aman | Web Platform, HTML |
-| **KWU-BRREAD** | `BERJALAN` | Aplikasi manajemen toko roti all-in-one: storefront & keranjang online, sinkronisasi stok MRP, analitik penjualan (best seller & tren), buku kas dengan ekspor Excel, serta akses berbasis peran. | Laravel, Blade |
-| **Catch & Clash** | `BERJALAN` | Game multiplayer Roblox: pemain memancing, bertarung, dan mengumpulkan ikan unik dengan berbagai senjata, lalu bertanding PvP melawan pemain lain. | Roblox, Python, Lua |
-| **Portfolio** | `SELESAI` | Situs portofolio pribadi yang sedang kamu lihat - ringan, bertema Persona 5, tanpa library animasi | Next.js, Express, Tailwind CSS, Vercel |
+| **Enterprise IT Helpdesk System** | `SELESAI` | Platform manajemen tiket helpdesk internal untuk PT Adhi Karya, dilengkapi asisten virtual E.V.A yang membantu karyawan membuat dan melacak permintaan layanan TI. | React.js, Laravel, MySQL, REST API, Tailwind CSS |
+| **AMANIN: AI Anti-Scam Platform** | `BERJALAN` | Platform anti-penipuan berbasis AI yang membantu pengguna mengenali penipuan online sebelum percaya atau membayar. | JavaScript, Responsive Web, AI Assistant, Vercel |
+| **Pharvia: Pharmaceutical Traceability Platform** | `BERJALAN` | Platform mobile-first untuk mengembalikan obat sisa atau kedaluwarsa dengan aman, terlacak, dan berkelanjutan. | Web Platform, HTML |
+| **Brread: Commerce & Back-Office Web App** | `BERJALAN` | Aplikasi web untuk usaha es krim sandwich ala gerobak Singapura: toko online untuk pelanggan dan back office berbasis peran untuk staf. | Laravel, PHP, Tailwind CSS, Alpine.js, Three.js, PostgreSQL, Docker |
+| **Catch & Clash: Multiplayer Fishing Game** | `BERJALAN` | Game memancing multiplayer di Roblox: lempar kail, tunggu umpan dimakan, menangkan minigame tarik untuk mendapat ikan dan uang. | Roblox Studio, Luau, Rojo, DataStore, Python |
+| **Interactive Game-Inspired Portfolio** | `SELESAI` | Situs portofolio interaktif yang sedang kamu lihat, terinspirasi bahasa visual menu Persona 3 Reload, tetap mudah dibaca recruiter. | Next.js, React, Express, Tailwind CSS, Web Audio, Vercel |
 
 </details>
 

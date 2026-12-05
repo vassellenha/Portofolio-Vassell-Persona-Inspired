@@ -1,4 +1,8 @@
 import Slash from "./Slash";
+import MoonFx from "./MoonFx";
+import ClockTower from "./ClockTower";
+import Ambience from "./Ambience";
+import SkillMenu from "./SkillMenu";
 import SocialLink from "./SocialLink";
 import SocialStats from "./SocialStats";
 import MissionLogs from "./MissionLogs";
@@ -34,72 +38,71 @@ function SectionTitle({ id, children, kicker, n }) {
   );
 }
 
-/* Menara bertingkat orisinal: tiang, pelataran yang melebar ke bawah, kaki berbracing, jarum di puncak */
-function Tower() {
-  const tiers = [
-    [110, 22], [172, 30], [242, 40], [320, 52], [404, 66],
-  ];
-  const legs = [];
-  tiers.forEach(([y, w], i) => {
-    const next = tiers[i + 1] ?? [490, 80];
-    const [y2, w2] = next;
-    legs.push(
-      <g key={i}>
-        <path d={`M${100 - w + 4} ${y + 8} L${100 - w2 + 6} ${y2} M${100 + w - 4} ${y + 8} L${100 + w2 - 6} ${y2}`} />
-        <path d={`M${100 - w + 4} ${y + 8} L${100 + w2 - 6} ${y2} M${100 + w - 4} ${y + 8} L${100 - w2 + 6} ${y2}`} opacity=".7" />
-      </g>,
-    );
-  });
+/* Bulan Dark Hour (ilustrasi sendiri), gaya cel/posterize seperti potongan anime P3R.
+   Dinamis tanpa berputar: awan berlapis melintas (dua di depan, satu di belakang, kecepatan beda),
+   kilau cahaya menyapu permukaan sesekali, pendar & berkas cahaya bergoyang pelan, bintang berkedip,
+   dan paralaks scroll / kursor (MoonFx). */
+const CLOUD = "M0 120 q30-30 70-16 q20-34 64-18 q30-26 72 4 q44-14 66 16 q36-8 56 20 q30-2 40 22 q24-20 62-8 q26-26 66 0 q34-10 64 14 q22-6 38 4 L600 160 L0 160Z";
+function CloudBand({ className }) {
   return (
-    <svg viewBox="0 0 200 520" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
-      <g fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round">{legs}</g>
-      <g fill="currentColor">
-        <path d="M100 4 L106 96 L94 96 Z" />
-        <path d="M94 96 L106 96 L112 112 L88 112 Z" />
-        {tiers.map(([y, w], i) => (
-          <g key={i}>
-            <path d={`M${100 - w} ${y + 10} L${100 - w + 6} ${y - 2} L${100 + w - 6} ${y - 2} L${100 + w} ${y + 10} L${100 + w - 4} ${y + 18} L${100 - w + 4} ${y + 18} Z`} />
-            <rect x={100 - w + 8} y={y + 18} width={2 * w - 16} height="6" />
-          </g>
-        ))}
-        <rect x="64" y="486" width="72" height="34" />
-      </g>
+    <svg viewBox="0 0 1800 160" preserveAspectRatio="none" className={className} aria-hidden="true">
+      <path d={CLOUD} />
+      <path d={CLOUD} transform="translate(600 0)" />
+      <path d={CLOUD} transform="translate(1200 0)" />
     </svg>
   );
 }
-
-/* Bulan: bercak biru-putih dari noise fraktal (dua oktaf) di atas cakram terang */
 function Moon() {
-  // Bulan hidup: tekstur kawah berputar pelan, cahaya bernapas, berkas cahaya memancar.
-  // Bayangan bola & kilau tetap diam supaya terasa bulat. Semua animasi hanya transform/opacity (ringan).
   return (
     <div className="p3-moon" aria-hidden="true">
+      <MoonFx />
       <span className="p3m-rays" />
       <span className="p3m-glow" />
-      <svg viewBox="0 0 400 400" className="p3m-tex">
-        <defs>
-          <clipPath id="p3m-clip"><circle cx="200" cy="200" r="197" /></clipPath>
-          <radialGradient id="p3m-base" cx="50%" cy="50%" r="60%">
-            <stop offset="0" stopColor="#eef8ff" />
-            <stop offset=".7" stopColor="#cfeaff" />
-            <stop offset="1" stopColor="#a8d4ff" />
-          </radialGradient>
-          <filter id="p3m-big" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="5" seed="12" />
-            <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .72  0 0 0 0 1  8 0 0 0 -4.3" />
-          </filter>
-          <filter id="p3m-fine" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" />
-            <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .38  0 0 0 0 .9  10 0 0 0 -5.9" />
-          </filter>
-        </defs>
-        <g clipPath="url(#p3m-clip)">
-          <circle cx="200" cy="200" r="198" fill="url(#p3m-base)" />
-          <rect width="400" height="400" filter="url(#p3m-big)" opacity=".5" />
-          <rect width="400" height="400" filter="url(#p3m-fine)" opacity=".3" />
-        </g>
-      </svg>
-      <span className="p3m-shade" />
+      <span className="p3m-sky">
+        <CloudBand className="p3m-cloud is-back" />
+      </span>
+      <span className="p3m-body">
+        <svg viewBox="0 0 400 400" className="p3m-tex">
+          <defs>
+            <clipPath id="p3m-clip"><circle cx="200" cy="200" r="196" /></clipPath>
+            <radialGradient id="p3m-base" cx="42%" cy="38%" r="68%">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".55" stopColor="#e6f6ff" />
+              <stop offset="1" stopColor="#9fd4ff" />
+            </radialGradient>
+            <filter id="p3m-cel" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="21" result="n" />
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -1.05" result="a" />
+              <feComponentTransfer in="a" result="steps">
+                <feFuncA type="discrete" tableValues="0 0 .55 .55 .95" />
+              </feComponentTransfer>
+              <feFlood floodColor="#5aa8f0" />
+              <feComposite in2="steps" operator="in" />
+            </filter>
+            <filter id="p3m-cel2" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="7" result="n" />
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.7" result="a" />
+              <feComponentTransfer in="a"><feFuncA type="discrete" tableValues="0 0 0 1" /></feComponentTransfer>
+              <feComposite in="SourceGraphic" operator="in" />
+            </filter>
+          </defs>
+          <g clipPath="url(#p3m-clip)">
+            <circle cx="200" cy="200" r="198" fill="url(#p3m-base)" />
+            <rect width="400" height="400" filter="url(#p3m-cel)" opacity=".75" />
+            <rect width="400" height="400" fill="#2f7fe0" filter="url(#p3m-cel2)" opacity=".55" />
+            <path d="M330 40 A196 196 0 0 1 120 384 A230 230 0 0 0 330 40Z" fill="#1f63d0" opacity=".28" />
+          </g>
+          <circle cx="200" cy="200" r="196" fill="none" stroke="#ffffff" strokeOpacity=".85" strokeWidth="3" />
+        </svg>
+        <span className="p3m-sheen" />
+      </span>
+      <span className="p3m-sky">
+        <CloudBand className="p3m-cloud is-mid" />
+        <CloudBand className="p3m-cloud is-front" />
+      </span>
+      <span className="p3m-stars">
+        <i /><i /><i /><i /><i /><i />
+      </span>
     </div>
   );
 }
@@ -150,9 +153,7 @@ export function Hero({ profile }) {
     <section id="home" aria-labelledby="hero-title" className="p5-dark p3-sky relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-hidden">
       {/* Bulan + menara + gedung + pita diagonal (dekoratif) */}
       <Moon />
-      <div aria-hidden="true" className="p3-tower text-[#0b3399]">
-        <Tower />
-      </div>
+      <ClockTower />
       <Building />
       <svg aria-hidden="true" viewBox="0 0 400 900" preserveAspectRatio="none" className="p3-sweep">
         <path d="M0 160 C 150 330 160 600 0 880 L 0 690 C 70 560 60 400 0 300 Z" fill="#2fd9ff" />
@@ -236,7 +237,8 @@ export function Hero({ profile }) {
 /* ---------------- PROFILE / STATS ---------------- */
 export function Profile({ profile }) {
   return (
-    <section id="profile" aria-labelledby="profile-title" className="p5-dark torn -mt-5 pb-20 pt-24">
+    <section id="profile" aria-labelledby="profile-title" className="amb-host p5-dark torn -mt-5 pb-20 pt-24">
+      <Ambience />
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle n={1} id="profile-title" kicker={<T k="pf.kicker" />}>
           <T k="pf.title" />
@@ -263,35 +265,14 @@ export function Profile({ profile }) {
 }
 
 /* ---------------- SKILLS ---------------- */
-export function Skills({ profile }) {
+export function Skills({ profile, heists }) {
   return (
-    <section id="skills" aria-labelledby="skills-title" className="mx-auto max-w-6xl px-4 py-20">
+    <section id="skills" aria-labelledby="skills-title" className="amb-host mx-auto max-w-6xl px-4 py-20">
+      <Ambience />
       <SectionTitle n={2} id="skills-title" kicker={<T k="sk.kicker" />}>
         Skills
       </SectionTitle>
-      <div className="grid gap-8 md:grid-cols-2">
-        {profile.skills.map((g) => (
-          <div key={g.group}>
-            <h3 className="mb-3">
-              <Slash tone="w" className="text-base sm:text-lg">
-                <L o={g} k="group" />
-              </Slash>
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {g.items.map((it, ii) => (
-                <li
-                  key={it}
-                  className="-skew-x-12 border-[3px] border-fg px-3 py-1 text-sm font-black uppercase italic tracking-tighter transition-colors duration-100 hover:bg-red hover:text-[#ecf3fe]"
-                >
-                  <span className="inline-block skew-x-12">
-                    <T id={it} en={g.en?.items?.[ii] ?? it} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <SkillMenu groups={profile.skills} heists={heists ?? []} />
 
       <MissionLogs items={profile.experience} />
 
@@ -486,7 +467,8 @@ const SOCIALS = [
 
 export function Contact({ profile }) {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-6xl px-4 pb-28 pt-20">
+    <section id="contact" aria-labelledby="contact-title" className="amb-host mx-auto max-w-6xl px-4 pb-28 pt-20">
+      <Ambience />
       <SectionTitle n={6} id="contact-title" kicker={<T k="ct.kicker" />}>
         <T k="ct.title" />
       </SectionTitle>

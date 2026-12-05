@@ -263,18 +263,46 @@ export default function HeroCard({ name, role }) {
         </defs>
       </svg>
       <svg className="lanyard-svg" aria-hidden="true">
-        {/* tali gaya Persona 3: navy, garis tepi cyan, tulisan berulang di sepanjang tali */}
-        <path ref={strapEdge} fill="none" stroke="#020a24" strokeWidth="22" strokeLinecap="butt" strokeLinejoin="round" />
-        <path ref={strapRim} fill="none" stroke="#5ee7ff" strokeWidth="17" strokeLinecap="butt" strokeLinejoin="round" />
-        <path ref={strap} id="hc-strap" fill="none" stroke="#0b2a7a" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="round" />
-        <text className="lanyard-txt" dy="3.2">
-          <textPath href="#hc-strap" startOffset="6">
-            {"MEMENTO MORI \u2726 00:00 DARK HOUR \u2726 ".repeat(6)}
+        {/* tali tenun gaya merchandise P3R (desain sendiri): pita biru bergradasi, jahitan putih di kedua tepi,
+            tulisan putih miring berulang dengan ikon bulan */}
+        <defs>
+          <linearGradient id="hc-strap-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0a2a8f" />
+            <stop offset=".55" stopColor="#1766ff" />
+            <stop offset="1" stopColor="#2fb8ff" />
+          </linearGradient>
+        </defs>
+        <path ref={strapEdge} fill="none" stroke="#020a24" strokeWidth="23" strokeLinecap="butt" strokeLinejoin="round" />
+        <path ref={strapRim} fill="none" stroke="#eaf6ff" strokeOpacity=".85" strokeWidth="19" strokeDasharray="4 3" strokeLinecap="butt" strokeLinejoin="round" />
+        <path ref={strap} id="hc-strap" fill="none" stroke="url(#hc-strap-g)" strokeWidth="15" strokeLinecap="butt" strokeLinejoin="round" />
+        <text className="lanyard-txt" dy="3.3">
+          <textPath href="#hc-strap" startOffset="8">
+            {"VASSELL ENHA ATTHAYYA ☾ FULLSTACK DEVELOPER ☾ ".repeat(5)}
           </textPath>
         </text>
       </svg>
       <div ref={holder} className="lanyard-holder">
-        <span className="lanyard-clip" aria-hidden="true"><i /></span>
+        <span className="lanyard-clip" aria-hidden="true">
+          {/* pengait lobster perak + cincin belah (gambar sendiri) */}
+          <svg viewBox="0 0 40 64" width="40" height="64">
+            <defs>
+              <linearGradient id="hc-metal" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#7d8eab" />
+                <stop offset=".35" stopColor="#f4f8ff" />
+                <stop offset=".6" stopColor="#aebcd4" />
+                <stop offset="1" stopColor="#5f7296" />
+              </linearGradient>
+            </defs>
+            <g stroke="#020a24" strokeWidth="1.6" strokeLinejoin="round">
+              <rect x="13" y="0" width="14" height="9" rx="2" fill="url(#hc-metal)" />
+              <circle cx="20" cy="13" r="4" fill="url(#hc-metal)" />
+              <path d="M12 18c0-3 3-5 8-5s8 2 8 5v14c0 6-3 10-8 10s-8-4-8-10z" fill="url(#hc-metal)" />
+              <path d="M24 20v14" stroke="#4d5f82" strokeWidth="2" fill="none" />
+              <circle cx="20" cy="52" r="9" fill="none" stroke="url(#hc-metal)" strokeWidth="3.4" />
+              <circle cx="20" cy="52" r="9" fill="none" strokeWidth="1" />
+            </g>
+          </svg>
+        </span>
         <div
           ref={card}
           className="hero-card"
@@ -331,9 +359,6 @@ export default function HeroCard({ name, role }) {
           <div ref={shine} className="hc-shine" aria-hidden="true" />
         </div>
       </div>
-      <p className="hc-hint" aria-hidden="true">
-        <span>{tx("Tarik untuk mengayun · klik untuk membalik", "Drag to swing · Click to flip")}</span>
-      </p>
     </div>
   );
 }
