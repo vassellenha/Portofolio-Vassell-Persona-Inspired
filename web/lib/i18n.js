@@ -36,6 +36,8 @@ export const DICT = {
     // layar judul & start menu
     "ts.pressAria": "Tekan tombol apa saja untuk membuka menu",
     "ts.tap": "Sentuh untuk menyalakan suara",
+    "ts.music": "Musik",
+    "ts.music.aria": "Nyalakan atau matikan musik layar judul",
     "ts.enter.desc": "Jelajahi pengalaman, keahlian, dan proyek saya.",
     "ts.opening.desc": "Nikmati opening cinematic sebelum memasuki portfolio.",
     // menu cepat
@@ -199,6 +201,8 @@ export const DICT = {
     "btn.menuAria": "Open menu (M key)",
     "ts.pressAria": "Press any button to open the menu",
     "ts.tap": "Tap to turn on sound",
+    "ts.music": "Music",
+    "ts.music.aria": "Turn the title screen music on or off",
     "ts.enter.desc": "Explore my experience, skills, and projects.",
     "ts.opening.desc": "Experience the cinematic opening before entering the portfolio.",
     "qm.title": "Menu",

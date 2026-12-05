@@ -7,9 +7,19 @@ import { sharedAudio } from "./bgm";
 import { playSfx } from "./sfx";
 
 export const TITLE_SONG = "/music/title-screen.mp3";
+// pilihan pengunjung untuk lagu layar judul saja (terpisah dari Jukebox); disimpan antar kunjungan
+export const TITLE_MUSIC_KEY = "vea:title-music";
+export const titleMusicOff = () => {
+  try {
+    return localStorage.getItem(TITLE_MUSIC_KEY) === "off";
+  } catch {
+    return false;
+  }
+};
 
 export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
   let vol = 0.38;
+  let muted = titleMusicOff();
   try {
     const pf = JSON.parse(localStorage.getItem("p5:jukebox") || "{}");
     if (pf && pf.v === 2 && typeof pf.vol === "number") vol = Math.min(0.6, pf.vol * 1.4);
@@ -37,7 +47,7 @@ export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
     raf = requestAnimationFrame(step);
   }
   function tryPlay() {
-    if (stopped || !vol || !a.paused) return;
+    if (stopped || muted || !vol || !a.paused) return;
     a.play()
       .then(() => {
         off();
@@ -84,5 +94,24 @@ export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
     s.load();
     setTimeout(() => !stopped && done(), 2500); // jaring pengaman
   };
-  return { el: a, tryPlay, stop, handoff, isHanded: () => handed };
+  // matikan / nyalakan lagu judul tanpa menyentuh Jukebox
+  const setMuted = (m) => {
+    muted = !!m;
+    try {
+      localStorage.setItem(TITLE_MUSIC_KEY, muted ? "off" : "on");
+    } catch {}
+    if (stopped || handed) return;
+    if (muted) {
+      off();
+      onNeedTap?.(false);
+      fadeTo(0, 300);
+    } else {
+      if (!vol) vol = 0.38;
+      cancelAnimationFrame(raf);
+      a.play()
+        .then(() => (onNeedTap?.(false), fadeTo(vol, 900)))
+        .catch(() => onNeedTap?.(true));
+    }
+  };
+  return { el: a, tryPlay, stop, handoff, setMuted, isHanded: () => handed };
 }

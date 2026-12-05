@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { playSfx } from "../lib/sfx";
-import { startTitleSong } from "../lib/titleSong";
+import { startTitleSong, titleMusicOff } from "../lib/titleSong";
 import T from "./T";
 import LangSwitch from "./LangSwitch";
 import { useT } from "../lib/useLang";
@@ -43,6 +43,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   const [picked, setPicked] = useState(-1);
   const [fade, setFade] = useState(false); // Play Opening: start menu memudar di atas opening
   const [needTap, setNeedTap] = useState(false);
+  const [musicOff, setMusicOff] = useState(false);
   const phaseRef = useRef(start);
   const v = { ti: useRef(null), tm: useRef(null), ci: useRef(null), mt: useRef(null) };
   const btns = useRef([]);
@@ -105,6 +106,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   // pasang sumber video hanya saat layar judul benar-benar tampil
   useEffect(() => {
     reduce.current = prefersReduced();
+    setMusicOff(titleMusicOff());
     if (!document.documentElement.classList.contains("intro")) return;
     for (const k of Object.keys(SRC)) {
       const el = v[k].current;
@@ -213,6 +215,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key === "Enter" || e.key === " ") && e.target?.closest?.(".ts-mute")) return; // Enter/Spasi di tombol musik = toggle, bukan "any button"
       const p = phaseRef.current;
       if (p === "title" || p === "titleIn") {
         if (IGNORE.has(e.key)) return;
@@ -262,9 +265,33 @@ export default function TitleScreen({ onChoose, start = "title" }) {
           <span>Any</span>
           <span>Button</span>
         </button>
-        {needTap ? <p className="ts-sound"><T k="ts.tap" /></p> : null}
+        {needTap && !musicOff ? <p className="ts-sound"><T k="ts.tap" /></p> : null}
       </section>
       <Logo className="ts-logo-a" title="VEA" />
+      {/* matikan lagu layar judul (bukan Jukebox); tampil di layar judul & start menu */}
+      <button
+        type="button"
+        className={`ts-mute${musicOff ? " is-off" : ""}`}
+        aria-pressed={!musicOff}
+        aria-label={t("ts.music.aria")}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          const next = !musicOff;
+          setMusicOff(next);
+          song.current?.setMuted(next);
+          playSfx("move");
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V5l11-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" />
+          {musicOff ? <path className="x" d="M2 2l20 20" /> : null}
+        </svg>
+        <span>
+          <T k="ts.music" /> {musicOff ? "OFF" : "ON"}
+        </span>
+      </button>
       {/* Environment B: start menu di dalam kelas */}
       <nav className="ts-menu" aria-label="Start menu" aria-hidden={!menuOn}>
         {/* logo dimiringkan 3D seperti papan nama di dinding kelas (P3R); .ts-brand mengatur masuk/keluar */}

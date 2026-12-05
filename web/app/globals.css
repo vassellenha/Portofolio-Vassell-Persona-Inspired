@@ -1766,9 +1766,16 @@ html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iri
 .ts-desc { position: absolute; left: calc(var(--u) * 880); right: calc(var(--u) * 120); top: calc(var(--u) * 412); min-height: calc(var(--u) * 64); margin: 0; font-weight: 700; font-style: italic; font-size: calc(var(--u) * 16); line-height: 1.35; color: #eaf6ff; text-shadow: 0 1px 6px rgba(0, 10, 40, .55); }
 .ts-desc > span { display: block; padding-left: calc(var(--u) * 12); border-left: calc(var(--u) * 3) solid var(--cy); animation: ts-desc-in .18s ease-out both; }
 @keyframes ts-desc-in { from { opacity: 0; transform: translateY(calc(var(--u) * 5)); } }
-.ts-foot { position: absolute; right: calc(var(--u) * 40); bottom: calc(var(--u) * 24); display: flex; align-items: center; gap: calc(var(--u) * 18); }
+.ts-foot { position: absolute; right: calc(var(--u) * 190); bottom: calc(var(--u) * 24); display: flex; align-items: center; gap: calc(var(--u) * 18); }
 .ts-hint { margin: 0; font-weight: 700; font-style: italic; font-size: calc(var(--u) * 14); line-height: 1; opacity: .8; }
 .ts-lang { color: #fff; }
+/* tombol musik layar judul: kanan bawah, ikut di layar judul & start menu (.ts-foot bergeser ke kirinya) */
+.ts-mute { position: absolute; z-index: 4; right: calc(var(--u) * 40); bottom: calc(var(--u) * 22); display: inline-flex; align-items: center; gap: calc(var(--u) * 7); height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13) 0 calc(var(--u) * 10); border: calc(var(--u) * 2) solid #eaf6ff; background: rgba(5, 15, 51, .55); color: #fff; font-weight: 900; font-style: italic; font-size: calc(var(--u) * 13); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; clip-path: polygon(calc(var(--u) * 7) 0, 100% 0, calc(100% - calc(var(--u) * 7)) 100%, 0 100%); transition: background .15s, color .15s; }
+.ts-mute svg { width: calc(var(--u) * 15); height: calc(var(--u) * 15); fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ts-mute .x { stroke: #ff5a6e; stroke-width: 2.8; }
+.ts-mute:hover, .ts-mute:focus-visible { background: var(--cy); color: var(--navy); outline: none; }
+.ts-mute.is-off { opacity: .8; }
+.ts.ts-fade .ts-mute, .ts.is-leaving .ts-mute { opacity: 0; pointer-events: none; }
 .ts-hint kbd { display: inline-block; margin: 0 calc(var(--u) * 6) 0 calc(var(--u) * 14); padding: 0 calc(var(--u) * 7); border-radius: 1em; background: #eaf6ff; color: var(--navy); font-weight: 900; font-style: normal; font-size: calc(var(--u) * 12); line-height: 1.5; }
 /* menu muncul: merek turun, bilah cyan menyapu dari kanan, item menyusul; keluar = kebalikannya cepat */
 .ts-brand, .ts-menu li, .ts-foot, .ts-desc { opacity: 0; transition: opacity .18s ease-in, transform .2s ease-in; }
@@ -1795,7 +1802,9 @@ html.iris::view-transition-old(root) { transform-origin: var(--iris-x) var(--iri
   .ts-logo-b { width: calc(var(--u) * 220); }
   .ts-desc { left: calc(var(--u) * 80); right: calc(var(--u) * 40); top: auto; bottom: 14vh; min-height: calc(var(--u) * 90); font-size: calc(var(--u) * 20); }
   .ts-hint { display: none; }
-  .ts-foot { right: calc(var(--u) * 30); bottom: calc(var(--u) * 30); }
+  .ts-foot { right: auto; left: calc(var(--u) * 30); bottom: calc(var(--u) * 30); }
+  .ts-mute { right: calc(var(--u) * 30); bottom: calc(var(--u) * 30); height: calc(var(--u) * 44); font-size: calc(var(--u) * 17); }
+  .ts-mute svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
   .ts-lang button { min-width: 2.4rem; padding: .45rem .5rem; font-size: .8rem; }
   .ts-v, .ts-poster { object-position: 46% 50%; }
 }
