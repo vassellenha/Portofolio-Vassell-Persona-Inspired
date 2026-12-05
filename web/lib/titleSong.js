@@ -9,11 +9,12 @@ import { playSfx } from "./sfx";
 export const TITLE_SONG = "/music/title-screen.mp3";
 // pilihan pengunjung untuk lagu layar judul saja (terpisah dari Jukebox); disimpan antar kunjungan
 export const TITLE_MUSIC_KEY = "vea:title-music";
+// Musik bawaan MATI: lagu judul hanya berbunyi kalau pengunjung pernah menyalakan musik ("vea:music" = on).
 export const titleMusicOff = () => {
   try {
-    return localStorage.getItem(TITLE_MUSIC_KEY) === "off";
+    return localStorage.getItem("vea:music") !== "on";
   } catch {
-    return false;
+    return true;
   }
 };
 
@@ -101,6 +102,9 @@ export function startTitleSong({ onNeedTap, openSfx = true } = {}) {
     muted = !!m;
     try {
       localStorage.setItem(TITLE_MUSIC_KEY, muted ? "off" : "on");
+      localStorage.setItem("vea:music", muted ? "off" : "on");
+      if (muted) sessionStorage.setItem("p5:bgm-off", "1");
+      else sessionStorage.removeItem("p5:bgm-off");
     } catch {}
     if (stopped || handed) return;
     if (muted) {

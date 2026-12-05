@@ -7,7 +7,8 @@
 //  - Keluar: hanya dengan menyetel jam lagi (HUD jam di kanan atas / tombol Jam Menara), atau jam lewat 01:00.
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useSiteClock, isDarkHour } from "../lib/siteClock";
+import { useSiteClock, isDarkHour, siteNow, moonPhase } from "../lib/siteClock";
+import { PhaseIcon } from "./DateHud";
 import { useX } from "../lib/useLang";
 import { playSfx, sfxOutput, isSfxOn } from "../lib/sfx";
 import { prefersReduced } from "../lib/prefs";
@@ -19,7 +20,6 @@ const DarkHome = dynamic(loadHome, { ssr: false });
 
 export const DH_SONG = "/music/dark-hour.mp3";
 const T_IN = { swap: 3250, green: 3450, home: 4150, end: 4900 };
-const T_OUT = { swap: 1900, white: 2100, home: 2350, end: 3100 };
 
 /* ---------- bunyi transisi (Web Audio, ikut tombol SFX) ---------- */
 const sfxBuf = {};
@@ -64,9 +64,18 @@ function ramp(a, to, ms, done) {
   };
   a.__dhr = requestAnimationFrame(step);
 }
+// Musik situs bawaan mati, tapi lagu Dark Hour tetap diputar karena Dark Hour dibuka dengan sengaja
+// (menyetel jam). Hanya tidak diputar bila pengunjung pernah mematikan musik secara eksplisit.
 const bgmOff = () => {
   try {
-    return sessionStorage.getItem("p5:bgm-off") === "1";
+    return localStorage.getItem("vea:music") === "off";
+  } catch {
+    return false;
+  }
+};
+const optedIn = () => {
+  try {
+    return localStorage.getItem("vea:music") === "on";
   } catch {
     return false;
   }
@@ -115,7 +124,8 @@ const music = {
     try {
       a.currentTime = p && p.src ? p.time : 0;
     } catch {}
-    if (!((p && p.src && p.play) || wasOn) || bgmOff()) return;
+    // lanjut hanya kalau musik memang sedang main sebelum Dark Hour, atau pengunjung sudah menyalakan musik
+    if (!((p && p.src && p.play) || (wasOn && optedIn())) || bgmOff()) return;
     a.volume = 0;
     a.play().then(() => ramp(a, prefVol(), 1200)).catch(() => {});
   },
@@ -194,68 +204,149 @@ function ArabDial({ min }) {
   );
 }
 
+// Posisi tiap elemen di ruang 3D (rujukan: transisi Dark Hour P3R — jam berduri miring dalam perspektif,
+// bidang angka di sudut berbeda, kamera maju sambil berputar). [x, y, z, rotX, rotY, rotZ] dalam vmin/px/derajat.
+const P3 = {
+  main: [-6, 4, 0, 8, -18, 0],
+  arab: [-64, -38, -260, 0, 30, -10],
+  t1: [-60, 28, 140, 0, 34, -9],
+  t2: [44, 24, 240, 0, -30, 0],
+  t3: [54, -6, -80, 0, -42, 0],
+  t4: [-22, -54, -120, 0, 24, 10],
+  t5: [72, -46, -220, 0, -22, 62],
+  t6: [36, -24, -320, 0, -32, 0],
+  t7: [-84, -4, 60, 0, 42, 0],
+  t8: [26, -34, -440, 0, -26, 0],
+  t9: [30, -52, -180, 0, -30, -20],
+};
+const tf = ([x, y, z, rx, ry, rz]) => `translate(-50%, -50%) translate3d(${x}vmin, ${y}vmin, ${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+// angka raksasa yang melesat dari kejauhan melewati kamera
+const FLY = [
+  ["7", 38, -18, 0.95, -30],
+  ["6", 52, 8, 1.05, 24],
+  ["5", 30, 30, 1.12, -14],
+  ["4", 60, -34, 1.2, 40],
+  ["2", 18, 12, 1.3, -50],
+];
+
 function Transition({ mode, onSwap, leave }) {
-  // detik: in = 23:59:56 -> 00:00:00 ; out = 00:59:57 -> 01:00:00
-  const [s, setS] = useState(mode === "in" ? 56 : 57);
+  // detik: 23:59:56 -> 00:00:00 (hanya untuk masuk; keluar memakai kalender)
+  const [s, setS] = useState(56);
   const [phase, setPhase] = useState(0); // 0 berjalan, 1 angka berganti, 2 warna berganti
   useEffect(() => {
     const ids = [];
     const at = (ms, fn) => ids.push(setTimeout(fn, ms));
-    if (mode === "in") {
-      at(700, () => setS(57));
-      at(1500, () => setS(58));
-      at(2400, () => setS(59));
-      at(T_IN.swap, () => { setS(60); setPhase(1); });
-      at(T_IN.green, () => setPhase(2));
-      at(T_IN.home, () => onSwap());
-    } else {
-      at(650, () => setS(58));
-      at(1300, () => setS(59));
-      at(T_OUT.swap, () => { setS(60); setPhase(1); });
-      at(T_OUT.white, () => setPhase(2));
-      at(T_OUT.home, () => onSwap());
-    }
+    at(700, () => setS(57));
+    at(1500, () => setS(58));
+    at(2400, () => setS(59));
+    at(T_IN.swap, () => {
+      setS(60);
+      setPhase(1);
+    });
+    at(T_IN.green, () => setPhase(2));
+    at(T_IN.home, () => onSwap());
     return () => ids.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const turned = s >= 60;
-  const h24 = mode === "in" ? (turned ? 0 : 23) : turned ? 1 : 0;
+  const h24 = turned ? 0 : 23;
   const mi = turned ? 0 : 59;
   const sec = turned ? 0 : s;
-  const h12 = h24 % 12 === 0 ? (mode === "in" && turned ? 0 : 12) : h24 % 12;
-  const ampm = mode === "in" ? (turned ? "AM" : "PM") : "AM";
+  const twelve = turned ? "0000" : "1159";
+  const ampm = turned ? "AM" : "PM";
   const full = `${pad(h24)}:${pad(mi)}:${pad(sec)}`;
   const hm = `${pad(h24)}:${pad(mi)}`;
-  const twelve = `${pad(h12)}${pad(mi)}`;
-  // jarum menit merayap ke XII; jarum jam sedikit sebelum XII
-  const minDeg = turned ? (mode === "in" ? 0 : 0) : -6 * (60 - sec) * 0.05;
-  const hrDeg = mode === "in" ? (turned ? 0 : -1.5) : turned ? 30 : 29.5;
-  const tone = mode === "in" ? (phase === 2 ? "is-green" : "") : phase === 2 ? "" : "is-green";
-
+  const minDeg = turned ? 0 : -6 * (60 - sec) * 0.05;
+  const hrDeg = turned ? 0 : -1.5;
+  const P = (k, cls, children) => (
+    <div className={`dht-p ${cls}`} style={{ transform: tf(P3[k]) }}>
+      <div className="dht-pi" style={{ animationDelay: `${0.55 + (Math.abs(P3[k][2]) % 7) * 0.08}s` }}>
+        {children}
+      </div>
+    </div>
+  );
   return (
-    <div className={`dht is-${mode} ${tone} ${phase >= 1 ? "is-turn" : ""} ${leave ? "is-leave" : ""}`} aria-hidden="true">
+    <div className={`dht is-${mode} ${phase === 2 ? "is-green" : ""} ${phase >= 1 ? "is-turn" : ""} ${leave ? "is-leave" : ""}`} aria-hidden="true">
       <div className="dht-veil" />
       <div className="dht-cam">
-        <div className="dht-p dht-arab-w"><ArabDial min={minDeg} /></div>
-        <div className="dht-p dht-main"><SpikeClock min={minDeg} hr={hrDeg} /></div>
-        <span className="dht-p dht-t1"><i>{"\\\\"}</i>{full}</span>
-        <span className="dht-p dht-t2"><Seg text={twelve} /><small>{ampm}</small></span>
-        <span className="dht-p dht-t3"><Seg text={hm} /></span>
-        <span className="dht-p dht-t4">{hm}</span>
-        <span className="dht-p dht-t5">{turned ? "000" : "998"}</span>
-        <span className="dht-p dht-t6">{`${pad(h24)}'${pad(mi)}`}</span>
-        <span className="dht-p dht-t7"><small>{ampm}</small>{twelve}</span>
-        <span className="dht-p dht-t8"><Seg text={hm} /></span>
-        <span className="dht-p dht-t9">{full}</span>
-        {mode === "in" && (
-          <span className="dht-fly" aria-hidden="true">
-            {["7", "6", "5", "4", "3"].map((d, i) => (
-              <b key={i} style={{ animationDelay: `${0.85 + i * 0.09}s`, top: `${8 + i * 17}%` }}>{d}</b>
-            ))}
-          </span>
-        )}
+        <div className="dht-world">
+          {P("arab", "dht-arab-w", <ArabDial min={minDeg} />)}
+          {P("main", "dht-main", <SpikeClock min={minDeg} hr={hrDeg} />)}
+          {P("t1", "dht-t1", <><i>{"\\\\"}</i>{full}</>)}
+          {P("t2", "dht-t2", <><Seg text={twelve} /><small>{ampm}</small></>)}
+          {P("t3", "dht-t3", <Seg text={hm} />)}
+          {P("t4", "dht-t4", hm)}
+          {P("t5", "dht-t5", turned ? "000" : "998")}
+          {P("t6", "dht-t6", `${pad(h24)}'${pad(mi)}`)}
+          {P("t7", "dht-t7", <><small>{ampm}</small>{twelve}</>)}
+          {P("t8", "dht-t8", <Seg text={hm} />)}
+          {P("t9", "dht-t9", full)}
+          {FLY.map(([d, x, y, dl, r]) => (
+            <b key={d + x} className="dht-fly3" style={{ "--x": `${x}vmin`, "--y": `${y}vmin`, "--r": `${r}deg`, animationDelay: `${dl}s` }}>
+              {d}
+            </b>
+          ))}
+        </div>
       </div>
       <i className="dht-flash" />
+    </div>
+  );
+}
+
+// Transisi keluar = transisi pergantian hari P3R (desain sendiri): latar arang, pita biru diagonal,
+// angka bulan besar, daftar tanggal yang bergeser di sepanjang garis miring dengan fase bulan tiap hari,
+// lingkaran hitung mundur ke bulan purnama di kanan.
+const WDS = { id: ["MIN", "SEN", "SEL", "RAB", "KAM", "JUM", "SAB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] };
+const MONTH = { id: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+function Calendar({ onSwap, onDone, leave }) {
+  const x = useX();
+  const lang = x("id", "en");
+  const [now] = useState(() => siteNow(0));
+  const [step, setStep] = useState(0); // 0 -> 3 : geser dari 3 hari lalu ke hari ini
+  useEffect(() => {
+    const ids = [];
+    const at = (ms, fn) => ids.push(setTimeout(fn, ms));
+    at(450, () => onSwap());
+    [1, 2, 3].forEach((k) => at(700 + k * 330, () => { setStep(k); playSfx("move"); }));
+    at(2900, () => onDone());
+    return () => ids.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const DAY = 86400000;
+  const days = Array.from({ length: 11 }, (_, i) => {
+    const ms = now.ms + (i - 7) * DAY;
+    const d = new Date(ms + 7 * 3600000); // WIB
+    return { ms, d: d.getUTCDate(), wd: d.getUTCDay() };
+  });
+  const { age } = moonPhase(now.ms);
+  const SYN = 29.530588853;
+  const toFull = Math.round((SYN / 2 - age + SYN) % SYN);
+  const big = toFull === 0 ? x("PENUH", "FULL") : String(toFull);
+  const off = 7 - 3 + step; // indeks hari yang sedang di pita
+  return (
+    <div className={`dcal ${leave ? "is-leave" : ""}`} aria-hidden="true">
+      <i className="dcal-band" />
+      <p className="dcal-mon">
+        <span>
+          <small>{now.y}</small>
+          {MONTH[lang][now.mo - 1]}
+        </span>
+        <b>{now.mo}</b>
+      </p>
+      <div className="dcal-ring">
+        <small>{x("PURNAMA", "FULL MOON")}</small>
+        <b className={big.length > 2 ? "is-word" : ""}>{big}</b>
+      </div>
+      <i className="dcal-line" />
+      <ol className="dcal-list" style={{ "--k": off }}>
+        {days.map((dd, i) => (
+          <li key={dd.ms} className={i === off ? "is-on" : ""} style={{ "--i": i, opacity: Math.max(0.12, 1 - Math.abs(i - off) * 0.17) }}>
+            <b>{dd.d}</b>
+            <span className={dd.wd === 0 ? "is-sun" : dd.wd === 6 ? "is-sat" : ""}>{WDS[lang][dd.wd]}</span>
+            <PhaseIcon ms={dd.ms} size={30} />
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -269,7 +360,6 @@ export default function DarkHour() {
   const [show, setShow] = useState(false); // Home Dark Hour aktif
   const [trans, setTrans] = useState(null); // "in" | "out" | null
   const [toast, setToast] = useState(0);
-  const [ended, setEnded] = useState(false);
   const st = useRef({ was: null, timers: [] });
 
   const later = (ms, fn) => st.current.timers.push(setTimeout(fn, ms));
@@ -308,7 +398,7 @@ export default function DarkHour() {
         music.restore();
         return;
       }
-      playDhSfx("darkhour-out", 0.8);
+      playSfx("open");
       setTrans("out");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -342,12 +432,7 @@ export default function DarkHour() {
   };
   const swap = () => {
     if (trans === "in") setShow(true); // transisi baru memudar setelah halaman Dark Hour benar-benar tampil (onReady)
-    else if (trans === "out") {
-      setShow(false);
-      setEnded(true);
-      fadeOut();
-      later(3800, () => setEnded(false));
-    }
+    else if (trans === "out") setShow(false); // kalender menutupi layar; halaman normal disiapkan di belakangnya
   };
   const homeReady = () => {
     if (transRef.current === "in") later(120, fadeOut);
@@ -391,12 +476,8 @@ export default function DarkHour() {
           {x("Waktu berhenti. Setel jam untuk keluar dari Dark Hour.", "Time has stopped. Set the clock to leave the Dark Hour.")}
         </p>
       )}
-      {ended && !show && (
-        <p className="dh-ended" role="status">
-          <b>01:00</b> {x("Dark Hour berakhir.", "The Dark Hour has ended.")}
-        </p>
-      )}
-      {trans && <Transition key={trans} mode={trans} onSwap={swap} leave={leave} />}
+      {trans === "in" && <Transition key="in" mode="in" onSwap={swap} leave={leave} />}
+      {trans === "out" && <Calendar key="out" onSwap={swap} onDone={fadeOut} leave={leave} />}
     </>
   );
 }

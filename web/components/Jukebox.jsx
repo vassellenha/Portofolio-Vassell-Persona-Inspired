@@ -124,6 +124,7 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
     try {
       if (shouldPlay) sessionStorage.removeItem("p5:bgm-off");
       else sessionStorage.setItem("p5:bgm-off", "1");
+      localStorage.setItem("vea:music", shouldPlay ? "on" : "off"); // pilihan pengunjung diingat antar kunjungan
     } catch {}
     if (shouldPlay) {
       want.current = true;

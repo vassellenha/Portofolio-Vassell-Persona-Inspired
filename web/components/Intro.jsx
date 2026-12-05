@@ -367,6 +367,15 @@ function endIntro() {
 // Halaman dibuka tanpa intro (refresh / kunjungan berikutnya di tab yang sama): intro tidak tampil lagi,
 // jadi musik tema dinyalakan dari sini. Browser hanya mengizinkan suara otomatis kalau situsnya sudah
 // "dipercaya"; kalau ditolak, musik menyusul di interaksi pertama (klik / tombol / sentuh).
+// Musik bawaan MATI (supaya perekrut tidak perlu mematikan dulu); menyala hanya kalau pengunjung menyalakannya.
+const musicMuted = () => {
+  try {
+    return sessionStorage.getItem("p5:bgm-off") === "1";
+  } catch {
+    return false;
+  }
+};
+
 function autoBgm(theme) {
   const a = sharedAudio();
   if (!a || !theme) return;
@@ -3017,7 +3026,9 @@ export default function Intro({ cue = null, theme = null }) {
     // muncul (klimaks "As the Black Feathers Fall" ini jatuh di pertengahan lagu), lalu
     // turun lagi ke level dasar supaya pas Jukebox mengambil alih, suaranya mulus.
     function envelope(t) {
-      const v = baseVol * OPEN_MUSIC;
+      // musik mati (bawaan): lagu tetap berjalan senyap sebagai penanda waktu opening
+      const bv = musicMuted() ? 0 : baseVol;
+      const v = bv * OPEN_MUSIC;
       const fadeIn = easeOut(seg(t, startAt, startAt + (startAt ? 1.1 : FADE))); // masuk dari menu: naik lebih cepat
       if (t < AB.drop) {
         // antisipasi: musik turun pelan ke 55% selama mata jam terbuka dan jeda, lalu dilepas di drop
@@ -3028,10 +3039,11 @@ export default function Intro({ cue = null, theme = null }) {
       const peak = Math.min(1, v * 1.3);
       const settle = AB.drop + 1.4;
       if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.drop + 0.2, settle));
-      return v + (baseVol - v) * easeIO(seg(t, settle, T.out));
+      return v + (bv - v) * easeIO(seg(t, settle, T.out));
     }
     function playFromCue() {
       lateMusic = false;
+      if (musicMuted()) return; // musik bawaan mati: opening tetap jalan, hanya tanpa lagu
       try {
         audio.currentTime = at;
       } catch {}
@@ -3087,7 +3099,8 @@ export default function Intro({ cue = null, theme = null }) {
       if (audio?.__lp) audio.__lp.frequency.value = 20000; // LEWATI di tengah: musik langsung jernih
       if (audio) {
         audio.removeEventListener("loadedmetadata", seek);
-        if (unlocked) {
+        if (musicMuted()) audio.pause(); // lagu pembuka hanya dipakai sebagai jam; jangan diteruskan ke Jukebox
+        else if (unlocked) {
           if (musicOn && !audio.paused) {
             audio.muted = false;
             if (audio.volume < 0.02) audio.volume = baseVol;

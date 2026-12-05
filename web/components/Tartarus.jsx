@@ -17,8 +17,8 @@ const f = (n) => Math.round(n * 10) / 10;
 function buildTower() {
   const r = rng(11);
   const cx = 880;
-  const base = 830;
-  const top = 96;
+  const base = 860;
+  const top = 40;
   const blocks = []; // [x, y, w, h, roof] roof = tinggi atap segitiga (0 = datar)
   const struts = []; // penyangga miring / pipa
   const wins = [];
@@ -27,7 +27,7 @@ function buildTower() {
   while (y > top + 30) {
     const k = (base - y) / (base - top); // 0 bawah .. 1 atas
     const lean = Math.sin(k * 4.4 + 0.6) * 34 * k;
-    const span = 300 * (1 - k) ** 0.9 + 34;
+    const span = 380 * (1 - k) ** 0.85 + 40;
     const h = 22 + r() * 40 * (1 - k * 0.5);
     // tiap lantai = 2-4 gedung saling tumpuk dengan lebar & tinggi berbeda (kesan susunan sekolah yang berubah)
     const n = 2 + Math.floor(r() * 3);
@@ -60,10 +60,10 @@ function buildTower() {
     `M${f(tx + 22)} ${top + 64}L${f(tx + 32)} ${top - 6}L${f(tx + 40)} ${top + 64}Z`,
   ];
   // pita spiral yang membelit menara
-  const rings = Array.from({ length: 6 }, (_, j) => {
-    const k = 0.08 + j * 0.15;
+  const rings = Array.from({ length: 9 }, (_, j) => {
+    const k = 0.06 + j * 0.105;
     const yy = base - k * (base - top);
-    const rx = 300 * (1 - k) ** 0.9 * 0.62 + 46;
+    const rx = 380 * (1 - k) ** 0.85 * 0.62 + 52;
     return { cx: cx + Math.sin(k * 4.4 + 0.6) * 34 * k, cy: yy, rx, ry: 12 + 12 * (1 - k), rot: -10 + r() * 20 };
   });
   return { blocks, struts, wins, orbs, spires, rings, tx };
@@ -84,7 +84,6 @@ function buildCity() {
 
 const TOWER = buildTower();
 const CITY = buildCity();
-const COFFINS = [140, 300, 520, 760, 1240, 1410, 1530];
 
 function Tartarus() {
   return (
@@ -205,19 +204,6 @@ function Tartarus() {
         ))}
       </g>
 
-      {/* jalan: genangan merah + peti mati (orang yang "tertidur" selama Dark Hour) */}
-      <rect y="842" width="1600" height="58" fill="url(#tt-ground)" />
-      <g className="tt-blood">
-        <ellipse cx="420" cy="872" rx="150" ry="10" />
-        <ellipse cx="880" cy="884" rx="210" ry="9" />
-        <ellipse cx="1350" cy="868" rx="120" ry="7" />
-      </g>
-      <g className="tt-coffins">
-        {COFFINS.map((x, j) => {
-          const s = j % 3 === 0 ? 1.25 : 1;
-          return <path key={j} d={`M${x - 6 * s} 874L${x - 11 * s} ${874 - 36 * s}L${x - 7 * s} ${874 - 60 * s}H${x + 7 * s}L${x + 11 * s} ${874 - 36 * s}L${x + 6 * s} 874Z`} />;
-        })}
-      </g>
     </svg>
   );
 }

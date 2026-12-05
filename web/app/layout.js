@@ -53,7 +53,7 @@ export const viewport = {
 
 // Dijalankan sebelum paint: tema, bahasa (vea:lang), dan motion (vea:motion; tanpa nilai = setelan OS).
 // Mencegah kedip tema/bahasa. html.rm = gerak dikurangi (menggantikan media query prefers-reduced-motion).
-const THEME_SCRIPT = `(function(){try{var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':mm('(prefers-color-scheme: dark)'));var l=localStorage.getItem('vea:lang')==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','')}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':mm('(prefers-color-scheme: dark)'));var l=localStorage.getItem('vea:lang')==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','');if(localStorage.getItem('vea:music')!=='on')sessionStorage.setItem('p5:bgm-off','1')}catch(e){}})()`;
 
 // Baca playlist.json di server saat build; hanya lagu yang file-nya benar-benar ada yang dikirim ke client.
 async function loadTracks() {

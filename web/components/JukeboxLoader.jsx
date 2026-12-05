@@ -7,9 +7,17 @@ import { useEffect, useState } from "react";
 import { MusicButton, PanelButton } from "./MusicButton";
 import { sharedAudio } from "../lib/bgm";
 
+// pengunjung menyalakan musik sendiri: lepas status "musik mati" bawaan dan ingat pilihannya
+function musicOn() {
+  try {
+    sessionStorage.removeItem("p5:bgm-off");
+    localStorage.setItem("vea:music", "on");
+  } catch {}
+}
+
 function Placeholder({ onPlay, onOpen }) {
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-end gap-2">
+    <div data-bgm className="fixed bottom-4 right-4 z-50 flex items-end gap-2">
       <PanelButton open={false} onClick={onOpen} />
       <MusicButton playing={false} onClick={onPlay} />
     </div>
@@ -56,9 +64,11 @@ export default function JukeboxLoader({ tracks }) {
       if (d.on === false) {
         try {
           sessionStorage.setItem("p5:bgm-off", "1");
+          localStorage.setItem("vea:music", "off");
         } catch {}
         sharedAudio()?.pause();
       }
+      if (d.on === true) musicOn();
       setMode({ autoStart: d.on === true && tracks.length > 0, open: false });
     };
     window.addEventListener("p3:bgm-set", onSet);
@@ -68,7 +78,10 @@ export default function JukeboxLoader({ tracks }) {
   if (!mode) {
     return (
       <Placeholder
-        onPlay={() => setMode({ autoStart: tracks.length > 0, open: tracks.length === 0 })}
+        onPlay={() => {
+          musicOn();
+          setMode({ autoStart: tracks.length > 0, open: tracks.length === 0 });
+        }}
         onOpen={() => setMode({ autoStart: false, open: true })}
       />
     );

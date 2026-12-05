@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Tartarus from "./Tartarus";
+import TartarusMode, { Shadow } from "./TartarusMode";
 import { PhaseIcon } from "./DateHud";
 import { useX } from "../lib/useLang";
 import { playSfx } from "../lib/sfx";
@@ -67,14 +68,14 @@ function Spores() {
   return <canvas ref={ref} className="dhx-spores" aria-hidden="true" />;
 }
 
-// detik berjalan untuk HUD 00:MM:SS
-function useSeconds() {
-  const [, set] = useState(0);
+// detik berjalan untuk HUD 00:MM:SS (komponen kecil sendiri supaya halaman tidak dirender ulang tiap detik)
+function Secs() {
+  const [sec, set] = useState(() => new Date().getSeconds());
   useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), 1000);
+    const id = setInterval(() => set(new Date().getSeconds()), 1000);
     return () => clearInterval(id);
   }, []);
-  return new Date().getSeconds();
+  return <small>:{String(sec).padStart(2, "0")}</small>;
 }
 
 // kartu tergantung rantai: miring 3D mengikuti kursor + kilau
@@ -100,12 +101,8 @@ function HangCard() {
   };
   return (
     <div className="dhx-hang" onPointerMove={onMove} onPointerLeave={reset}>
-      <svg className="dhx-chain" viewBox="0 0 40 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        {Array.from({ length: 11 }, (_, i) => (
-          <rect key={i} x={i % 2 ? 15 : 11} y={i * 21} width={i % 2 ? 10 : 18} height="26" rx={i % 2 ? 5 : 9} className={i % 2 ? "is-side" : ""} />
-        ))}
-        <path d="M20 228v12" />
-      </svg>
+      {/* rantai menjulur sampai tepi atas layar (mata rantai bergantian menghadap depan & samping) */}
+      <span className="dhx-chain" aria-hidden="true" />
       <div ref={card} className="dhx-card">
         <i className="dhx-clip" aria-hidden="true" />
         <img src="/dh-card.webp" width="654" height="874" alt={x("Kartu Dark Hour: Vassell Enha Atthayya, Fullstack Developer", "Dark Hour card: Vassell Enha Atthayya, Fullstack Developer")} draggable="false" />
@@ -122,7 +119,6 @@ function HangCard() {
 
 export default function DarkHome({ t, entering, onReady }) {
   const x = useX();
-  const sec = useSeconds();
   const [clock, setClock] = useState(false);
   const [enter] = useState(entering); // dikunci saat mount supaya jeda animasi masuk tidak berubah di tengah jalan
   const root = useRef(null);
@@ -134,6 +130,22 @@ export default function DarkHome({ t, entering, onReady }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [tower, setTower] = useState(false);
+  const [wipe, setWipe] = useState(0);
+  // masuk/keluar Tartarus dengan sapuan diagonal hijau (konten berganti di tengah sapuan)
+  const sweep = (fn) => {
+    setWipe((n) => n + 1);
+    setTimeout(fn, 380);
+    setTimeout(() => setWipe(0), 820);
+  };
+  const enterTower = () => {
+    playSfx("open");
+    sweep(() => setTower(true));
+  };
+  const leaveTower = () => {
+    playSfx("flip");
+    sweep(() => setTower(false));
+  };
   const openClock = () => {
     playSfx("open");
     setClock(true);
@@ -150,6 +162,34 @@ export default function DarkHome({ t, entering, onReady }) {
     <div ref={root} tabIndex={-1} className={`dhx ${enter ? "is-enter" : ""}`} role="region" aria-label="Dark Hour">
       <div className="dhx-bg" aria-hidden="true">
         <Tartarus />
+        {/* lantai Tartarus: kotak-kotak dalam perspektif + lingkaran access point + Shadow yang mengintai */}
+        <div className="dhx-floor">
+          <i className="dhx-checker" />
+        </div>
+        <svg className="dhx-street" viewBox="0 0 1600 120" preserveAspectRatio="xMidYMax slice">
+          <g className="dhx-blood">
+            <ellipse cx="300" cy="108" rx="170" ry="9" />
+            <ellipse cx="760" cy="114" rx="220" ry="7" />
+            <ellipse cx="1340" cy="104" rx="140" ry="8" />
+          </g>
+          <g className="dhx-coffins">
+            {[120, 260, 560, 690, 1180, 1290, 1480].map((cx, j) => {
+              const k = j % 3 === 0 ? 1.3 : 1;
+              return <path key={cx} d={`M${cx - 7 * k} 112L${cx - 13 * k} ${112 - 42 * k}L${cx - 8 * k} ${112 - 70 * k}H${cx + 8 * k}L${cx + 13 * k} ${112 - 42 * k}L${cx + 7 * k} 112Z`} />;
+            })}
+          </g>
+        </svg>
+        <svg className="dhx-ap" viewBox="0 0 400 140">
+          <ellipse cx="200" cy="70" rx="190" ry="60" />
+          <ellipse cx="200" cy="70" rx="150" ry="46" className="is-in" />
+          <ellipse cx="200" cy="70" rx="96" ry="30" className="is-in2" />
+          {Array.from({ length: 18 }, (_, i) => {
+            const a = (i / 18) * Math.PI * 2;
+            return <circle key={i} cx={200 + Math.cos(a) * 170} cy={70 + Math.sin(a) * 53} r="4.5" />;
+          })}
+        </svg>
+        <span className="dhx-lurk is-a"><Shadow c="#1aff66" n="?" seed={11} /></span>
+        <span className="dhx-lurk is-b"><Shadow c="#e63946" n="?" seed={17} /></span>
         <i className="dhx-mist" />
         <Spores />
         <i className="dhx-dots" />
@@ -158,20 +198,28 @@ export default function DarkHome({ t, entering, onReady }) {
       </div>
 
       <header className="dhx-top">
-        <p className="dhx-badge">
-          <i aria-hidden="true" />
-          DARK HOUR
-        </p>
+        <div className="dhx-tl">
+          <p className="dhx-badge">
+            <i aria-hidden="true" />
+            DARK HOUR
+          </p>
+          <p className="dhx-fpill" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M10 2h4v4h2v5h-2v11h-4V11H8V6h2z" /></svg>
+            Tartarus <b>1F</b>
+          </p>
+        </div>
         <button type="button" className="dhx-hud" onClick={openClock} aria-label={x(`Jam ${pad(h)}:${pad(mi)}. Setel jam`, `Time ${pad(h)}:${pad(mi)}. Set the clock`)}>
+          <span className="dhx-hud-ghost" aria-hidden="true">DARK HOUR</span>
           <span className="dhx-hud-date">
             <b>{t ? x(`${t.d}/${t.mo}`, `${t.mo}/${t.d}`) : "--"}</b>
             <em>{t ? x(WD_ID[t.wd], WD_EN[t.wd]) : ""}</em>
+            <small>Dark Hour</small>
           </span>
-          <span className="dhx-hud-moon">{t && <PhaseIcon ms={t.ms} size={40} />}</span>
+          <span className="dhx-hud-moon">{t && <PhaseIcon ms={t.ms} size={44} />}</span>
           <span className="dhx-hud-time">
             <b>
               {pad(h)}:{pad(mi)}
-              <small>:{pad(sec)}</small>
+              <Secs />
             </b>
             <em>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -200,6 +248,12 @@ export default function DarkHome({ t, entering, onReady }) {
           </p>
           <p className="dhx-line">{x("Membangun web yang rapi dan andal, bahkan saat jam berhenti di tengah malam.", "Building clean, reliable web apps, even when the clock stops at midnight.")}</p>
           <div className="dhx-cta">
+            <button type="button" className="dhx-btn is-tower" onClick={enterTower}>
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v4h2v5h-2v11h-4V11H8V6h2z" /></svg>
+                {x("Masuk Tartarus", "Enter Tartarus")}
+              </span>
+            </button>
             <a className="dhx-btn is-fill" href={profile.cv} target="_blank" rel="noreferrer" onClick={() => playSfx("click")}>
               <span>{x("Lihat CV", "View CV")}</span>
             </a>
@@ -221,13 +275,17 @@ export default function DarkHome({ t, entering, onReady }) {
 
       <div className="dhx-tick" aria-hidden="true">
         <i className="dhx-tick-tag">00:00</i>
-        <div className="dhx-tick-run">
-          {[0, 1].map((k) => (
-            <span key={k}>{ticker}</span>
-          ))}
+        <div className="dhx-tick-win">
+          <div className="dhx-tick-run">
+            {[0, 1].map((k) => (
+              <span key={k}>{ticker}</span>
+            ))}
+          </div>
         </div>
       </div>
 
+      {tower && <TartarusMode onExit={leaveTower} />}
+      {wipe > 0 && <i key={wipe} className="dhx-wipe" aria-hidden="true"><b>TARTARUS</b></i>}
       {clock && <ClockModal onClose={() => setClock(false)} />}
     </div>
   );
