@@ -128,10 +128,6 @@ export default function SkillMenu({ groups = [], heists = [] }) {
             ) : null}
           </p>
         </div>
-        <p className="skm-guide">
-          <span>{x("Skill mana yang mau kamu lihat?", "Which skill do you want to view?")}</span>
-          <small>Guide</small>
-        </p>
       </div>
     </div>
   );

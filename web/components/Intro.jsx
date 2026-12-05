@@ -245,59 +245,113 @@ function drawFall(ctx, x, y, h, color) {
   ctx.restore();
 }
 
-/* ---------- geometri kaca retak ---------- */
+// Kaca retak ala jaring laba-laba (desain sendiri): retak radial bergerigi dari satu titik hantaman,
+// cincin retak cekung yang menyambung antar-retak, cabang pendek, dan zona remuk di pusat.
+// Menghasilkan juga sel-sel kepingan (poly) untuk animasi pecah, plus segs datar untuk cahaya bocor.
 function buildGlass(W, H, rand) {
-  const C = [W * 0.43, H * 0.47];
+  const C = [W * 0.47, H * 0.455];
   const D = Math.hypot(W, H);
-  const NR = 9;
-  const LV = [0, 0.07, 0.2, 0.42, 1.25];
-  const P = [];
-  for (let r = 0; r < NR; r++) {
-    let a = (r / NR) * TAU + 0.35 + (rand() - 0.5) * 0.3;
-    const row = [];
-    for (let l = 0; l < LV.length; l++) {
-      if (l === 0) row.push([C[0], C[1]]);
-      else {
-        a += (rand() - 0.5) * 0.16;
-        const rr = LV[l] * D * (0.75 + rand() * 0.5);
-        row.push([C[0] + Math.cos(a) * rr, C[1] + Math.sin(a) * rr * 0.9]);
+  const N = 15;
+  const far = D * 0.9;
+  // retak radial: polyline bergerigi
+  const rays = [];
+  for (let i = 0; i < N; i++) {
+    let a = (i / N) * TAU + (rand() - 0.5) * 0.28;
+    const pts = [[C[0], C[1], 0]];
+    let r = D * (0.004 + rand() * 0.004);
+    while (r < far) {
+      a += (rand() - 0.5) * 0.16;
+      const step = D * (0.012 + rand() * 0.03) * (1 + r / (D * 0.25));
+      r += step;
+      pts.push([C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r * 0.94, r]);
+    }
+    rays.push({ pts, w: 2.2 + rand() * 2.4 });
+  }
+  // titik di retak radial i pada jarak r (interpolasi)
+  const at = (i, r) => {
+    const p = rays[i % N].pts;
+    for (let k = 1; k < p.length; k++) {
+      if (p[k][2] >= r) {
+        const q = (r - p[k - 1][2]) / (p[k][2] - p[k - 1][2] || 1);
+        return [lerp(p[k - 1][0], p[k][0], q), lerp(p[k - 1][1], p[k][1], q)];
       }
     }
-    P.push(row);
+    const l = p[p.length - 1];
+    return [l[0], l[1]];
+  };
+  // cincin: sambungan cekung antar-retak (makin jarang ke luar)
+  const LV = [0.03, 0.07, 0.13, 0.22, 0.36, 0.55];
+  const rings = [];
+  const cut = Array.from({ length: N }, () => [0]); // jarak potong tiap irisan (untuk sel)
+  for (let i = 0; i < N; i++) {
+    LV.forEach((lv, j) => {
+      if (rand() > 0.95 - j * 0.11) return;
+      const r1 = D * lv * (0.85 + rand() * 0.3);
+      const r2 = D * lv * (0.85 + rand() * 0.3);
+      const a = at(i, r1);
+      const b = at(i + 1, r2);
+      const mr = ((r1 + r2) / 2) * (0.86 + rand() * 0.08);
+      const ma = Math.atan2((a[1] + b[1]) / 2 - C[1], (a[0] + b[0]) / 2 - C[0]);
+      const m = [C[0] + Math.cos(ma) * mr, C[1] + Math.sin(ma) * mr * 0.94];
+      rings.push({ a, m, b, r: Math.max(r1, r2), w: 1 + rand() * 1.8 * (1 - j * 0.12) });
+      cut[i].push((r1 + r2) / 2);
+    });
+    cut[i].push(far);
   }
-  const segs = [];
-  const link = [];
-  for (let r = 0; r < NR; r++) {
-    for (let l = 0; l < LV.length - 1; l++) segs.push({ a: P[r][l], b: P[r][l + 1], w: l === 0 ? 2.2 + rand() * 2 : 1.5 + rand() * 5.5 });
-    link.push([false, rand() < 0.92, rand() < 0.7, rand() < 0.45, true]);
+  // cabang pendek bergerigi
+  const branches = [];
+  for (let k = 0; k < 34; k++) {
+    const i = Math.floor(rand() * N);
+    const r0 = D * (0.02 + rand() * 0.42);
+    const s = at(i, r0);
+    let an = Math.atan2(s[1] - C[1], s[0] - C[0]) + (rand() < 0.5 ? 1 : -1) * (0.45 + rand() * 0.7);
+    const pts = [s];
+    const len = D * (0.015 + rand() * 0.05);
+    for (let q = 1; q <= 3; q++) {
+      an += (rand() - 0.5) * 0.5;
+      const l = pts[q - 1];
+      pts.push([l[0] + Math.cos(an) * (len / 3), l[1] + Math.sin(an) * (len / 3)]);
+    }
+    branches.push({ pts, r: r0, w: 0.8 + rand() * 1.2 });
   }
-  const radial = segs.length;
+  // zona remuk: serpih kecil di sekitar titik hantaman
+  const crush = Array.from({ length: 40 }, () => {
+    const an = rand() * TAU;
+    const r = D * rand() * 0.028;
+    const l = D * (0.002 + rand() * 0.008);
+    const b = an + (rand() - 0.5) * 2;
+    const x = C[0] + Math.cos(an) * r;
+    const y = C[1] + Math.sin(an) * r;
+    return [x, y, x + Math.cos(b) * l, y + Math.sin(b) * l];
+  });
+  // sel kepingan: irisan antar dua retak radial, dipotong di jarak cincin
   const cells = [];
-  for (let r = 0; r < NR; r++) {
-    const r2 = (r + 1) % NR;
-    let from = 0;
-    for (let l = 1; l < LV.length; l++) {
-      if (!link[r][l]) continue;
-      if (l < LV.length - 1) segs.push({ a: P[r][l], b: P[r2][l], w: 1 + rand() * 3.2 });
+  for (let i = 0; i < N; i++) {
+    const cs = cut[i].sort((x, y) => x - y);
+    for (let j = 1; j < cs.length; j++) {
+      const rA = cs[j - 1];
+      const rB = cs[j];
+      if (rB - rA < D * 0.01) continue;
       const poly = [];
-      for (let i = from; i <= l; i++) poly.push(P[r][i]);
-      for (let i = l; i >= Math.max(from, 1); i--) poly.push(P[r2][i]);
-      const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
-      const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-      cells.push({ poly, cx, cy, lv: l, shade: 43.5 + rand() * 6, tone: rand(), spin: (rand() - 0.5) * 1.8 });
-      from = l;
+      const steps = 3;
+      for (let s = 0; s <= steps; s++) poly.push(at(i, lerp(rA, rB, s / steps)));
+      for (let s = steps; s >= 0; s--) poly.push(at(i + 1, lerp(rA, rB, s / steps)));
+      if (rA === 0) poly.splice(poly.length - 1, 1);
+      const cx = poly.reduce((v, p) => v + p[0], 0) / poly.length;
+      const cy = poly.reduce((v, p) => v + p[1], 0) / poly.length;
+      cells.push({ poly, cx, cy, lv: j, r: (rA + rB) / 2, shade: 43.5 + rand() * 6, tone: rand(), spin: (rand() - 0.5) * 1.8, tilt: rand() * TAU, sheen: rand() });
     }
   }
-  // retak cabang pendek
-  for (let i = 0; i < 12; i++) {
-    const s = segs[Math.floor(rand() * radial)];
-    const k = 0.25 + rand() * 0.6;
-    const a = [lerp(s.a[0], s.b[0], k), lerp(s.a[1], s.b[1], k)];
-    const an = Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]) + (rand() < 0.5 ? 1 : -1) * (0.5 + rand() * 0.6);
-    const len = D * (0.03 + rand() * 0.07);
-    segs.push({ a, b: [a[0] + Math.cos(an) * len, a[1] + Math.sin(an) * len], w: 1 + rand() * 2 });
-  }
-  return { C, D, cells, segs };
+  // segmen datar (untuk cahaya bocor & mode lain)
+  const segs = [];
+  rays.forEach((ry) => {
+    for (let k = 1; k < ry.pts.length; k++) segs.push({ a: ry.pts[k - 1], b: ry.pts[k], w: ry.w * (1 - ry.pts[k][2] / far) + 0.5 });
+  });
+  rings.forEach((g) => {
+    segs.push({ a: g.a, b: g.m, w: g.w });
+    segs.push({ a: g.m, b: g.b, w: g.w });
+  });
+  return { C, D, far, rays, rings, branches, crush, cells, segs };
 }
 
 // Menutup intro. Kelas no-wipe mencegah wipe bawaan halaman ikut berjalan lagi sesudahnya.
@@ -974,37 +1028,134 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.restore();
     }
 
+    // Retak kaca digambar berlapis supaya terasa seperti kaca sungguhan:
+    // bayangan gelap tipis (kedalaman), pendar cyan (cahaya terbias), inti putih yang menipis ke ujung,
+    // kilau faset di tiap keping, dan bubuk kaca putih di titik hantaman. p = 0..1 (seberapa jauh retak menjalar).
     function cracks(p) {
       if (p <= 0) return;
-      const lim = G.D * 0.75 * p;
+      const reach = G.far * p;
+      const C = G.C;
       ctx.save();
-      G.cells.forEach((c, i) => {
-        const dd = Math.hypot(c.cx - G.C[0], c.cy - G.C[1]);
-        if (dd > lim) return;
-        path(c.poly);
-        ctx.fillStyle = i % 3 === 0 ? "rgba(220,255,235,0.10)" : i % 3 === 1 ? "rgba(0,0,0,0.12)" : "rgba(150,255,200,0.05)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(225,255,238,0.55)";
-        ctx.lineWidth = 1 * U;
-        ctx.stroke();
-      });
       ctx.lineCap = "round";
-      G.segs.forEach((s) => {
-        const dd = Math.hypot(s.a[0] - G.C[0], s.a[1] - G.C[1]);
-        if (dd > lim) return;
-        const w = (1 - dd / (G.D * 0.75)) * 3 + 0.8;
+      ctx.lineJoin = "round";
+      // faset kepingan: tiap keping memantulkan cahaya sedikit berbeda
+      G.cells.forEach((c) => {
+        if (c.r > reach * 0.92) return;
+        const k = 1 - c.r / G.far;
+        path(c.poly);
+        const an = c.tilt;
+        const gx = Math.cos(an) * M() * 0.12;
+        const gy = Math.sin(an) * M() * 0.12;
+        const g = ctx.createLinearGradient(c.cx - gx, c.cy - gy, c.cx + gx, c.cy + gy);
+        const hi = 0.05 + 0.16 * c.sheen * k;
+        g.addColorStop(0, `rgba(230,250,255,${hi})`);
+        g.addColorStop(0.5, "rgba(230,250,255,0)");
+        g.addColorStop(1, `rgba(0,6,24,${0.1 + 0.12 * (1 - c.sheen)})`);
+        ctx.fillStyle = g;
+        ctx.fill();
+      });
+      const stroke = (pts, w, upto) => {
+        // gambar polyline sampai jarak "upto" dari pusat (ujung terakhir dipotong halus)
         ctx.beginPath();
-        ctx.moveTo(s.a[0], s.a[1]);
-        ctx.lineTo(s.b[0], s.b[1]);
-        ctx.strokeStyle = "rgba(240,255,246,0.95)";
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let k = 1; k < pts.length; k++) {
+          const r1 = pts[k][2] ?? Math.hypot(pts[k][0] - C[0], pts[k][1] - C[1]);
+          if (r1 > upto) {
+            const r0 = pts[k - 1][2] ?? Math.hypot(pts[k - 1][0] - C[0], pts[k - 1][1] - C[1]);
+            const q = clamp((upto - r0) / (r1 - r0 || 1), 0, 1);
+            ctx.lineTo(lerp(pts[k - 1][0], pts[k][0], q), lerp(pts[k - 1][1], pts[k][1], q));
+            break;
+          }
+          ctx.lineTo(pts[k][0], pts[k][1]);
+        }
+      };
+      const passes = (draw, w) => {
+        // 1) bayangan kedalaman, 2) pendar cyan, 3) inti putih, 4) garis pantul tipis di sisi
+        ctx.save();
+        ctx.translate(1.3 * U, 1.6 * U);
+        draw();
+        ctx.strokeStyle = "rgba(0,8,26,0.55)";
+        ctx.lineWidth = w * 1.7 * U;
+        ctx.stroke();
+        ctx.restore();
+        draw();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "rgba(94,231,255,0.22)";
+        ctx.lineWidth = w * 4.5 * U;
+        ctx.stroke();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = "rgba(246,253,255,0.96)";
         ctx.lineWidth = w * U;
         ctx.stroke();
+        ctx.save();
+        ctx.translate(-1.2 * U, -1 * U);
+        draw();
+        ctx.strokeStyle = "rgba(190,240,255,0.35)";
+        ctx.lineWidth = Math.max(0.6, w * 0.35) * U;
+        ctx.stroke();
+        ctx.restore();
+      };
+      // retak radial menipis ke luar: digambar per potongan supaya tebalnya berkurang
+      G.rays.forEach((ry) => {
+        const pts = ry.pts;
+        for (let k = 1; k < pts.length; k++) {
+          if (pts[k - 1][2] > reach) break;
+          const w = ry.w * Math.pow(1 - pts[k][2] / G.far, 0.7) + 0.6;
+          passes(() => stroke([pts[k - 1], pts[k]], w, reach), w);
+        }
       });
-      const g = ctx.createRadialGradient(G.C[0], G.C[1], 0, G.C[0], G.C[1], M() * 0.12);
-      g.addColorStop(0, "rgba(240,255,246,0.7)");
-      g.addColorStop(1, "rgba(240,255,246,0)");
+      // cincin cekung muncul setelah retak radial melewatinya
+      G.rings.forEach((g) => {
+        const k = clamp((reach - g.r) / (G.D * 0.05), 0, 1);
+        if (k <= 0) return;
+        const draw = () => {
+          ctx.beginPath();
+          ctx.moveTo(g.a[0], g.a[1]);
+          const bx = lerp(g.a[0], g.b[0], k);
+          const by = lerp(g.a[1], g.b[1], k);
+          ctx.quadraticCurveTo(lerp(g.a[0], g.m[0], k), lerp(g.a[1], g.m[1], k), bx, by);
+        };
+        passes(draw, g.w);
+      });
+      G.branches.forEach((b) => {
+        if (b.r > reach) return;
+        passes(() => {
+          ctx.beginPath();
+          ctx.moveTo(b.pts[0][0], b.pts[0][1]);
+          for (let k = 1; k < b.pts.length; k++) ctx.lineTo(b.pts[k][0], b.pts[k][1]);
+        }, b.w);
+      });
+      // zona remuk + bubuk kaca di titik hantaman
+      ctx.strokeStyle = "rgba(240,252,255,0.85)";
+      ctx.lineWidth = 1 * U;
+      G.crush.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], G.D * (0.02 + 0.03 * p));
+      g.addColorStop(0, "rgba(245,253,255,0.95)");
+      g.addColorStop(0.4, "rgba(170,236,255,0.45)");
+      g.addColorStop(1, "rgba(94,231,255,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+      // kilau bintang (silang tipis) di titik hantaman
+      const fl = G.D * (0.05 + 0.1 * p);
+      [0, Math.PI / 2, 0.6, -0.9].forEach((an, i) => {
+        const len = fl * (i < 2 ? 1 : 0.45);
+        const lg = ctx.createLinearGradient(C[0] - Math.cos(an) * len, C[1] - Math.sin(an) * len, C[0] + Math.cos(an) * len, C[1] + Math.sin(an) * len);
+        lg.addColorStop(0, "rgba(180,240,255,0)");
+        lg.addColorStop(0.5, `rgba(240,252,255,${i < 2 ? 0.8 : 0.4})`);
+        lg.addColorStop(1, "rgba(180,240,255,0)");
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = (i < 2 ? 2.2 : 1.2) * U;
+        ctx.beginPath();
+        ctx.moveTo(C[0] - Math.cos(an) * len, C[1] - Math.sin(an) * len);
+        ctx.lineTo(C[0] + Math.cos(an) * len, C[1] + Math.sin(an) * len);
+        ctx.stroke();
+      });
       ctx.restore();
     }
 
@@ -1432,6 +1583,9 @@ export default function Intro({ cue = null, theme = null }) {
 
     // mata terbuka di dasar; irisnya bermotif jam
     // o (opsional): { op, z, pupil, spin, glow } untuk mengatur mata dari luar (dipakai adegan abyss)
+    // Mata-jam (desain sendiri, rujukan: close-up mata di opening P3R Reload yang irisnya berisi jam,
+    // dikelilingi 12 kartu tarot di posisi angka jam). Iris berlapis: gradasi biru->cyan, serat iris,
+    // cincin gigi yang berputar, angka Romawi, jarum bilah, kilau besar + garis lensa. Kelopak bergaya anime.
     function eye(t, o = null) {
       if (!o && t < T.land - 0.03) return;
       const step = (a, from, to) => from + (to - from) * easeOut(seg(t, a, a + 0.16));
@@ -1446,164 +1600,294 @@ export default function Intro({ cue = null, theme = null }) {
       const ew = Math.min(W * 0.8, H * 0.85);
       const eh = ew * 0.26;
       const z = o ? o.z : 1 + 9 * easeIn(seg(t, T.zoom - 0.3, T.flash));
+      const glow = o ? o.glow : seg(t, T.snap, T.zoom);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(z, z);
       ctx.translate(-cx, -cy);
-      const shape = () => {
-        ctx.beginPath();
+      const top = () => {
         ctx.moveTo(cx - ew / 2, cy);
         ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op, cx + ew / 2, cy - eh * 0.1 * op);
+      };
+      const shape = () => {
+        ctx.beginPath();
+        top();
         ctx.quadraticCurveTo(cx + ew * 0.05, cy + eh * 1.3 * op, cx - ew / 2, cy);
         ctx.closePath();
       };
+      const r = eh * 0.82;
+      const icy = cy - eh * 0.12;
+
+      // 12 kartu tarot mengitari mata seperti angka jam, muncul saat mata terbuka
+      const ca = easeOut(clamp((op - 0.15) / 0.6));
+      if (ca > 0.01) {
+        const R = ew * 0.62;
+        const cw = ew * 0.064;
+        const chh = cw * 1.65;
+        const turn = t * 0.06;
+        for (let i = 0; i < 12; i++) {
+          const an = (i / 12) * TAU - Math.PI / 2 + turn;
+          const px = cx + Math.cos(an) * R;
+          const py = icy + Math.sin(an) * R * 0.78;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(an + Math.PI / 2);
+          ctx.globalAlpha = ca * (0.6 + 0.4 * glow) * (0.8 + 0.2 * Math.sin(t * 2 + i));
+          ctx.shadowColor = "rgba(94,231,255,0.8)";
+          ctx.shadowBlur = 12 * U;
+          const fg = ctx.createLinearGradient(0, -chh / 2, 0, chh / 2);
+          fg.addColorStop(0, "#eaf8ff");
+          fg.addColorStop(1, "#9cc9f0");
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.roundRect(-cw / 2, -chh / 2, cw, chh, cw * 0.08);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          // bingkai dalam navy + lambang (bulan sabit di lingkaran) + garis nama
+          ctx.fillStyle = "#0a2a72";
+          ctx.fillRect(-cw * 0.38, -chh * 0.42, cw * 0.76, chh * 0.72);
+          ctx.strokeStyle = "#8fe4ff";
+          ctx.lineWidth = 1.2 * U;
+          ctx.beginPath();
+          ctx.arc(0, -chh * 0.07, cw * 0.2, 0, TAU);
+          ctx.stroke();
+          ctx.fillStyle = "#f6ec4a";
+          ctx.beginPath();
+          ctx.arc(0, -chh * 0.07, cw * 0.1, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#0a2a72";
+          ctx.beginPath();
+          ctx.arc(cw * 0.04, -chh * 0.08, cw * 0.09, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#0a2a72";
+          ctx.fillRect(-cw * 0.3, chh * 0.34, cw * 0.6, chh * 0.05);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+
       ctx.save();
       shape();
       ctx.clip();
-      // sklera putih kebiruan datar + pita bayangan keras (gaya cel seperti ilustrasi)
-      ctx.fillStyle = "#e6f6ff";
+      // sklera: putih kebiruan dengan bayangan kelopak yang mengikuti lengkung (cel shading)
+      const sg = ctx.createLinearGradient(0, cy - eh, 0, cy + eh);
+      sg.addColorStop(0, "#d6ecff");
+      sg.addColorStop(0.55, "#f4fbff");
+      sg.addColorStop(1, "#c4ddf6");
+      ctx.fillStyle = sg;
       ctx.fillRect(cx - ew, cy - ew, ew * 2, ew * 2);
-      ctx.fillStyle = "#9cc8f5";
-      ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2 * op * 0.62);
-      const r = eh * 0.82; // jam muat di bukaan mata
-      const icy = cy - eh * 0.12; // pusat iris sedikit di atas garis tengah
-      // iris = jam Dark Hour: cincin biru bergerigi, angka Romawi, cincin dalam, bulan sabit;
-      // jarum-jarumnya berpusat di pupil, berputar makin cepat lalu berhenti tegak di XII (00:00)
-      const BL = "#2196ff";
-      const NUM = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
       ctx.beginPath();
-      ctx.arc(cx, icy, r, 0, TAU);
-      ctx.fillStyle = "#000000";
+      top();
+      ctx.lineTo(cx + ew / 2, cy - eh * 0.1 * op + eh * 0.42 * op);
+      ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op + eh * 0.62 * op, cx - ew / 2, cy + eh * 0.12);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(120,160,226,0.75)";
       ctx.fill();
+
+      // ---- iris ----
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, icy, r, 0, TAU);
       ctx.clip();
-      const glow = o ? o.glow : seg(t, T.snap, T.zoom);
+      const ig = ctx.createRadialGradient(cx, icy + r * 0.35, r * 0.05, cx, icy, r);
+      ig.addColorStop(0, "#7af0ff");
+      ig.addColorStop(0.35, "#2a9dff");
+      ig.addColorStop(0.72, "#0d3fae");
+      ig.addColorStop(1, "#04113f");
+      ctx.fillStyle = ig;
+      ctx.fillRect(cx - r, icy - r, r * 2, r * 2);
+      // serat iris
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 96; i++) {
+        const an = (i / 96) * TAU + Math.sin(i * 7.1) * 0.03;
+        const a0 = r * (0.2 + 0.08 * Math.abs(Math.sin(i * 3.3)));
+        const a1 = r * (0.62 + 0.3 * Math.abs(Math.sin(i * 1.7)));
+        ctx.strokeStyle = `rgba(150,230,255,${0.05 + 0.08 * Math.abs(Math.sin(i * 5.7))})`;
+        ctx.lineWidth = r * 0.01;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(an) * a0, icy + Math.sin(an) * a0);
+        ctx.lineTo(cx + Math.cos(an) * a1, icy + Math.sin(an) * a1);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
       // pupil melebar = cahaya cyan dari pusat jam
       const pg = ctx.createRadialGradient(cx, icy, 0, cx, icy, r * pr * 1.8);
-      pg.addColorStop(0, `rgba(94,231,255,${0.12 + 0.75 * glow})`);
+      pg.addColorStop(0, `rgba(160,245,255,${0.15 + 0.8 * glow})`);
       pg.addColorStop(1, "rgba(94,231,255,0)");
       ctx.fillStyle = pg;
       ctx.fillRect(cx - r, icy - r, r * 2, r * 2);
+      // duri jam di tepi iris + cincin
+      const BL = "#8fe4ff";
       ctx.fillStyle = BL;
       for (let i = 0; i < 12; i++) {
         const an = (i / 12) * TAU - Math.PI / 2;
-        const w = 0.07;
+        const w = 0.06;
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(an - w) * r * 0.78, icy + Math.sin(an - w) * r * 0.78);
-        ctx.lineTo(cx + Math.cos(an) * r * 0.97, icy + Math.sin(an) * r * 0.97);
-        ctx.lineTo(cx + Math.cos(an + w) * r * 0.78, icy + Math.sin(an + w) * r * 0.78);
+        ctx.moveTo(cx + Math.cos(an - w) * r * 0.8, icy + Math.sin(an - w) * r * 0.8);
+        ctx.lineTo(cx + Math.cos(an) * r * 0.96, icy + Math.sin(an) * r * 0.96);
+        ctx.lineTo(cx + Math.cos(an + w) * r * 0.8, icy + Math.sin(an + w) * r * 0.8);
         ctx.fill();
       }
       ctx.strokeStyle = BL;
-      ctx.lineWidth = r * 0.055;
+      ctx.lineWidth = r * 0.04;
       ctx.beginPath();
       ctx.arc(cx, icy, r * 0.8, 0, TAU);
       ctx.stroke();
-      ctx.font = `700 ${r * 0.13}px "Times New Roman", Georgia, serif`;
+      ctx.font = `700 ${r * 0.12}px "Times New Roman", Georgia, serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      NUM.forEach((n, i) => {
+      ctx.fillStyle = "#eefbff";
+      ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((n, i) => {
         const an = (i / 12) * TAU - Math.PI / 2;
         ctx.save();
-        ctx.translate(cx + Math.cos(an) * r * 0.665, icy + Math.sin(an) * r * 0.665);
+        ctx.translate(cx + Math.cos(an) * r * 0.67, icy + Math.sin(an) * r * 0.67);
         ctx.rotate(an + Math.PI / 2);
         ctx.scale(0.82, 1);
         ctx.fillText(n, 0, 0);
         ctx.restore();
       });
-      ctx.lineWidth = r * 0.022;
+      // cincin gigi mekanis yang berputar pelan (jam di dalam mata)
+      const spin = o ? o.spin : t < T.snap ? (T.snap - t) * 9 : 0;
+      ctx.save();
+      ctx.translate(cx, icy);
+      ctx.rotate(t * 0.35 + spin * 0.05);
+      ctx.strokeStyle = "rgba(170,236,255,0.7)";
+      ctx.lineWidth = r * 0.014;
       ctx.beginPath();
-      ctx.arc(cx, icy, r * 0.54, 0, TAU);
+      for (let i = 0; i <= 48; i++) {
+        const an = (i / 48) * TAU;
+        const rr = r * (i % 2 ? 0.5 : 0.54);
+        const an2 = ((i + 1) / 48) * TAU;
+        ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+        ctx.lineTo(Math.cos(an2) * rr, Math.sin(an2) * rr);
+      }
       ctx.stroke();
-      // bulan sabit (fase bulan, khas HUD Persona 3)
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      // bulan sabit (khas HUD Persona 3)
       ctx.beginPath();
       ctx.arc(cx, icy - r * 0.3, r * 0.075, 0, TAU);
-      ctx.fillStyle = "#f0e83a";
+      ctx.fillStyle = "#f6ec4a";
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx + r * 0.025, icy - r * 0.3, r * 0.068, 0, TAU);
-      ctx.fillStyle = "#16160a";
+      ctx.arc(cx + r * 0.026, icy - r * 0.3, r * 0.067, 0, TAU);
+      ctx.fillStyle = "#081a52";
       ctx.fill();
-      const spin = o ? o.spin : t < T.snap ? (T.snap - t) * 9 : 0;
-      // jarum berbentuk bilah meruncing (jam, menit) + jarum detik tipis
-      const blade = (an, len, w) => {
+      // pupil hitam bertepi cyan
+      ctx.beginPath();
+      ctx.arc(cx, icy, r * (0.1 + pr * 0.18), 0, TAU);
+      ctx.fillStyle = "#020818";
+      ctx.fill();
+      ctx.strokeStyle = `rgba(94,231,255,${0.5 + 0.5 * glow})`;
+      ctx.lineWidth = r * 0.02;
+      ctx.stroke();
+      // jarum bilah meruncing (jam, menit) + jarum detik tipis, berputar lalu berhenti di XII
+      const blade = (an, len, w, col) => {
         const c = Math.cos(an);
         const s2 = Math.sin(an);
         const px = -s2;
         const py = c;
         ctx.beginPath();
-        ctx.moveTo(cx - c * len * 0.06 + px * w * 0.5, icy - s2 * len * 0.06 + py * w * 0.5);
-        ctx.lineTo(cx + c * len * 0.82 + px * w * 0.55, icy + s2 * len * 0.82 + py * w * 0.55);
+        ctx.moveTo(cx - c * len * 0.08 + px * w * 0.5, icy - s2 * len * 0.08 + py * w * 0.5);
+        ctx.lineTo(cx + c * len * 0.8 + px * w * 0.55, icy + s2 * len * 0.8 + py * w * 0.55);
         ctx.lineTo(cx + c * len, icy + s2 * len);
-        ctx.lineTo(cx + c * len * 0.82 - px * w * 0.55, icy + s2 * len * 0.82 - py * w * 0.55);
-        ctx.lineTo(cx - c * len * 0.06 - px * w * 0.5, icy - s2 * len * 0.06 - py * w * 0.5);
+        ctx.lineTo(cx + c * len * 0.8 - px * w * 0.55, icy + s2 * len * 0.8 - py * w * 0.55);
+        ctx.lineTo(cx - c * len * 0.08 - px * w * 0.5, icy - s2 * len * 0.08 - py * w * 0.5);
         ctx.closePath();
+        ctx.fillStyle = col;
         ctx.fill();
       };
-      ctx.fillStyle = BL;
-      blade(-Math.PI / 2 + spin / 12, r * 0.34, r * 0.07);
-      blade(-Math.PI / 2 + spin, r * 0.5, r * 0.05);
+      blade(-Math.PI / 2 + spin / 12, r * 0.36, r * 0.075, "#eafaff");
+      blade(-Math.PI / 2 + spin, r * 0.56, r * 0.05, "#bff0ff");
       const sa = -Math.PI / 2 + spin * 3;
-      ctx.strokeStyle = "#5aa8ff";
+      ctx.strokeStyle = "#5ee7ff";
       ctx.lineWidth = r * 0.012;
       ctx.beginPath();
       ctx.moveTo(cx, icy);
-      ctx.lineTo(cx + Math.cos(sa) * r * 0.5, icy + Math.sin(sa) * r * 0.5);
+      ctx.lineTo(cx + Math.cos(sa) * r * 0.6, icy + Math.sin(sa) * r * 0.6);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(cx, icy, r * 0.085, 0, TAU);
-      ctx.fillStyle = "rgba(33,150,255,0.35)";
+      ctx.arc(cx, icy, r * 0.05, 0, TAU);
+      ctx.fillStyle = "#eafaff";
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, icy, r * 0.06, 0, TAU);
-      ctx.fillStyle = "#3aa8ff";
-      ctx.fill();
+      // bayangan kelopak di bagian atas iris
+      const tg = ctx.createLinearGradient(0, icy - r, 0, icy + r * 0.1);
+      tg.addColorStop(0, "rgba(2,8,32,0.8)");
+      tg.addColorStop(1, "rgba(2,8,32,0)");
+      ctx.fillStyle = tg;
+      ctx.fillRect(cx - r, icy - r, r * 2, r * 1.1);
       ctx.restore();
+      // cincin limbal gelap
       ctx.strokeStyle = "#020c2e";
-      ctx.lineWidth = r * 0.06;
+      ctx.lineWidth = r * 0.05;
       ctx.beginPath();
       ctx.arc(cx, icy, r, 0, TAU);
       ctx.stroke();
+      // kilau: besar kanan-atas, kecil kiri-bawah, dan garis lensa horizontal (makin terang saat jam berhenti)
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
       ctx.beginPath();
-      ctx.ellipse(cx + r * 0.62, icy - r * 0.62, r * 0.11, r * 0.07, -0.6, 0, TAU);
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.ellipse(cx + r * 0.5, icy - r * 0.48, r * 0.17, r * 0.1, -0.6, 0, TAU);
       ctx.fill();
-      // bayangan kelopak atas
-      ctx.fillStyle = "rgba(2,10,40,0.55)";
-      ctx.fillRect(cx - ew, cy - eh * 2, ew * 2, eh * 2 * op * 0.55);
-      ctx.restore();
-      // garis kelopak
-      ctx.save();
-      // pendar kelopak: garis lebar transparan di bawah garis utama (lebih ringan dari shadowBlur)
-      ctx.strokeStyle = "rgba(94,231,255,0.3)";
-      ctx.lineCap = "round";
-      ctx.lineWidth = 18 * U;
       ctx.beginPath();
-      ctx.moveTo(cx - ew / 2, cy);
-      ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op, cx + ew / 2, cy - eh * 0.1 * op);
+      ctx.ellipse(cx - r * 0.5, icy + r * 0.42, r * 0.06, r * 0.04, -0.6, 0, TAU);
+      ctx.fill();
+      ctx.globalCompositeOperation = "lighter";
+      const lx = ctx.createLinearGradient(cx - r * 1.6, 0, cx + r * 1.6, 0);
+      lx.addColorStop(0, "rgba(160,240,255,0)");
+      lx.addColorStop(0.5, `rgba(235,252,255,${0.35 + 0.6 * glow})`);
+      lx.addColorStop(1, "rgba(160,240,255,0)");
+      ctx.fillStyle = lx;
+      ctx.fillRect(cx - r * 1.6, icy - r * 0.2 - r * 0.012, r * 3.2, r * 0.024);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+
+      // ---- kelopak: pendar cyan lebar, garis bulu mata navy tebal, garis sorot putih tipis ----
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(94,231,255,0.28)";
+      ctx.lineWidth = 22 * U;
+      ctx.beginPath();
+      top();
+      ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "#06143f";
+      ctx.lineWidth = 9 * U;
+      ctx.beginPath();
+      top();
       ctx.stroke();
       ctx.strokeStyle = "#e9fbff";
-      ctx.lineCap = "round";
-      ctx.lineWidth = 6 * U;
+      ctx.lineWidth = 2.2 * U;
       ctx.beginPath();
-      ctx.moveTo(cx - ew / 2, cy);
-      ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op, cx + ew / 2, cy - eh * 0.1 * op);
+      ctx.moveTo(cx - ew / 2, cy - 4 * U);
+      ctx.quadraticCurveTo(cx - ew * 0.05, cy - eh * 2 * op - 4 * U, cx + ew / 2, cy - eh * 0.1 * op - 4 * U);
       ctx.stroke();
+      // kelopak bawah tipis
+      ctx.strokeStyle = "rgba(200,240,255,0.85)";
       ctx.lineWidth = 2 * U;
       ctx.beginPath();
-      ctx.moveTo(cx - ew * 0.42, cy + eh * 0.1 * op);
-      ctx.quadraticCurveTo(cx + ew * 0.05, cy + eh * 1.3 * op, cx + ew * 0.46, cy - eh * 0.05 * op);
+      ctx.moveTo(cx - ew * 0.4, cy + eh * 0.12 * op);
+      ctx.quadraticCurveTo(cx + ew * 0.05, cy + eh * 1.28 * op, cx + ew * 0.45, cy - eh * 0.04 * op);
       ctx.stroke();
       if (op > 0.3) {
-        ctx.lineWidth = 4 * U;
+        // bulu mata: kait meruncing di sudut luar (terisi, bukan garis)
         for (let i = 0; i < 3; i++) {
-          const bx = cx + ew * (0.36 + i * 0.05);
-          const by = cy - eh * op * (0.55 - i * 0.2);
+          const k = 0.8 + i * 0.07;
+          const bx = lerp(lerp(cx - ew / 2, cx - ew * 0.05, k), lerp(cx - ew * 0.05, cx + ew / 2, k), k);
+          const by = lerp(lerp(cy, cy - eh * 2 * op, k), lerp(cy - eh * 2 * op, cy - eh * 0.1 * op, k), k);
+          const L = ew * (0.07 - i * 0.012);
+          const w = (7 - i * 1.5) * U;
+          ctx.fillStyle = "#06143f";
           ctx.beginPath();
-          ctx.moveTo(bx, by);
-          ctx.lineTo(bx + ew * 0.05, by - eh * 0.25 * op);
+          ctx.moveTo(bx - w, by + w * 0.4);
+          ctx.quadraticCurveTo(bx + L * 0.35, by - L * 0.15 * op, bx + L, by - L * (0.55 + i * 0.12) * op);
+          ctx.quadraticCurveTo(bx + L * 0.4, by + w * 0.2, bx + w, by + w * 0.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(170,236,255,0.6)";
+          ctx.lineWidth = 1 * U;
           ctx.stroke();
         }
       }
@@ -1651,43 +1935,130 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    // kupu-kupu biru (penuntun ke dunia mimpi, rujukan khas Persona 3)
+    // Kupu-kupu biru P3R (desain sendiri): sayap tembus cahaya bergradasi putih -> cyan -> biru tua di tepi,
+    // urat sayap, bintik putih di ujung sayap depan, ekor di sayap belakang, kepakan 3D (sayap memipih),
+    // pendar biru, dan jejak serbuk cahaya yang berjatuhan di belakangnya.
     function butterfly(x, y, s, t, a = 1, rot = 0) {
       if (a <= 0.01) return;
-      const flap = 0.25 + 0.75 * Math.abs(Math.sin(t * 9));
+      const ph = t * 7.2;
+      const open = 0.16 + 0.84 * (0.5 + 0.5 * Math.cos(ph)); // 1 = terbentang, 0.16 = hampir menutup
+      const lift = Math.sin(ph) * s * 0.06;
       ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
+      ctx.translate(x, y + lift);
       ctx.globalAlpha = a;
+      // jejak serbuk cahaya (dalam koordinat layar, tidak ikut berputar)
       ctx.globalCompositeOperation = "lighter";
-      const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 5);
-      gl.addColorStop(0, "rgba(94,231,255,0.45)");
-      gl.addColorStop(1, "rgba(94,231,255,0)");
+      for (let i = 0; i < 28; i++) {
+        const age = (t * 0.8 + i * 0.6180339) % 1;
+        const px = -s * (0.6 + age * 6.5) * Math.cos(rot - 0.5) + Math.sin(i * 12.9 + t * 1.7) * s * 0.7 * age;
+        const py = s * (0.4 + age * 3.2) + Math.sin(i * 4.3) * s * 0.5 * age;
+        const sz = s * (0.05 + 0.09 * ((i * 7) % 3) / 2) * (1 - age);
+        ctx.fillStyle = `rgba(150,230,255,${0.85 * (1 - age)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, sz, 0, TAU);
+        ctx.fill();
+        if (i % 5 === 0 && age < 0.5) {
+          ctx.strokeStyle = `rgba(230,250,255,${0.8 * (1 - age * 2)})`;
+          ctx.lineWidth = s * 0.02;
+          ctx.beginPath();
+          ctx.moveTo(px - sz * 4, py);
+          ctx.lineTo(px + sz * 4, py);
+          ctx.moveTo(px, py - sz * 4);
+          ctx.lineTo(px, py + sz * 4);
+          ctx.stroke();
+        }
+      }
+      ctx.rotate(rot);
+      // pendar
+      const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 4.5);
+      gl.addColorStop(0, "rgba(90,190,255,0.5)");
+      gl.addColorStop(0.4, "rgba(40,120,255,0.18)");
+      gl.addColorStop(1, "rgba(40,120,255,0)");
       ctx.fillStyle = gl;
-      ctx.fillRect(-s * 5, -s * 5, s * 10, s * 10);
+      ctx.fillRect(-s * 4.5, -s * 4.5, s * 9, s * 9);
       ctx.globalCompositeOperation = "source-over";
+      const fore = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.05);
+        ctx.bezierCurveTo(s * 0.25, -s * 0.6, s * 0.85, -s * 1.3, s * 1.55, -s * 1.18);
+        ctx.bezierCurveTo(s * 1.78, -s * 1.12, s * 1.7, -s * 0.72, s * 1.48, -s * 0.48);
+        ctx.bezierCurveTo(s * 1.15, -s * 0.12, s * 0.55, s * 0.06, 0, s * 0.06);
+        ctx.closePath();
+      };
+      const hind = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.06);
+        ctx.bezierCurveTo(s * 0.6, s * 0.02, s * 1.1, s * 0.32, s * 1.0, s * 0.78);
+        ctx.bezierCurveTo(s * 0.95, s * 1.05, s * 0.62, s * 1.12, s * 0.42, s * 0.98);
+        ctx.lineTo(s * 0.36, s * 1.42);
+        ctx.lineTo(s * 0.24, s * 0.94);
+        ctx.bezierCurveTo(s * 0.12, s * 0.66, s * 0.03, s * 0.34, 0, s * 0.14);
+        ctx.closePath();
+      };
+      const veins = (pts, base) => {
+        ctx.strokeStyle = "rgba(16,64,190,0.55)";
+        ctx.lineWidth = s * 0.022;
+        pts.forEach(([x2, y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(base[0], base[1]);
+          ctx.quadraticCurveTo((base[0] + x2) / 2, (base[1] + y2) / 2 - s * 0.08, x2, y2);
+          ctx.stroke();
+        });
+      };
       [-1, 1].forEach((side) => {
         ctx.save();
-        ctx.scale(side * flap, 1);
-        const wg = ctx.createLinearGradient(0, -s, s * 1.6, s);
-        wg.addColorStop(0, "#e9fbff");
-        wg.addColorStop(0.5, "#5ee7ff");
-        wg.addColorStop(1, "#1f7bff");
-        ctx.fillStyle = wg;
-        ctx.beginPath();
-        ctx.moveTo(0, -s * 0.1);
-        ctx.bezierCurveTo(s * 0.4, -s * 1.3, s * 1.7, -s * 1.3, s * 1.4, -s * 0.2);
-        ctx.bezierCurveTo(s * 1.2, s * 0.1, s * 0.5, s * 0.1, 0, 0);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(0, s * 0.05);
-        ctx.bezierCurveTo(s * 0.9, s * 0.2, s * 1.1, s * 1.0, s * 0.5, s * 1.05);
-        ctx.bezierCurveTo(s * 0.2, s * 1.0, s * 0.05, s * 0.5, 0, s * 0.1);
-        ctx.fill();
+        ctx.scale(side * open, 1);
+        // sayap belakang dulu (lebih gelap), lalu sayap depan
+        [hind, fore].forEach((shape, wi) => {
+          const wg = ctx.createRadialGradient(s * 0.25, wi ? -s * 0.25 : s * 0.3, s * 0.05, s * 0.4, wi ? -s * 0.4 : s * 0.5, s * (wi ? 1.6 : 1.1));
+          wg.addColorStop(0, "rgba(246,253,255,0.96)");
+          wg.addColorStop(0.3, "rgba(140,226,255,0.9)");
+          wg.addColorStop(0.7, wi ? "rgba(40,130,255,0.86)" : "rgba(30,100,240,0.86)");
+          wg.addColorStop(1, "rgba(14,44,190,0.9)");
+          ctx.shadowColor = "rgba(80,200,255,0.9)";
+          ctx.shadowBlur = s * 0.7;
+          shape();
+          ctx.fillStyle = wg;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "rgba(8,30,130,0.95)";
+          ctx.lineWidth = s * 0.05;
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(190,240,255,0.55)";
+          ctx.lineWidth = s * 0.018;
+          ctx.stroke();
+        });
+        veins([[s * 1.5, -s * 1.1], [s * 1.6, -s * 0.8], [s * 1.35, -s * 0.45], [s * 0.95, -s * 0.12]], [s * 0.05, -s * 0.02]);
+        veins([[s * 0.95, s * 0.7], [s * 0.65, s * 1.0], [s * 0.34, s * 1.3]], [s * 0.05, s * 0.1]);
+        // bintik putih di ujung sayap depan
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        [[1.42, -1.0, 0.07], [1.56, -0.78, 0.05], [1.3, -1.08, 0.04]].forEach(([px, py, rr]) => {
+          ctx.beginPath();
+          ctx.arc(s * px, s * py, s * rr, 0, TAU);
+          ctx.fill();
+        });
         ctx.restore();
       });
-      ctx.fillStyle = "#e9fbff";
-      ctx.fillRect(-s * 0.06, -s * 0.35, s * 0.12, s * 0.9);
+      // tubuh, kepala, antena
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(235,252,255,0.95)";
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.18, s * 0.06, s * 0.42, 0, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.2, s * 0.08, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(200,245,255,0.9)";
+      ctx.lineWidth = s * 0.025;
+      [-1, 1].forEach((d) => {
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.25);
+        ctx.quadraticCurveTo(d * s * 0.12, -s * 0.6, d * s * 0.32, -s * 0.72);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(d * s * 0.32, -s * 0.72, s * 0.035, 0, TAU);
+        ctx.fill();
+      });
       ctx.restore();
     }
     // jalur kupu-kupu: turun menuntun siluet, lalu berhenti di depan mata
@@ -1809,9 +2180,9 @@ export default function Intro({ cue = null, theme = null }) {
     // dentuman saat kartu pecah (2:10): guncangan, hentakan zoom, gelombang kejut, garis kecepatan
     const IMPACT = () => T.art + 0.05;
     function impactShake(t) {
-      const q = seg(t, IMPACT(), IMPACT() + 0.55);
+      const q = seg(t, IMPACT(), IMPACT() + 0.75);
       if (q <= 0 || q >= 1) return [0, 0, 1];
-      const amp = Math.pow(1 - q, 2) * U * 22;
+      const amp = Math.pow(1 - q, 2) * U * 34;
       return [Math.sin(t * 173) * amp, Math.cos(t * 151) * amp, 1 + 0.14 * Math.pow(1 - easeOut(seg(t, IMPACT(), IMPACT() + 0.4)), 1)];
     }
     function impactFx(t) {
@@ -1819,13 +2190,13 @@ export default function Intro({ cue = null, theme = null }) {
       const q = seg(t, t0, t0 + 0.6);
       if (q <= 0 || q >= 1) return;
       const D2 = Math.hypot(W, H);
-      [0, 0.12].forEach((d, i) => {
-        const k = seg(t, t0 + d, t0 + d + 0.55);
+      [0, 0.08, 0.18].forEach((d, i) => {
+        const k = seg(t, t0 + d, t0 + d + 0.6);
         if (k <= 0 || k >= 1) return;
         ctx.beginPath();
-        ctx.arc(W / 2, H / 2, easeOut(k) * D2 * 0.6, 0, TAU);
-        ctx.strokeStyle = i ? `rgba(94,231,255,${0.8 * (1 - k)})` : `rgba(255,255,255,${1 - k})`;
-        ctx.lineWidth = (i ? 10 : 22) * U * (1 - k);
+        ctx.arc(W / 2, H / 2, easeOut(k) * D2 * (0.6 + i * 0.1), 0, TAU);
+        ctx.strokeStyle = i === 1 ? `rgba(94,231,255,${0.85 * (1 - k)})` : `rgba(255,255,255,${1 - k})`;
+        ctx.lineWidth = [26, 14, 8][i] * U * (1 - k);
         ctx.stroke();
       });
       const l = seg(t, t0, t0 + 0.35);
@@ -1833,8 +2204,8 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         ctx.strokeStyle = `rgba(220,250,255,${0.7 * (1 - l)})`;
-        for (let i = 0; i < 36; i++) {
-          const an = (i / 36) * TAU + (i % 3) * 0.05;
+        for (let i = 0; i < 64; i++) {
+          const an = (i / 64) * TAU + (i % 3) * 0.05;
           const r0 = M() * (0.15 + 0.5 * easeOut(l)) * (0.8 + (i % 4) * 0.12);
           ctx.lineWidth = (i % 2 ? 2 : 4) * U;
           ctx.beginPath();
@@ -2114,7 +2485,7 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.restore();
       }
       const [bx, by] = flyPos(t);
-      butterfly(bx, by, M() * 0.02, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
+      butterfly(bx, by, M() * 0.026, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
       blueFire(t, 0.55 * easeOut(seg(t, AB.o3, AB.gap)) + 0.6 * easeIn(seg(t, AB.gap, AB.impact)));
       // retak kaca: kecil di kick ketiga, melebar, lalu menjalar penuh di jeda menjelang dentuman
       const cp =
@@ -2174,32 +2545,66 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     let aSnap = null;
+    // Kaca meledak ke arah kamera: tiap keping membawa potongan gambar mata, berputar 3D (memipih saat
+    // menyamping), berkilau saat memantulkan cahaya, ditambah serpih kecil yang berkilat.
     function abyssShards(t) {
       const t0 = IMPACT();
-      const k = seg(t, t0, t0 + 0.6);
+      const k = seg(t, t0, t0 + 0.95);
       if (k >= 1 || !aSnap) return;
-      const e = 1 - Math.pow(1 - k, 4);
+      const e = 1 - Math.pow(1 - k, 3);
+      const C = G.C;
       G.cells.forEach((c) => {
-        const dx = c.cx - G.C[0];
-        const dy = c.cy - G.C[1];
+        const dx = c.cx - C[0];
+        const dy = c.cy - C[1];
+        const near = 1 - clamp(c.r / G.far);
+        const flip = Math.cos(c.tilt + e * (3 + 6 * Math.abs(c.spin)));
+        const zoom = 1 + e * (0.25 + near * 1.6 * c.tone);
         ctx.save();
-        ctx.globalAlpha = 1 - seg(k, 0.5, 1);
-        ctx.translate(c.cx + dx * e * 3.2, c.cy + dy * e * 3.2 + e * e * H * 0.22 * c.tone);
-        ctx.rotate(c.spin * e * 3.4);
-        ctx.scale(1 - e * 0.3, 1 - e * 0.3);
+        ctx.globalAlpha = 1 - seg(k, 0.55, 1);
+        ctx.translate(c.cx + dx * e * (2.4 + near * 2), c.cy + dy * e * (2.4 + near * 2) + e * e * H * 0.3 * c.tone);
+        ctx.rotate(c.spin * e * 3.2);
+        ctx.scale(zoom * (0.25 + 0.75 * Math.abs(flip)), zoom);
         ctx.translate(-c.cx, -c.cy);
         path(c.poly);
         ctx.save();
         ctx.clip();
         ctx.drawImage(aSnap, 0, 0, W, H);
+        // kilau saat keping menghadap cahaya
+        const sh = Math.pow(1 - Math.abs(flip), 3) * 0.9 + 0.12 * c.sheen;
+        ctx.fillStyle = `rgba(225,250,255,${sh})`;
+        ctx.fillRect(0, 0, W, H);
         ctx.restore();
         path(c.poly);
-        ctx.strokeStyle = "rgba(200,245,255,0.95)";
-        ctx.lineWidth = 1.6 * U;
         ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(94,231,255,0.55)";
+        ctx.lineWidth = 6 * U;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(240,253,255,0.98)";
+        ctx.lineWidth = 1.8 * U;
         ctx.stroke();
         ctx.restore();
       });
+      // serpih kecil berkilat
+      const r = rng(77);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 140; i++) {
+        const an = r() * TAU;
+        const sp = (0.2 + r() * 1.1) * G.D * 0.7;
+        const x = C[0] + Math.cos(an) * sp * e;
+        const y = C[1] + Math.sin(an) * sp * e + e * e * H * 0.25 * r();
+        const sz = (2 + r() * 7) * U * (1 + e);
+        const tw = 0.5 + 0.5 * Math.sin(t * 40 + i);
+        ctx.globalAlpha = (1 - k) * (0.4 + 0.6 * tw);
+        ctx.fillStyle = i % 3 ? "#bff3ff" : "#ffffff";
+        ctx.beginPath();
+        const a0 = r() * TAU + t * 8 * (r() - 0.5);
+        ctx.moveTo(x + Math.cos(a0) * sz, y + Math.sin(a0) * sz);
+        ctx.lineTo(x + Math.cos(a0 + 2.3) * sz * 0.6, y + Math.sin(a0 + 2.3) * sz * 0.6);
+        ctx.lineTo(x + Math.cos(a0 + 4) * sz * 0.4, y + Math.sin(a0 + 4) * sz * 0.4);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     /* impact frames ala anime: 4 frame kontras tinggi yang berganti keras tepat di dentuman, sebelum kaca meledak */
@@ -2257,6 +2662,7 @@ export default function Intro({ cue = null, theme = null }) {
       const hero = heroCv || aSnap;
       tones = {
         eye: toneOf(aSnap, 0.5, [0, 0, 0], [255, 255, 255]),
+        eyeN: toneOf(aSnap, 0.5, [255, 255, 255], [2, 4, 14]),
         manga: toneOf(hero, 0.42, [4, 6, 14], [250, 252, 255]),
         cyan: toneOf(hero, 0.42, [94, 231, 255], [2, 4, 14]),
       };
@@ -2278,37 +2684,139 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.fill();
       }
     }
+    // retak kaca sebagai tinta tebal (dipakai di impact frames)
+    function inkCracks(col, mul) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      G.rays.forEach((ry) => {
+        ctx.lineWidth = ry.w * mul * U;
+        ctx.beginPath();
+        ry.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.stroke();
+      });
+      ctx.lineWidth = 1.6 * mul * U;
+      G.rings.forEach((g) => {
+        ctx.beginPath();
+        ctx.moveTo(g.a[0], g.a[1]);
+        ctx.quadraticCurveTo(g.m[0], g.m[1], g.b[0], g.b[1]);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    // bilah diagonal hitam raksasa khas transisi P3R
+    function slabs(col, edge, seed) {
+      const r = rng(seed);
+      const D2 = Math.hypot(W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(-0.62 + (r() - 0.5) * 0.2);
+      for (let i = 0; i < 3; i++) {
+        const y = (r() - 0.5) * H * 1.1;
+        const h = H * (0.1 + r() * 0.22);
+        ctx.fillStyle = col;
+        ctx.fillRect(-D2, y, D2 * 2, h);
+        ctx.fillStyle = edge;
+        ctx.fillRect(-D2, y - 5 * U, D2 * 2, 3 * U);
+      }
+      ctx.restore();
+    }
+    // garis kecepatan memusat
+    function speedLines(col, n, seed, r0 = 0.22) {
+      const r = rng(seed);
+      const D2 = Math.hypot(W, H);
+      ctx.strokeStyle = col;
+      for (let i = 0; i < n; i++) {
+        const an = r() * TAU;
+        const a = M() * (r0 + r() * 0.3);
+        ctx.lineWidth = (1 + r() * 4) * U;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(an) * a, H / 2 + Math.sin(an) * a);
+        ctx.lineTo(W / 2 + Math.cos(an) * D2, H / 2 + Math.sin(an) * D2);
+        ctx.stroke();
+      }
+    }
+    // 7 frame kontras tinggi yang berganti sangat cepat (±45 ms) dengan guncangan & zoom memukul
     function impactFrames(dt) {
       ensureHero();
       if (!tones) makeTones();
-      const f = Math.min(3, Math.floor(dt / (IF_DUR / 4)));
-      const jit = [18, 12, 10, 6][f] * U;
+      const NF = 7;
+      const f = Math.min(NF - 1, Math.floor(dt / (IF_DUR / NF)));
+      const jit = [30, 22, 26, 18, 24, 16, 10][f] * U;
       const r = rng(91 + f);
       const jx = (r() - 0.5) * jit * 2;
       const jy = (r() - 0.5) * jit * 2;
-      const z = [1.0, 1.1, 1.18, 1.3][f] + dt * 0.4;
+      const z = [1.0, 1.1, 1.04, 1.16, 1.26, 1.18, 1.36][f] + dt * 0.6;
+      const rot = [0, 0.03, -0.05, 0.02, -0.03, 0.05, 0][f];
       ctx.save();
       ctx.translate(W / 2 + jx, H / 2 + jy);
+      ctx.rotate(rot);
       ctx.scale(z, z);
       ctx.translate(-W / 2, -H / 2);
+      const hero = (img, zz) => (heroCv ? cover(img, img.width, img.height, 0.2, zz) : ctx.drawImage(img, 0, 0, W, H));
       if (f === 0) {
+        // hantaman: putih penuh, duri hitam tebal
+        fillAll("#ffffff");
+        burst("#02040e", 38, 0.16, 0.02, 7);
+        inkCracks("#02040e", 2.2);
+      } else if (f === 1) {
+        // negatif mata: hitam, mata putih, garis kecepatan + cincin kejut
         fillAll("#000000");
         ctx.drawImage(tones.eye, 0, 0, W, H);
-        burst("#ffffff", 46, 0.22, 0.012, 7);
-      } else if (f === 1) {
-        if (heroCv) cover(tones.manga, tones.manga.width, tones.manga.height, 0.2, 1.1);
-        else ctx.drawImage(tones.manga, 0, 0, W, H);
-        burst("#04060e", 30, 0.32, 0.02, 13, 0.1);
+        burst("#ffffff", 52, 0.24, 0.01, 11);
+        ctx.strokeStyle = "#ffffff";
+        [0.18, 0.3, 0.46].forEach((q, i) => {
+          ctx.lineWidth = (10 - i * 3) * U;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, M() * q, 0, TAU);
+          ctx.stroke();
+        });
       } else if (f === 2) {
-        if (heroCv) cover(tones.cyan, tones.cyan.width, tones.cyan.height, 0.2, 1.18);
-        else ctx.drawImage(tones.cyan, 0, 0, W, H);
+        // panel manga + bilah diagonal hitam P3R
+        hero(tones.manga, 1.08);
+        slabs("#02040e", "#ffffff", 5);
+      } else if (f === 3) {
+        // dua nada cyan + bayangan ganda (kesan getar kamera) + garis kecepatan
+        hero(tones.cyan, 1.16);
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.translate(18 * U, -10 * U);
+        hero(tones.cyan, 1.16);
+        ctx.restore();
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        burst("rgba(220,250,255,0.85)", 60, 0.3, 0.004, 21, 0.05);
+        speedLines("rgba(230,252,255,0.85)", 70, 21);
         ctx.restore();
-      } else {
+      } else if (f === 4) {
+        // negatif terbalik: putih, mata hitam, jaring retak hitam tebal
         fillAll("#ffffff");
-        burst("#02040e", 70, 0.38, 0.0025, 33, 0.2);
+        ctx.drawImage(tones.eyeN, 0, 0, W, H);
+        inkCracks("#02040e", 3.2);
+      } else if (f === 5) {
+        // keping kaca putih meledak di atas hitam
+        fillAll("#02040e");
+        ctx.save();
+        G.cells.forEach((c) => {
+          const dx = c.cx - G.C[0];
+          const dy = c.cy - G.C[1];
+          ctx.save();
+          ctx.translate(dx * 0.18, dy * 0.18);
+          path(c.poly);
+          ctx.fillStyle = c.sheen > 0.5 ? "#ffffff" : "#5ee7ff";
+          ctx.fill();
+          ctx.strokeStyle = "#02040e";
+          ctx.lineWidth = 5 * U;
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.restore();
+        slabs("#02040e", "#5ee7ff", 9);
+      } else {
+        // putih menyilaukan dengan duri tipis rapat
+        fillAll("#ffffff");
+        burst("#02040e", 80, 0.36, 0.0025, 33, 0.2);
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(W / 2, H / 2, M() * 0.3, 0, TAU);
@@ -2347,7 +2855,7 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.fillStyle = sh;
       ctx.fillRect(0, 0, W, H);
       const ft = seg(t, T.plate, T.out);
-      butterfly(lerp(W * 0.3, W * 0.95, easeIO(ft)) + Math.sin(t * 2) * W * 0.02, lerp(H * 0.75, -H * 0.05, easeIn(ft)), M() * 0.02, t, easeOut(seg(t, t0 + 0.3, t0 + 0.6)), 0.3);
+      butterfly(lerp(W * 0.3, W * 0.95, easeIO(ft)) + Math.sin(t * 2) * W * 0.02, lerp(H * 0.75, -H * 0.05, easeIn(ft)), M() * 0.026, t, easeOut(seg(t, t0 + 0.3, t0 + 0.6)), 0.3);
       const fs = clamp(Math.min(W * 0.072, H * 0.1), 30, 90);
       const x0 = narrow ? W * 0.06 : W * 0.54;
       const y0 = narrow ? H * 0.76 : H * 0.36;
@@ -2409,7 +2917,8 @@ export default function Intro({ cue = null, theme = null }) {
           return abyssScene(t);
         }
         if (!aSnap) {
-          abyssScene(IMPACT() - 0.001);
+          // potret mata retak sebelum cahaya memutihkan layar: dipakai keping kaca & impact frames
+          abyssScene(AB.only - 0.06);
           aSnap = document.createElement("canvas");
           aSnap.width = canvas.width;
           aSnap.height = canvas.height;

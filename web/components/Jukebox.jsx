@@ -197,6 +197,8 @@ export default function Jukebox({ tracks, autoStart = false, initialOpen = false
     const a = audioRef.current;
     if (!a || !file) return;
     if (!samePath(a, file)) a.src = file;
+    // lagu Dark Hour diulang terus selama Dark Hour (DarkHour.jsx); lagu lain tidak
+    a.loop = file === "/music/dark-hour.mp3" && document.documentElement.classList.contains("darkhour");
     if (want.current && a.paused) a.play().catch(() => setPlaying(false));
   }, [file]);
 

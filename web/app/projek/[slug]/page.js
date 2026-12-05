@@ -321,12 +321,6 @@ export default async function ProjekDetail({ params }) {
               );
             })}
           </ol>
-          <p className="pv-guide">
-            <span>
-              <T id="Proyek mana yang mau kamu lihat?" en="Which project do you want to view?" />
-            </span>
-            <small>Guide</small>
-          </p>
         </section>
       </div>
     </main>

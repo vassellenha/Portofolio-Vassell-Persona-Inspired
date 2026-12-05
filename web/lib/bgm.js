@@ -51,6 +51,8 @@ export function playPortfolioSong(ms = 1400) {
   try {
     if (sessionStorage.getItem("p5:bgm-off") === "1") return;
   } catch {}
+  // selama Dark Hour lagu Dark Hour yang berbunyi (DarkHour.jsx mengurusnya)
+  if (document.documentElement.classList.contains("darkhour")) return;
   const vol = prefVol();
   if (samePath(a, PORTFOLIO_SONG) && !a.paused) return ramp(a, vol, 400);
   a.loop = false;
