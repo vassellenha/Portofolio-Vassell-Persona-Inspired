@@ -14,58 +14,117 @@
   },
   "stats": [
     {
-      "key": "Analisis",
-      "level": 8,
-      "skill": "Sistem Informasi, analisis & perancangan sistem, SQL, JavaScript",
-      "rank": "Tajam",
-      "en": {
-        "key": "Analysis",
-        "skill": "Information systems, systems analysis & design, SQL, JavaScript",
-        "rank": "Sharp"
-      }
-    },
-    {
-      "key": "Eksekusi",
-      "level": 7,
-      "skill": "Deploy ke production, debugging, ikut kompetisi bisnis",
-      "rank": "Tangguh",
-      "en": {
-        "key": "Execution",
-        "skill": "Production deployment, debugging, business competitions",
-        "rank": "Resilient"
-      }
-    },
-    {
-      "key": "Teknis",
-      "level": 8,
-      "skill": "Next.js, React, Node.js, Express, Tailwind CSS",
-      "rank": "Ahli",
-      "en": {
-        "key": "Technical",
-        "skill": "Next.js, React, Node.js, Express, Tailwind CSS",
-        "rank": "Expert"
-      }
-    },
-    {
-      "key": "Kolaborasi",
-      "level": 7,
-      "skill": "Code review, dokumentasi, kerja lintas tim",
-      "rank": "Solid",
+      "key": "Collaboration",
+      "level": 4,
+      "max": 6,
+      "rank": "Artikulatif",
+      "ranks": [
+        "Pendiam",
+        "Ramah",
+        "Kooperatif",
+        "Artikulatif",
+        "Persuasif",
+        "Menginspirasi"
+      ],
+      "skill": "Kerja lintas tim, dokumentasi, code review, UI/UX & presentasi",
+      "evidence": [
+        "Research & Development Staff HIMSI: ikut mengembangkan HIMSI Web Platform",
+        "Lead Photographer WebVenture: memimpin divisi Publikasi, Dokumentasi & Desain (PDD)",
+        "Asisten Praktikum SAP: mendampingi mahasiswa, predikat Baik Sekali"
+      ],
       "en": {
         "key": "Collaboration",
-        "skill": "Code review, documentation, cross-team work",
-        "rank": "Solid"
+        "rank": "Articulate",
+        "ranks": [
+          "Reserved",
+          "Approachable",
+          "Cooperative",
+          "Articulate",
+          "Persuasive",
+          "Inspiring"
+        ],
+        "skill": "Cross-team work, documentation, code review, UI/UX & presentations",
+        "evidence": [
+          "R&D Staff at HIMSI: helped develop the HIMSI Web Platform",
+          "Lead Photographer at WebVenture: led the Publication, Documentation & Design (PDD) division",
+          "SAP Lab Assistant: guided students, rated \"Very Good\""
+        ]
       }
     },
     {
-      "key": "Komunikasi",
-      "level": 6,
-      "skill": "UI/UX, presentasi, storytelling produk",
-      "rank": "Luwes",
+      "key": "Delivery",
+      "level": 5,
+      "max": 6,
+      "rank": "Pantang Mundur",
+      "ranks": [
+        "Perintis",
+        "Stabil",
+        "Bisa Diandalkan",
+        "Gigih",
+        "Pantang Mundur",
+        "Tak Terbendung"
+      ],
+      "skill": "Deploy ke production, debugging, menuntaskan proyek sampai jalan",
+      "evidence": [
+        "Enterprise Helpdesk 2.0: alur kerja berbasis peran, approval, pemantauan SLA & audit trail",
+        "Peserta RISE 2026 Business Plan Competition: asisten AI anti-scam AMANIN",
+        "Portofolio ini: Next.js + Express, live di Vercel"
+      ],
       "en": {
-        "key": "Communication",
-        "skill": "UI/UX, presentations, product storytelling",
-        "rank": "Flexible"
+        "key": "Delivery",
+        "rank": "Relentless",
+        "ranks": [
+          "Starter",
+          "Steady",
+          "Dependable",
+          "Driven",
+          "Relentless",
+          "Unstoppable"
+        ],
+        "skill": "Production deployment, debugging, seeing projects through to launch",
+        "evidence": [
+          "Enterprise Helpdesk 2.0: role-based workflows, approvals, SLA monitoring & audit trail",
+          "RISE 2026 Business Plan Competition participant: AMANIN anti-scam AI assistant",
+          "This portfolio: Next.js + Express, live on Vercel"
+        ]
+      }
+    },
+    {
+      "key": "Engineering",
+      "level": 5,
+      "max": 6,
+      "rank": "Andal",
+      "ranks": [
+        "Pemula",
+        "Cakap",
+        "Terampil",
+        "Mahir",
+        "Andal",
+        "Ahli"
+      ],
+      "skill": "Next.js, React, Node.js, Express, Laravel, SQL, analisis sistem",
+      "evidence": [
+        "Fullstack Developer Intern, PT Adhi Karya: Enterprise Helpdesk 2.0 (React.js, Laravel, MySQL)",
+        "Asisten Praktikum Sistem Enterprise (SAP), Telkom University",
+        "Next.js · React · Node.js · Express · Tailwind CSS · SQL"
+      ],
+      "en": {
+        "key": "Engineering",
+        "rank": "Advanced",
+        "ranks": [
+          "Rookie",
+          "Capable",
+          "Skilled",
+          "Proficient",
+          "Advanced",
+          "Expert"
+        ],
+        "skill": "Next.js, React, Node.js, Express, Laravel, SQL, systems analysis",
+        "evidence": [
+          "Fullstack Developer Intern, PT Adhi Karya: Enterprise Helpdesk 2.0 (React.js, Laravel, MySQL)",
+          "Enterprise Systems (SAP) Lab Assistant, Telkom University",
+          "Next.js · React · Node.js · Express · Tailwind CSS · SQL"
+        ]
       }
     }
   ],

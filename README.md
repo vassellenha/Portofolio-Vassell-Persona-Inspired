@@ -33,11 +33,9 @@ Mahasiswa Sistem Informasi Telkom University yang berfokus pada pengembangan web
 
 | Stat | Level | Skill |
 |---|---|---|
-| **Analisis** | `▰▰▰▰▰▰▰▰▱` 8 | Sistem Informasi, analisis & perancangan sistem, SQL, JavaScript |
-| **Eksekusi** | `▰▰▰▰▰▰▰▱▱` 7 | Deploy ke production, debugging, ikut kompetisi bisnis |
-| **Teknis** | `▰▰▰▰▰▰▰▰▱` 8 | Next.js, React, Node.js, Express, Tailwind CSS |
-| **Kolaborasi** | `▰▰▰▰▰▰▰▱▱` 7 | Code review, dokumentasi, kerja lintas tim |
-| **Komunikasi** | `▰▰▰▰▰▰▱▱▱` 6 | UI/UX, presentasi, storytelling produk |
+| **Collaboration** | `▰▰▰▰▱▱` 4/6 (Artikulatif) | Kerja lintas tim, dokumentasi, code review, UI/UX & presentasi |
+| **Delivery** | `▰▰▰▰▰▱` 5/6 (Pantang Mundur) | Deploy ke production, debugging, menuntaskan proyek sampai jalan |
+| **Engineering** | `▰▰▰▰▰▱` 5/6 (Andal) | Next.js, React, Node.js, Express, Laravel, SQL, analisis sistem |
 
 </details>
 

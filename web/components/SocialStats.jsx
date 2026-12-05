@@ -1,104 +1,57 @@
 "use client";
-// Social Stats ala Persona 5: bintang berlapis dengan lima parameter di tiap ujungnya.
-// Lengan bintang emas memanjang sesuai level; label huruf "potongan majalah" bisa diklik
-// untuk melihat rincian. Level maksimum 9 (mengikuti data profile.json).
+// Social Stats ala Persona 3 Reload: tiga lingkaran biru transparan yang saling overlap (slot Charm / Courage /
+// Academics di game), segitiga putih ber-efek pecah warna di tengah, angka italic besar + pil hitam berisi judul rank.
+// Isinya kompetensi kerja (Collaboration / Delivery / Engineering) dengan bukti dari pengalaman nyata (profile.json).
+// Rank 1..max (bawaan 6, seperti P3R). Gerak: lingkaran naik seperti gelembung, cincin beriak seperti air,
+// cincin progres terisi sampai rank, segitiga berputar masuk, angka menghitung naik. Reduced Motion = langsung tampil.
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
 import { prefersReduced } from "../lib/prefs";
 import T, { L, ax } from "./T";
 
-const MAX = 9;
-const C = [300, 312]; // pusat bintang di viewBox 600x600
-const R = 205; // radius ujung bintang terluar
-const R0 = 46; // radius ujung saat level 0
-const INNER = 0.4; // rasio lekuk dalam bintang
-const TAU = Math.PI * 2;
-// urutan ujung: atas, kanan, kanan-bawah, kiri-bawah, kiri (seperti di game)
-const ANG = [0, 1, 2, 3, 4].map((i) => -Math.PI / 2 + (i * TAU) / 5);
-const POS = [
-  { left: "50%", top: "3%", tx: "-50%", align: "center" },
-  { right: "0%", top: "27%", tx: "0", align: "right" },
-  { right: "8%", top: "83%", tx: "0", align: "right" },
-  { left: "8%", top: "83%", tx: "0", align: "left" },
-  { left: "0%", top: "27%", tx: "0", align: "left" },
+// slot P3R berurutan seperti data: atas (Charm), kiri (Courage), kanan (Academics, aksen emas)
+const SLOT = [
+  { cx: 322, cy: 182, fill: "#78dcff", tone: "#5ee7ff", lab: { left: "47%", top: "6%" }, flip: false },
+  { cx: 222, cy: 352, fill: "#4a8dff", tone: "#8fb8ff", lab: { left: "-2%", top: "52%" }, flip: true },
+  { cx: 410, cy: 370, fill: "#2346ff", tone: "#ffd84a", lab: { left: "47%", top: "62%" }, flip: false, gold: true },
 ];
-const CHEERS = ["Nice!", "Mantap!", "Lagi!", "Combo!", "Stylish!", "Wow!", "MAX!?"];
-const FALLBACK = ["Pemula", "Pemula", "Belajar", "Terlatih", "Terlatih", "Cakap", "Mahir", "Ahli", "Master", "Master"];
+const R = 122; // radius lingkaran di viewBox 600x560
+const RP = R + 13; // cincin progres
+const CIRC = 2 * Math.PI * RP;
+// segitiga tengah (titik pusat irisan ketiga lingkaran)
+const TRI = "0,-52 45,26 -45,26";
 
-const pt = (a, r) => [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r];
-function starPath(r, inner = INNER) {
-  const p = [];
-  for (let i = 0; i < 5; i++) {
-    p.push(pt(ANG[i], r), pt(ANG[i] + TAU / 10, r * inner));
-  }
-  return p.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
-}
-
-// Huruf potongan majalah: tiap huruf punya latar, kemiringan, dan ukuran sendiri (deterministik).
-function Cut({ text, seed }) {
-  return (
-    <span className="ss-cut" aria-hidden="true">
-      {[...text].map((ch, i) => {
-        const n = (seed * 7 + i * 13) % 10;
-        const tone = n % 3 === 0 ? "ss-k" : n % 3 === 1 ? "ss-y" : "ss-y2";
-        return (
-          <span key={i} className={tone} style={{ rotate: `${((n % 5) - 2) * 2.2}deg`, fontSize: `${0.9 + (n % 4) * 0.07}em`, translate: `0 ${((n % 3) - 1) * 1.5}px` }}>
-            {ch}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-export default function SocialStats({ stats }) {
-  const list = stats.slice(0, 5);
-  const [sel, setSel] = useState(0);
-  const [k, setK] = useState(0); // 0..1 animasi tumbuh
-  const [spin, setSpin] = useState(0); // berapa kali bintang diputar (klik)
+export default function SocialStats({ stats = [] }) {
+  const list = stats.slice(0, 3);
+  const [sel, setSel] = useState(list.length - 1); // mulai dari Engineering (slot emas)
+  const [k, setK] = useState(0); // progres animasi masuk 0..1 (angka & cincin)
+  const [inView, setIn] = useState(false);
+  const [ripple, setRipple] = useState(0); // remount riak saat stat dipilih
   const box = useRef(null);
-  const stage = useRef(null);
-
-  // Bintang ikut miring mengikuti kursor (paralaks ringan, lewat CSS variable -> tanpa re-render).
-  function tilt(e) {
-    const el = stage.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  }
-  function untilt() {
-    stage.current?.style.setProperty("--px", "0");
-    stage.current?.style.setProperty("--py", "0");
-  }
-  // Klik bintang emas: berputar, memercikkan bintang kecil, lalu pindah ke parameter berikutnya.
-  function twirl() {
-    setSpin((n) => n + 1);
-    setSel((i) => (i + 1) % list.length);
-    playSfx("rankup");
-  }
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    if (prefersReduced() || !("IntersectionObserver" in window)) {
+    if (prefersReduced()) {
+      setIn(true);
       setK(1);
       return;
     }
-    let raf;
+    let raf = 0;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        const t0 = performance.now();
+        setIn(true);
+        const t0 = performance.now() + 650; // mulai menghitung saat gelembung mendarat
         const step = (now) => {
-          const u = Math.min(1, (now - t0) / 900);
+          const u = Math.max(0, Math.min(1, (now - t0) / 900));
           setK(1 - Math.pow(1 - u, 3));
           if (u < 1) raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
       },
-      { threshold: 0.35 }
+      { threshold: 0.3 }
     );
     io.observe(el);
     return () => {
@@ -107,136 +60,135 @@ export default function SocialStats({ stats }) {
     };
   }, []);
 
-  const tipR = list.map((s) => R0 + (R - R0) * (Math.min(MAX, s.level) / MAX) * k);
-  const innerR = 30 + 16 * k;
+  if (!list.length) return null;
+  const pick = (i, sfx = "click") => {
+    if (i === sel) return;
+    setSel(i);
+    setRipple((r) => r + 1);
+    if (sfx) playSfx(sfx);
+  };
   const cur = list[sel];
+  const max = cur.max ?? 6;
 
   return (
-    <div className="ss" ref={box}>
-      <div className="ss-stage" ref={stage} onPointerMove={tilt} onPointerLeave={untilt}>
-        <svg viewBox="0 0 600 600" className="ss-svg" aria-hidden="true" focusable="false">
-          {/* bintang abu besar + lapisan bersarang (tiap lapis bergeser sedikit beda -> kesan kedalaman) */}
-          <g className="ss-l1">
-            <polygon points={starPath(292, 0.42)} fill="#2a354c" />
-          </g>
-          <g className="ss-l2">
-            <polygon points={starPath(R + 34)} fill="#050a16" />
-            <polygon points={starPath(R + 14)} fill="#323e58" />
-            <polygon points={starPath(R)} fill="#050a16" />
-          </g>
-          <g className="ss-l3">
-            {[0.78, 0.56, 0.34].map((f, i) => (
-              <polygon key={f} points={starPath(R0 + (R - R0) * f)} fill={i % 2 ? "#050a16" : "#2a354c"} stroke="#415173" strokeWidth="1.5" />
-            ))}
-            {/* titik level di sepanjang tiap lengan */}
-            {list.map((s, i) =>
-              Array.from({ length: MAX }, (_, n) => {
-                const [x, y] = pt(ANG[i], R0 + ((R - R0) * (n + 1)) / MAX);
-                const on = n < s.level * k;
-                return <circle key={`${i}-${n}`} cx={x} cy={y} r={on ? 4.2 : 3} fill={on ? "#04070f" : "#697eab"} stroke={on ? "#05d5ff" : "none"} strokeWidth="1.5" />;
-              })
-            )}
-          </g>
-          {/* bintang emas: tiap lengan dua sisi (terang/gelap) supaya terlihat timbul */}
-          <g className="ss-l4">
-            <g className="ss-gold" style={{ rotate: `${spin * 360}deg` }}>
-              <g className="ss-bob">
-                {list.map((s, i) => {
-                  const tip = pt(ANG[i], tipR[i]);
-                  const a = pt(ANG[i] - TAU / 10, innerR);
-                  const b = pt(ANG[i] + TAU / 10, innerR);
-                  const f = (q) => q.map((n) => n.toFixed(1)).join(",");
-                  return (
-                    <g key={s.key} className={sel === i ? "ss-arm is-on" : "ss-arm"}>
-                      <polygon points={`${f(C)} ${f(a)} ${f(tip)}`} fill="#05d5ff" />
-                      <polygon points={`${f(C)} ${f(tip)} ${f(b)}`} fill="#00abcd" />
-                    </g>
-                  );
-                })}
-                <polygon
-                  points={list.map((s, i) => [pt(ANG[i], tipR[i]), pt(ANG[i] + TAU / 10, innerR)]).flat().map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ")}
-                  fill="none"
-                  stroke="#04070f"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
+    <div className={`ss3${inView ? " is-in" : ""}`} ref={box}>
+      <div className="ss3-stage">
+        <p className="ss3-h" aria-hidden="true">
+          SOCIAL
+          <br />
+          STATS
+        </p>
+        <svg viewBox="0 0 600 560" className="ss3-svg" aria-hidden="true" focusable="false">
+          {/* cincin luar tipis (dekor) + cincin progres rank */}
+          {list.map((s, i) => {
+            const p = SLOT[i];
+            const m = s.max ?? 6;
+            const on = (Math.min(m, s.level) / m) * k;
+            return (
+              <g key={`r${s.key}`} className={`ss3-rings${i === sel ? " is-on" : ""}`}>
+                <circle cx={p.cx} cy={p.cy} r={R + 27} className="ss3-ring-o" />
+                <circle cx={p.cx} cy={p.cy} r={RP} className="ss3-ring-t" />
+                <circle
+                  cx={p.cx}
+                  cy={p.cy}
+                  r={RP}
+                  className="ss3-ring-p"
+                  style={{ stroke: p.tone, strokeDasharray: CIRC, strokeDashoffset: CIRC * (1 - on) }}
+                  transform={`rotate(-90 ${p.cx} ${p.cy})`}
                 />
               </g>
+            );
+          })}
+          {/* tiga lingkaran (blend screen: irisan jadi lebih terang seperti di game) */}
+          <g className="ss3-blend">
+            {list.map((s, i) => {
+              const p = SLOT[i];
+              return (
+                <g key={s.key} className={`ss3-c${i === sel ? " is-on" : ""}`} style={{ "--d": `${i * 90}ms`, transformOrigin: `${p.cx}px ${p.cy}px` }}>
+                  <circle cx={p.cx} cy={p.cy} r={R} fill={p.fill} onClick={() => pick(i)} />
+                </g>
+              );
+            })}
+          </g>
+          {/* riak air: dua gelombang dari lingkaran terpilih */}
+          {inView ? (
+            <g key={`rp${ripple}`} className="ss3-ripple" style={{ transformOrigin: `${SLOT[sel].cx}px ${SLOT[sel].cy}px` }}>
+              <circle cx={SLOT[sel].cx} cy={SLOT[sel].cy} r={R} />
+              <circle cx={SLOT[sel].cx} cy={SLOT[sel].cy} r={R} />
+            </g>
+          ) : null}
+          {/* segitiga tengah ber-efek pecah warna (cyan / magenta menyatu saat masuk) */}
+          <g transform="translate(318 300)">
+            <g className="ss3-tri">
+              <polygon points={TRI} className="ss3-tri-m" />
+              <polygon points={TRI} className="ss3-tri-c" />
+              <polygon points={TRI} className="ss3-tri-w" />
             </g>
           </g>
         </svg>
 
-        {/* kelap-kelip kecil di sekitar bintang */}
-        {[
-          ["16%", "14%", 0], ["84%", "12%", 0.7], ["93%", "62%", 1.3], ["6%", "64%", 0.4], ["50%", "96%", 1],
-        ].map(([l, t, d]) => (
-          <span key={l + t} aria-hidden="true" className="ss-twinkle" style={{ left: l, top: t, animationDelay: `${d}s` }} />
-        ))}
-
-        {/* tombol di tengah: putar bintangnya */}
-        <button type="button" className="ss-core" onClick={twirl} {...ax("Putar bintang dan lihat parameter berikutnya", "Spin the star and view the next parameter")}>
-          {spin > 0 && (
-            <span key={spin} className="ss-burst" aria-hidden="true">
-              {Array.from({ length: 10 }, (_, n) => (
-                <i key={n} style={{ "--a": `${n * 36 + (spin % 2) * 18}deg`, "--d": `${70 + ((n * 37) % 60)}px` }} />
-              ))}
-              <b>{CHEERS[(spin - 1) % CHEERS.length]}</b>
-            </span>
-          )}
-        </button>
+        {/* tombol segitiga: pindah ke stat berikutnya */}
+        <button type="button" className="ss3-core" onClick={() => pick((sel + 1) % list.length, "move")} {...ax("Lihat stat berikutnya", "View the next stat")} />
 
         {list.map((s, i) => {
-          const p = POS[i];
-          const rank = s.rank ?? FALLBACK[Math.min(MAX, s.level)];
+          const p = SLOT[i];
+          const m = s.max ?? 6;
+          const lv = Math.round(Math.min(m, s.level) * k) || (k > 0 ? 1 : 0);
+          const rankId = s.rank ?? s.ranks?.[s.level - 1] ?? "";
+          const rankEn = s.en?.rank ?? s.en?.ranks?.[s.level - 1] ?? rankId;
           return (
             <button
               key={s.key}
               type="button"
-              onClick={() => {
-                setSel(i);
-                playSfx("click");
-              }}
-              onMouseEnter={() => setSel(i)}
-              onFocus={() => setSel(i)}
+              className={`ss3-lab${p.flip ? " is-flip" : ""}${p.gold ? " is-gold" : ""}${i === sel ? " is-on" : ""}`}
+              style={{ left: p.lab.left, top: p.lab.top, "--d": `${380 + i * 110}ms` }}
+              onClick={() => pick(i)}
+              onMouseEnter={() => pick(i, "move")}
+              onFocus={() => pick(i, null)}
               aria-pressed={sel === i}
-              {...ax(`${s.key}, level ${s.level} dari ${MAX}, ${rank}`, `${s.en?.key ?? s.key}, level ${s.level} of ${MAX}, ${s.en?.rank ?? rank}`)}
-              className={`ss-label ${sel === i ? "is-on" : ""}`}
-              style={{ left: p.left, right: p.right, top: p.top, translate: `${p.tx} 0`, textAlign: p.align, alignItems: p.align === "center" ? "center" : p.align === "right" ? "flex-end" : "flex-start" }}
+              {...ax(`${s.key}, rank ${s.level} dari ${m}, ${rankId}`, `${s.en?.key ?? s.key}, rank ${s.level} of ${m}, ${rankEn}`)}
             >
-              <span className="ss-name">
-                <span className="i-id">
-                  <Cut text={s.key} seed={i + 3} />
+              <span className="ss3-top">
+                <span className="ss3-n">{inView ? lv : s.level}</span>
+                <span className="ss3-k">
+                  <L o={s} k="key" />
                 </span>
-                <span className="i-en">
-                  <Cut text={s.en?.key ?? s.key} seed={i + 3} />
-                </span>
-                <span className="ss-lv">{s.level}</span>
               </span>
-              <span className="ss-rank">
-                <T id={rank} en={s.en?.rank ?? rank} />
+              {s.level >= m ? <span className="ss3-max">MAX</span> : null}
+              <span className="ss3-pill">
+                <i aria-hidden="true" />
+                <T id={rankId} en={rankEn} />
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="ss-detail" role="status" aria-live="polite">
-        <p className="ss-detail-head">
-          <span>
+      {/* bukti: pengalaman nyata untuk stat yang dipilih */}
+      <div className="ss3-ev" role="status" aria-live="polite" style={{ "--tone": SLOT[sel].tone }}>
+        <p className="ss3-ev-h" key={`h${sel}`}>
+          <b>
             <L o={cur} k="key" />
+          </b>
+          <span className="ss3-ev-rk">
+            RANK {cur.level}
+            <small>/{max}</small>
           </span>
-          <span className="ss-detail-lv">
-            Lv {cur.level}
-            <small>/{MAX}</small>
-          </span>
-          <span className="ss-detail-rank">
-            <T id={cur.rank ?? FALLBACK[Math.min(MAX, cur.level)]} en={cur.en?.rank ?? cur.rank ?? FALLBACK[Math.min(MAX, cur.level)]} />
+          <span className="ss3-pips" aria-hidden="true">
+            {Array.from({ length: max }, (_, n) => (
+              <i key={n} className={n < cur.level ? "on" : ""} />
+            ))}
           </span>
         </p>
-        <p className="ss-detail-body">
-          <L o={cur} k="skill" />
-        </p>
-        <p className="ss-detail-tip" aria-hidden="true"><T k="ss.tip" />
-          {spin > 0 ? <> — <T id={`putaran ke-${spin}`} en={`spin #${spin}`} /></> : null}
+        <ul className="ss3-ev-l" key={`l${sel}`}>
+          {(cur.evidence ?? []).map((ev, n) => (
+            <li key={n} style={{ "--n": n }}>
+              <T id={ev} en={cur.en?.evidence?.[n] ?? ev} />
+            </li>
+          ))}
+        </ul>
+        <p className="ss3-ev-tip" aria-hidden="true">
+          <T k="ss.tip" />
         </p>
       </div>
     </div>

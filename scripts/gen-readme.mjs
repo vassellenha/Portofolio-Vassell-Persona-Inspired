@@ -290,16 +290,17 @@ function stats(profile) {
 ${star(84, y + 40, 15, RT)}
 ${place(nm, 118, y + 18, WHT)}
 ${place(dt, 120, y + 66, MUT)}`;
-    const lvl = Math.min(9, s.level);
-    for (let p = 0; p < 9; p++) {
-      const px = 700 + p * 42;
+    const mx = s.max ?? 9; // skala rank per stat (Social Stats P3R = 6)
+    const lvl = Math.min(mx, s.level);
+    for (let p = 0; p < mx; p++) {
+      const px = 700 + p * Math.round(378 / mx);
       body += `<g transform="translate(${px} ${y + 28}) skewX(-12)"><rect width="32" height="26" fill="none" stroke="${WHT}" stroke-width="3"/>${
         p < lvl
           ? `<rect class="a pip" x="0" y="0" width="32" height="26" fill="${RED}" stroke="${WHT}" stroke-width="3" style="animation-delay:${r(i * 0.4 + p * 0.1)}s"/>`
           : ""
       }</g>`;
     }
-    const lv = text("body", `LV ${lvl}`, 22, { ls: 0.05 });
+    const lv = text("body", s.max ? `RANK ${lvl}/${mx}` : `LV ${lvl}`, 22, { ls: 0.05 });
     body += place(lv, W - 64 - lv.bw, y + 28 + 2, RT);
     body += `<rect x="64" y="${y + RH - 8}" width="${W - 128}" height="2" fill="${WHT}" opacity=".12"/></g>`;
   });
@@ -654,7 +655,7 @@ function build() {
   write("calling-card.svg", callingCard(profile));
   write("divider.svg", divider());
 
-  const statsTable = (profile.stats ?? []).map((s) => `| **${cell(s.key)}** | \`${bar(s.level)}\` ${s.level} | ${cell(s.skill)} |`).join("\n");
+  const statsTable = (profile.stats ?? []).map((s) => `| **${cell(s.key)}** | \`${bar(s.level, s.max ?? 9)}\` ${s.level}${s.max ? `/${s.max}` : ""}${s.rank ? ` (${cell(s.rank)})` : ""} | ${cell(s.skill)} |`).join("\n");
   const heistsTable = heistList
     .map((h) => `| **${cell(h.codename)}** | ${h.status === "Secured" || h.status === "Selesai" ? "`SELESAI`" : "`BERJALAN`"} | ${cell(h.target)} | ${cell((h.loot ?? []).filter(realItem).join(", "))} |`)
     .join("\n");
