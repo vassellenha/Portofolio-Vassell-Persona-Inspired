@@ -1,16 +1,17 @@
 "use client";
-// "Masuk Tartarus": fitur khusus Dark Hour. Proyek ditampilkan sebagai lantai Tartarus.
-// Rujukan P3R (desain & gambar sendiri):
-//  - layar SELECT TERMINAL di access point: daftar lantai, baris terpilih putih, "Nth Block" + nama blok vertikal raksasa;
-//  - 6 blok Tartarus dengan suasana warna berbeda (Thebel hijau, Arqa ungu, Yabbashah teal, Tziah emas,
-//    Harabah merah neon, Adamah putih);
-//  - lantai kotak-kotak, lingkaran access point, Shadow bertopeng, dan layar ANALYSIS milik Fuuka.
-// Setiap proyek = satu lantai: Shadow-nya bisa "dianalisis" (stack, peran, ringkasan, tautan demo/kode).
+// "Masuk Tartarus": mainan khusus Dark Hour (bukan daftar proyek). Naik lantai, ketemu Shadow, lawan.
+// Rujukan P3R (desain & gambar sendiri, nama Shadow karangan sendiri):
+// - layar SELECT TERMINAL di access point: daftar lantai, baris terpilih putih, "Nth Block";
+// - 6 blok Tartarus dengan suasana warna berbeda (Thebel hijau, Arqa ungu, Yabbashah teal, Tziah emas,
+//   Harabah merah neon, Adamah putih);
+// - layar ANALYSIS Fuuka: tabel afinitas yang baru terbuka setelah dicoba (??? -> Wk / Rs / Nu);
+// - serang kelemahan = "WEAK!" + "1 MORE!", Shadow kalah = Shuffle Time (pilih 1 dari 3 kartu).
+// Kontrol: ↑ ↓ pilih lantai, 1-5 pakai skill, Esc keluar.
+// Performa: Shadow digambar tanpa filter SVG (dulu feDisplacementMap + drop-shadow bikin bergetar);
+// gerak melayang dipasang di pembungkus yang jadi layer GPU, jadi gambarnya tidak dirender ulang tiap frame.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useX } from "../lib/useLang";
 import { playSfx } from "../lib/sfx";
-import { TECH_ICONS } from "../lib/techIcons";
-import heists from "../data/heists.json";
 
 const BLOCKS = [
   { name: "THEBEL", floor: 5, ord: "1st", c: "#1aff66", d: "#062615", t1: "#0d3a22", t2: "#8ff0b8", id: "Taman yang terlupakan", en: "The forgotten garden" },
@@ -21,54 +22,80 @@ const BLOCKS = [
   { name: "ADAMAH", floor: 236, ord: "6th", c: "#e9f0f7", d: "#171b22", t1: "#353d4a", t2: "#f1f5f9", id: "Taman putih", en: "The white garden" },
 ];
 
-const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-const LOGO = { nextjs: "nextdotjs", react: "react", reactjs: "react", tailwindcss: "tailwindcss", javascript: "javascript", html: "html5", express: "express", laravel: "laravel", vercel: "vercel", nodejs: "nodedotjs", figma: "figma", github: "github", git: "git" };
+// skill pemain (nama mantra klasik Megami Tensei) -> elemen
+const SKILLS = [
+  { k: "sla", key: "1", name: "Attack", el: { id: "Tebas", en: "Slash" } },
+  { k: "fir", key: "2", name: "Agi", el: { id: "Api", en: "Fire" } },
+  { k: "ice", key: "3", name: "Bufu", el: { id: "Es", en: "Ice" } },
+  { k: "ele", key: "4", name: "Zio", el: { id: "Listrik", en: "Elec" } },
+  { k: "win", key: "5", name: "Garu", el: { id: "Angin", en: "Wind" } },
+];
 
-function Affinity({ name }) {
-  const logo = TECH_ICONS[LOGO[norm(name)]];
-  return (
-    <li className="tq-aff">
-      <span className="tq-aff-ico" aria-hidden="true">
-        {logo ? (
-          <svg viewBox="0 0 24 24"><path d={logo} /></svg>
-        ) : (
-          <svg viewBox="0 0 24 24" className="is-line"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5" /></svg>
-        )}
-      </span>
-      <small>{name}</small>
-    </li>
-  );
+// Shadow karangan sendiri, bertema hidup developer. a = afinitas per elemen: wk / rs / nu / -
+const SHADOWS = [
+  { id: "Bug Merayap", en: "Crawling Bug", arc: "Magician", a: { sla: "rs", fir: "wk", ice: "-", ele: "-", win: "-" }, fid: "Muncul tiap kali kamu bilang \"tinggal dikit lagi\".", fen: "Shows up every time you say \"almost done\"." },
+  { id: "Merge Conflict", en: "Merge Conflict", arc: "Lovers", a: { sla: "-", fir: "-", ice: "nu", ele: "wk", win: "-" }, fid: "Dua cabang, satu baris, nol kesepakatan.", fen: "Two branches, one line, zero agreement." },
+  { id: "Loop Abadi", en: "Infinite Loop", arc: "Fortune", a: { sla: "-", fir: "rs", ice: "wk", ele: "-", win: "rs" }, fid: "Berputar terus sampai kipas laptop menjerit.", fen: "Spins until the laptop fan screams." },
+  { id: "Scope Creep", en: "Scope Creep", arc: "Hierophant", a: { sla: "-", fir: "-", ice: "rs", ele: "nu", win: "wk" }, fid: "\"Sekalian tambahin fitur kecil ini ya.\"", fen: "\"Could you also add this tiny feature?\"" },
+  { id: "Anjing Deadline", en: "Deadline Hound", arc: "Death", a: { sla: "wk", fir: "nu", ice: "-", ele: "rs", win: "-" }, fid: "Makin dekat makin cepat larinya.", fen: "Runs faster the closer it gets." },
+  { id: "Hotfix Jumat Sore", en: "Friday Hotfix", arc: "Tower", a: { sla: "rs", fir: "-", ice: "-", ele: "-", win: "wk" }, fid: "Lahir dari kalimat \"deploy dulu, cek nanti\".", fen: "Born from \"ship it now, check later\"." },
+];
+const AFF = { wk: "Wk", rs: "Rs", nu: "Nu", "-": "—" };
+
+// ramalan Shuffle Time
+const FORTUNES = [
+  { arc: "Star", id: "Kode hari ini jalan di percobaan pertama.", en: "Your code runs on the first try today." },
+  { arc: "Sun", id: "Semua test lulus. Jangan curiga, nikmati saja.", en: "All tests pass. Don't question it, enjoy it." },
+  { arc: "Moon", id: "Bug yang hilang sendiri akan kembali. Simpan log-nya.", en: "Bugs that vanish on their own come back. Keep the logs." },
+  { arc: "Chariot", id: "Commit kecil, sering, dan beri pesan yang jelas.", en: "Commit small, often, with clear messages." },
+  { arc: "Hermit", id: "Jawabannya ada di dokumentasi. Bab yang kamu lewati.", en: "The answer is in the docs. The chapter you skipped." },
+  { arc: "Strength", id: "Istirahat 10 menit menyelesaikan bug 2 jam.", en: "A 10-minute break fixes a 2-hour bug." },
+  { arc: "Lovers", id: "Rubber duck-mu sudah lama menunggu diajak ngobrol.", en: "Your rubber duck has been waiting to talk." },
+  { arc: "Fool", id: "Mulai lagi dari nol kadang jalan tercepat.", en: "Starting over is sometimes the fastest road." },
+];
+
+// tubuh Shadow: gumpalan organik dibuat sekali dari seed (tanpa filter SVG)
+function blobPath(seed, cx = 120, cy = 106, rx = 76, ry = 80, n = 14) {
+  let s = seed * 9301 + 49297;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const k = 0.88 + r() * 0.24;
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+  const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const f = (v) => v.toFixed(1);
+  let d = "";
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % n];
+    const mm = m(p, q);
+    d += i === 0 ? `M${f(m(pts[n - 1], p)[0])} ${f(m(pts[n - 1], p)[1])}Q${f(p[0])} ${f(p[1])} ${f(mm[0])} ${f(mm[1])}` : `Q${f(p[0])} ${f(p[1])} ${f(mm[0])} ${f(mm[1])}`;
+  });
+  return d + "Z";
 }
 
-// Shadow orisinal: tubuh hitam yang bergelombang (feTurbulence), sulur, dan topeng pucat bernomor lantai.
+// Shadow orisinal: tubuh hitam, sulur, topeng pucat bernomor. Dipakai juga di DarkHome (props sama).
 export function Shadow({ c, n, seed }) {
-  const fid = `tq-wob-${seed}`;
+  const d = useMemo(() => blobPath(seed), [seed]);
+  const gid = `tq-g-${seed}`;
   return (
     <svg className="tq-shadow" viewBox="0 0 240 260" aria-hidden="true">
       <defs>
-        <filter id={fid} x="-20%" y="-20%" width="140%" height="140%">
-          {/* noise statis: bentuk tetap organik tanpa berubah tiap frame (sebelumnya bikin bergetar) */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed={seed} result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="16" />
-        </filter>
-        <radialGradient id={`${fid}-g`} cx="50%" cy="45%" r="60%">
-          <stop offset="0" stopColor="#14201a" />
+        <radialGradient id={gid} cx="50%" cy="42%" r="62%">
+          <stop offset="0" stopColor="#16221c" />
           <stop offset="1" stopColor="#020403" />
         </radialGradient>
       </defs>
-      <g filter={`url(#${fid})`}>
-        <g className="tq-tendrils" stroke="#030605" strokeWidth="9" strokeLinecap="round" fill="none">
-          <path d="M80 170 C 60 200 40 205 30 230" />
-          <path d="M100 178 C 95 210 80 225 82 250" />
-          <path d="M140 178 C 148 210 165 222 160 250" />
-          <path d="M162 168 C 185 195 205 200 214 228" />
-          <path d="M70 120 C 40 110 25 90 10 96" />
-          <path d="M170 118 C 200 108 215 88 232 94" />
-        </g>
-        <path d="M120 26 C 168 26 198 64 196 110 C 194 156 164 186 120 184 C 76 186 44 156 44 110 C 42 64 72 26 120 26Z" fill={`url(#${fid}-g)`} />
-        <path d="M120 26 C 168 26 198 64 196 110 C 194 156 164 186 120 184 C 76 186 44 156 44 110 C 42 64 72 26 120 26Z" fill="none" stroke={c} strokeOpacity=".55" strokeWidth="2.5" />
+      <g className="tq-tendrils" stroke="#030605" strokeWidth="9" strokeLinecap="round" fill="none">
+        <path d="M80 170 C 60 200 40 205 30 230" />
+        <path d="M100 178 C 95 210 80 225 82 250" />
+        <path d="M140 178 C 148 210 165 222 160 250" />
+        <path d="M162 168 C 185 195 205 200 214 228" />
+        <path d="M70 120 C 40 110 25 90 10 96" />
+        <path d="M170 118 C 200 108 215 88 232 94" />
       </g>
-      {/* topeng: oval meruncing ke dagu, garis vertikal, lubang mata bercahaya, garis air mata */}
+      <path d={d} fill={`url(#${gid})`} />
+      <path d={d} fill="none" stroke={c} strokeOpacity=".6" strokeWidth="2.5" />
       <g className="tq-mask">
         <path d="M120 50 C 152 50 166 76 163 104 C 160 132 140 158 120 166 C 100 158 80 132 77 104 C 74 76 88 50 120 50Z" fill="#e9efeb" />
         <path d="M120 50 V 166" stroke="#0b1210" strokeWidth="1.6" opacity=".28" />
@@ -79,64 +106,127 @@ export function Shadow({ c, n, seed }) {
         <circle cx="138" cy="98" r="2.8" fill={c} className="tq-eye" />
         <path d="M99 108 L 97 126 M141 108 L 143 126" stroke="#020403" strokeWidth="2.4" strokeLinecap="round" />
         <path d="M112 142 H128" stroke="#020403" strokeWidth="2.4" strokeLinecap="round" />
-        <text x="120" y="76" textAnchor="middle" className="tq-mask-n">{n}</text>
+        <text x="120" y="76" textAnchor="middle" className="tq-mask-n">
+          {n}
+        </text>
       </g>
     </svg>
   );
 }
 
+const MAXHP = 100;
+const pick3 = (seed) => {
+  const a = FORTUNES.map((f, i) => [((i + 3) * 7919 * (seed + 1)) % 97, f]);
+  return a.sort((p, q) => p[0] - q[0]).slice(0, 3).map((p) => p[1]);
+};
+
 export default function TartarusMode({ onExit }) {
   const x = useX();
-  const floors = useMemo(() => heists.slice(0, 6).map((h, i) => ({ h, b: BLOCKS[i % BLOCKS.length], i })), []);
   const [sel, setSel] = useState(0);
-  const [seen, setSeen] = useState(() => new Set([0]));
-  const [tick, setTick] = useState(0); // memicu animasi pindah lantai
-  const list = useRef(null);
-  const cur = floors[sel];
-  const { h, b } = cur;
-  const en = h.en || {};
+  const [hp, setHp] = useState(() => BLOCKS.map(() => MAXHP));
+  const [known, setKnown] = useState(() => BLOCKS.map(() => ({})));
+  const [cleared, setCleared] = useState(() => new Set());
+  const [phase, setPhase] = useState("battle"); // battle | shuffle | done
+  const [card, setCard] = useState(-1);
+  const [fx, setFx] = useState(null); // { id, txt, kind, dmg }
+  const [tick, setTick] = useState(0);
+  const [kills, setKills] = useState(0);
+  const busy = useRef(false);
 
-  const go = (i) => {
-    const n = (i + floors.length) % floors.length;
+  const b = BLOCKS[sel];
+  const sh = SHADOWS[sel];
+  const cards = useMemo(() => pick3(sel + kills), [sel, kills]);
+
+  useEffect(() => {
+    try {
+      setKills(Number(localStorage.getItem("vea:tq-kills")) || 0);
+    } catch {}
+  }, []);
+
+  const goFloor = (i) => {
+    const n = (i + BLOCKS.length) % BLOCKS.length;
     if (n === sel) return;
     playSfx("move");
     setSel(n);
-    setTick((k) => k + 1);
-    setSeen((s) => new Set(s).add(n));
+    setTick((t) => t + 1);
+    setFx(null);
+    setCard(-1);
+    setPhase(cleared.has(n) ? "done" : "battle");
+  };
+
+  const use = (s) => {
+    if (phase !== "battle" || busy.current || hp[sel] <= 0) return;
+    busy.current = true;
+    setTimeout(() => (busy.current = false), 420);
+    const aff = sh.a[s.k];
+    const base = 16 + ((tick * 7 + s.k.length * 5 + hp[sel]) % 9);
+    const dmg = aff === "wk" ? base * 2 + 14 : aff === "rs" ? Math.round(base / 3) : aff === "nu" ? 0 : base;
+    const txt = aff === "wk" ? "WEAK!" : aff === "rs" ? "RESIST" : aff === "nu" ? "BLOCK" : "";
+    playSfx(aff === "nu" ? "move" : "hit");
+    setKnown((k) => k.map((o, i) => (i === sel ? { ...o, [s.k]: true } : o)));
+    const left = Math.max(0, hp[sel] - dmg);
+    setHp((h) => h.map((v, i) => (i === sel ? left : v)));
+    setFx({ id: Date.now(), txt, kind: aff, dmg, more: aff === "wk" && left > 0 });
+    if (left <= 0) {
+      setTimeout(() => {
+        playSfx("open");
+        setPhase("shuffle");
+        setCard(-1);
+        setCleared((c) => new Set(c).add(sel));
+        setKills((k) => {
+          const n = k + 1;
+          try {
+            localStorage.setItem("vea:tq-kills", String(n));
+          } catch {}
+          return n;
+        });
+      }, 700);
+    }
+  };
+
+  const reroll = () => {
+    playSfx("move");
+    setHp((h) => h.map((v, i) => (i === sel ? MAXHP : v)));
+    setCleared((c) => {
+      const n = new Set(c);
+      n.delete(sel);
+      return n;
+    });
+    setFx(null);
+    setCard(-1);
+    setPhase("battle");
+    setTick((t) => t + 1);
   };
 
   useEffect(() => {
     const k = (e) => {
-      if (document.querySelector(".clk-ov")) return;
+      if (document.querySelector(".clk-ov") || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        go(sel + 1);
+        goFloor(sel + 1);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        go(sel - 1);
+        goFloor(sel - 1);
       } else if (e.key === "Escape") {
         e.preventDefault();
         onExit();
+      } else {
+        const s = SKILLS.find((q) => q.key === e.key);
+        if (s) use(s);
       }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
 
-  // jaga lantai terpilih tetap terlihat di dalam daftar (tanpa menggulir halaman)
-  useEffect(() => {
-    const L = list.current;
-    const it = L?.querySelector(".is-on");
-    if (!L || !it) return;
-    const b = it.closest("li") || it;
-    L.scrollTo({ left: b.offsetLeft - (L.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (L.clientHeight - b.offsetHeight) / 2, behavior: "smooth" });
-  }, [sel]);
-
   const style = { "--bc": b.c, "--bd": b.d, "--t1": b.t1, "--t2": b.t2 };
+  const hpNow = hp[sel];
+  const dead = hpNow <= 0;
+
   return (
-    <div className="tq" style={style} role="region" aria-label={x("Tartarus: proyek per lantai", "Tartarus: projects by floor")}>
+    <div className="tq" style={style} role="region" aria-label={x("Tartarus: lawan Shadow di tiap lantai", "Tartarus: fight a Shadow on every floor")}>
       <div className="tq-bg" aria-hidden="true">
-        <div className="tq-floor" key={`f${tick}`}>
+        <div className="tq-floor" key={`f${sel}`}>
           <i />
         </div>
         <i className="tq-fog" />
@@ -144,28 +234,32 @@ export default function TartarusMode({ onExit }) {
       </div>
 
       <button type="button" className="tq-exit" onClick={onExit}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
         {x("Keluar Tartarus", "Leave Tartarus")} <kbd>Esc</kbd>
       </button>
 
       {/* SELECT TERMINAL */}
       <nav className="tq-term" aria-label="Select terminal">
         <p className="tq-term-h">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 6h-3v4h-2V8H8z M5 14h14v3H5z M7 19h10v3H7z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l4 6h-3v4h-2V8H8z M5 14h14v3H5z M7 19h10v3H7z" />
+          </svg>
           SELECT TERMINAL
         </p>
         <small className="tq-term-q">{x("Mau naik ke lantai berapa?", "Where do you want to go?")}</small>
-        <ol ref={list} className="tq-list">
-          {floors.map((f, i) => (
-            <li key={f.h.code || i}>
-              <button type="button" className={`tq-row ${i === sel ? "is-on" : ""}`} onClick={() => go(i)} aria-current={i === sel ? "true" : undefined} style={{ "--rc": f.b.c }}>
+        <ol className="tq-list">
+          {BLOCKS.map((f, i) => (
+            <li key={f.name}>
+              <button type="button" className={`tq-row ${i === sel ? "is-on" : ""}`} onClick={() => goFloor(i)} aria-current={i === sel ? "true" : undefined} style={{ "--rc": f.c }}>
                 <b>
-                  {f.b.floor}
+                  {f.floor}
                   <i>F</i>
                 </b>
-                <span>{f.b.name}</span>
-                {seen.has(i) && (
-                  <svg viewBox="0 0 24 24" className="tq-chk" aria-label={x("sudah dikunjungi", "visited")}>
+                <span>{f.name}</span>
+                {cleared.has(i) && (
+                  <svg viewBox="0 0 24 24" className="tq-chk" aria-label={x("Shadow dikalahkan", "Shadow defeated")}>
                     <path d="M5 12l4 4 10-10" />
                   </svg>
                 )}
@@ -175,12 +269,12 @@ export default function TartarusMode({ onExit }) {
         </ol>
         <p className="tq-keys" aria-hidden="true">
           <kbd>↑</kbd>
-          <kbd>↓</kbd> {x("pilih lantai", "choose floor")}
+          <kbd>↓</kbd> {x("pilih lantai", "choose floor")} · {x("Shadow dikalahkan", "Shadows defeated")}: <b>{kills}</b>
         </p>
       </nav>
 
       {/* blok + Shadow */}
-      <section className="tq-stage" key={`s${tick}`}>
+      <section className="tq-stage" key={`s${sel}`}>
         <p className="tq-block">
           <b>{b.ord.replace(/\D/g, "")}</b>
           <sup>{b.ord.replace(/\d/g, "")}</sup>
@@ -189,7 +283,7 @@ export default function TartarusMode({ onExit }) {
             <small>{x(b.id, b.en)}</small>
           </span>
         </p>
-        <div className="tq-arena" aria-hidden="true">
+        <div className={`tq-arena ${phase === "shuffle" ? "is-hidden" : ""}`} aria-hidden="true">
           <svg className="tq-circle" viewBox="0 0 400 140">
             <ellipse cx="200" cy="70" rx="190" ry="60" />
             <ellipse cx="200" cy="70" rx="150" ry="46" className="is-in" />
@@ -198,59 +292,137 @@ export default function TartarusMode({ onExit }) {
               return <circle key={i} cx={200 + Math.cos(a) * 170} cy={70 + Math.sin(a) * 53} r="5" />;
             })}
           </svg>
-          <Shadow c={b.c} n={String(b.floor)} seed={sel + 3} />
+          {phase !== "shuffle" && !(phase === "done" && dead) && (
+            <div className={`tq-body ${dead ? "is-dead" : ""}`} key={`b${tick}`}>
+              <div className={`tq-bob ${fx && !dead ? "is-hit" : ""}`} key={fx?.id ?? "idle"}>
+                <Shadow c={b.c} n={String(b.floor)} seed={sel * 7 + 3} />
+              </div>
+            </div>
+          )}
+          {fx && phase === "battle" && (
+            <p className={`tq-pop is-${fx.kind}`} key={`p${fx.id}`}>
+              {fx.txt && <b>{fx.txt}</b>}
+              <span>{fx.dmg}</span>
+              {fx.more && <em>1 MORE!</em>}
+            </p>
+          )}
+          {phase === "done" && (
+            <p className="tq-clear">
+              <b>FLOOR CLEAR</b>
+              <button type="button" className="tq-btn is-line" onClick={reroll}>
+                {x("Panggil Shadow lagi", "Summon it again")}
+              </button>
+            </p>
+          )}
         </div>
+
+        {/* Shuffle Time: pilih 1 dari 3 kartu */}
+        {phase === "shuffle" && (
+          <div className="tq-shuffle">
+            <p className="tq-shuffle-h">Shuffle Time</p>
+            <div className="tq-cards">
+              {cards.map((f, i) => (
+                <button
+                  key={f.arc}
+                  type="button"
+                  className={`tq-card ${card === i ? "is-on" : ""} ${card >= 0 && card !== i ? "is-off" : ""}`}
+                  onClick={() => {
+                    if (card >= 0) return;
+                    playSfx("click");
+                    setCard(i);
+                  }}
+                  aria-label={card === i ? x(f.id, f.en) : x("Kartu tertutup", "Face-down card")}
+                >
+                  <span className="tq-card-in">
+                    <span className="tq-card-back" />
+                    <span className="tq-card-front">
+                      <em>{f.arc}</em>
+                      <small>{x(f.id, f.en)}</small>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {card >= 0 ? (
+              <button type="button" className="tq-btn is-fill" onClick={() => (setPhase("done"), goFloor(sel + 1))}>
+                {x("Naik ke lantai berikutnya", "Climb to the next floor")}
+              </button>
+            ) : (
+              <small className="tq-shuffle-q">{x("Pilih satu kartu", "Pick a card")}</small>
+            )}
+          </div>
+        )}
+
         <p className="tq-floorpill">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v4h2v5h-2v11h-4V11H8V6h2z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 2h4v4h2v5h-2v11h-4V11H8V6h2z" />
+          </svg>
           {b.name.charAt(0) + b.name.slice(1).toLowerCase()} {b.floor}F
         </p>
       </section>
 
       {/* ANALYSIS */}
-      <article className="tq-ana" key={`a${tick}`} aria-live="polite">
+      <article className="tq-ana" key={`a${sel}`}>
         <header className="tq-ana-h">
           <span>ANALYSIS</span>
-          <em>{h.code}</em>
+          <em>{b.floor}F</em>
         </header>
-        <h2 className="tq-ana-name">{h.codename}</h2>
+        <h2 className="tq-ana-name">{x(sh.id, sh.en)}</h2>
         <dl className="tq-ana-meta">
           <div>
-            <dt>{x("Jenis", "Type")}</dt>
-            <dd>{x(h.category, en.category || h.category)}</dd>
+            <dt>Arcana</dt>
+            <dd>{sh.arc}</dd>
           </div>
           <div>
-            <dt>{x("Periode", "Period")}</dt>
-            <dd>{x(h.period, en.period || h.period)}</dd>
-          </div>
-          <div>
-            <dt>{x("Peran", "Role")}</dt>
-            <dd>{x(h.role, en.role || h.role)}</dd>
+            <dt>HP</dt>
+            <dd className="tq-hp">
+              <span className="tq-hp-bar" aria-hidden="true">
+                <i style={{ transform: `scaleX(${hpNow / MAXHP})` }} />
+              </span>
+              <b>
+                {hpNow}/{MAXHP}
+              </b>
+            </dd>
           </div>
         </dl>
-        <p className="tq-ana-lbl">{x("Afinitas (stack)", "Affinities (stack)")}</p>
-        <ul className="tq-affs">
-          {(h.loot || []).slice(0, 7).map((t) => (
-            <Affinity key={t} name={t} />
-          ))}
-        </ul>
+        <p className="tq-ana-lbl">{x("Afinitas", "Affinities")}</p>
+        <table className="tq-aff-t">
+          <thead>
+            <tr>
+              {SKILLS.map((s) => (
+                <th key={s.k} scope="col">
+                  {x(s.el.id, s.el.en)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {SKILLS.map((s) => {
+                const v = known[sel][s.k] ? sh.a[s.k] : null;
+                return (
+                  <td key={s.k} className={v ? `is-${v === "-" ? "n" : v}` : "is-q"}>
+                    {v ? AFF[v] : "?"}
+                  </td>
+                );
+              })}
+            </tr>
+          </tbody>
+        </table>
         <p className="tq-ana-info">
           <span>Info</span>
-          {x(h.target, en.target || h.target)}
+          {x(sh.fid, sh.fen)}
         </p>
-        <div className="tq-ana-act">
-          {h.demo ? (
-            <a href={h.demo} target="_blank" rel="noreferrer" className="tq-btn is-fill" onClick={() => playSfx("click")}>
-              Live Demo
-            </a>
-          ) : (
-            <span className="tq-btn is-off">{h.type === "internal" ? x("Sistem internal", "Internal system") : x("Demo segera", "Demo soon")}</span>
-          )}
-          {h.link && (
-            <a href={h.link} target="_blank" rel="noreferrer" className="tq-btn is-line" onClick={() => playSfx("click")}>
-              {x("Kode Sumber", "Source Code")}
-            </a>
-          )}
+        <div className="tq-skills" role="group" aria-label={x("Skill", "Skills")}>
+          {SKILLS.map((s) => (
+            <button key={s.k} type="button" className={`tq-skill is-${s.k}`} onClick={() => use(s)} disabled={phase !== "battle"}>
+              <kbd>{s.key}</kbd>
+              <b>{s.name}</b>
+              <small>{x(s.el.id, s.el.en)}</small>
+            </button>
+          ))}
         </div>
+        <p className="tq-hint">{x("Cari kelemahannya: serangan yang \"WEAK!\" memberi damage besar.", "Find its weakness: \"WEAK!\" hits deal big damage.")}</p>
       </article>
     </div>
   );

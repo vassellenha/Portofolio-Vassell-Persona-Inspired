@@ -47,17 +47,6 @@ const IcoBack = () => (
     <path d="M27 5L10 20l17 15" />
   </svg>
 );
-const IcoHome = () => (
-  <svg viewBox="0 0 48 40" aria-hidden="true" focusable="false">
-    <path d="M5 20L24 5l19 15M10 17v18h28V17M20 35V25h8v10" />
-  </svg>
-);
-const IcoHelp = () => (
-  <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-    <path d="M12 14a8 8 0 1 1 11 7.4c-2 .9-3 2.3-3 4.6" />
-    <circle cx="20" cy="33" r="2.6" />
-  </svg>
-);
 const IcoClock = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <circle cx="12" cy="12" r="9" />
@@ -316,27 +305,23 @@ export default async function ProjekDetail({ params }) {
 
         {/* bar atas */}
         <div className="bc-top">
-          <div className="bc-icons">
-            <a href="/proyek" data-nav="wipe" data-key="back" className="bc-ico" {...ax("Kembali ke Proyek", "Back to Projects")}>
+          {/* satu tombol kembali ala P3R: kotak merah miring berisi panah + label, Esc juga kembali */}
+          <a href="/proyek" data-nav="wipe" data-key="back" className="bc-back" {...ax("Kembali ke daftar proyek", "Back to all projects")}>
+            <span className="bc-back-ico" aria-hidden="true">
               <IcoBack />
-            </a>
-            <a href="/" data-nav="wipe" className="bc-ico" {...ax("Beranda", "Home")}>
-              <IcoHome />
-            </a>
-            <details className="bc-help">
-              <summary className="bc-ico" {...ax("Bantuan tombol", "Controls help")}>
-                <IcoHelp />
-              </summary>
-              <div className="bc-tip" role="note">
-                <p>
-                  <kbd>←</kbd> <kbd>→</kbd> <T id="pindah proyek" en="switch project" />
-                </p>
-                <p>
-                  <kbd>Esc</kbd> <T id="kembali ke daftar" en="back to the list" />
-                </p>
-              </div>
-            </details>
-          </div>
+            </span>
+            <span className="bc-back-t">
+              <b>
+                <T id="KEMBALI" en="BACK" />
+              </b>
+              <small>
+                <T id="Semua Proyek" en="All Projects" />
+              </small>
+            </span>
+            <kbd className="bc-back-key" aria-hidden="true">
+              Esc
+            </kbd>
+          </a>
           <ul className="bc-pills">
             {h.period && (
               <li className="bc-pill is-time">
