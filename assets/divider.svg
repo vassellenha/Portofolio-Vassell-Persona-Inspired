@@ -1,9 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 40" width="1200" height="40" role="img" aria-label="">
-<title></title>
-<defs><clipPath id="c"><polygon points="0,6 1200,0 1200,34 0,40"/></clipPath></defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 60" width="1200" height="60" role="img" aria-label="divider">
+<title>divider</title>
+<defs><radialGradient id="dv-g" cx="15%" cy="40%" r="90%"><stop offset="0" stop-color="#f6fdff"/><stop offset=".35" stop-color="#8ce2ff"/><stop offset=".75" stop-color="#2a82ff"/><stop offset="1" stop-color="#0e2cbe"/></radialGradient>
+<filter id="dv-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="dv-l" x1="0" x2="1"><stop offset="0" stop-color="#5fe3ff" stop-opacity="0"/><stop offset=".5" stop-color="#5fe3ff"/><stop offset="1" stop-color="#5fe3ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="dv-r" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <style>
-.a{transform-box:fill-box}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.rl{animation:rl 3s linear infinite}@keyframes rl{to{transform:translateX(-240px)}}</style>
-<rect width="1200" height="40" fill="#061a44"/><g clip-path="url(#c)"><g class="rl"><polygon points="-120,0 -84,0 -104,40 -140,40" fill="#0a5cff"/><polygon points="-60,0 -24,0 -44,40 -80,40" fill="#0a5cff"/><polygon points="0,0 36,0 16,40 -20,40" fill="#eaf2ff"/><polygon points="60,0 96,0 76,40 40,40" fill="#0a5cff"/><polygon points="120,0 156,0 136,40 100,40" fill="#0a5cff"/><polygon points="180,0 216,0 196,40 160,40" fill="#0a5cff"/><polygon points="240,0 276,0 256,40 220,40" fill="#eaf2ff"/><polygon points="300,0 336,0 316,40 280,40" fill="#0a5cff"/><polygon points="360,0 396,0 376,40 340,40" fill="#0a5cff"/><polygon points="420,0 456,0 436,40 400,40" fill="#0a5cff"/><polygon points="480,0 516,0 496,40 460,40" fill="#eaf2ff"/><polygon points="540,0 576,0 556,40 520,40" fill="#0a5cff"/><polygon points="600,0 636,0 616,40 580,40" fill="#0a5cff"/><polygon points="660,0 696,0 676,40 640,40" fill="#0a5cff"/><polygon points="720,0 756,0 736,40 700,40" fill="#eaf2ff"/><polygon points="780,0 816,0 796,40 760,40" fill="#0a5cff"/><polygon points="840,0 876,0 856,40 820,40" fill="#0a5cff"/><polygon points="900,0 936,0 916,40 880,40" fill="#0a5cff"/><polygon points="960,0 996,0 976,40 940,40" fill="#eaf2ff"/><polygon points="1020,0 1056,0 1036,40 1000,40" fill="#0a5cff"/><polygon points="1080,0 1116,0 1096,40 1060,40" fill="#0a5cff"/><polygon points="1140,0 1176,0 1156,40 1120,40" fill="#0a5cff"/><polygon points="1200,0 1236,0 1216,40 1180,40" fill="#eaf2ff"/><polygon points="1260,0 1296,0 1276,40 1240,40" fill="#0a5cff"/><polygon points="1320,0 1356,0 1336,40 1300,40" fill="#0a5cff"/><polygon points="1380,0 1416,0 1396,40 1360,40" fill="#0a5cff"/><polygon points="1440,0 1476,0 1456,40 1420,40" fill="#eaf2ff"/><polygon points="1500,0 1536,0 1516,40 1480,40" fill="#0a5cff"/><polygon points="1560,0 1596,0 1576,40 1540,40" fill="#0a5cff"/><polygon points="1620,0 1656,0 1636,40 1600,40" fill="#0a5cff"/></g></g>
+.fb{transform-box:fill-box;transform-origin:center}
+.wing-1,.wing--1{transform-box:view-box}
+.wing--1{animation:flapL .34s ease-in-out infinite alternate;transform-origin:0 0}
+.wing-1{animation:flapR .34s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes flapL{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
+@keyframes flapR{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
+.fly{animation:fly 9s linear infinite}
+@keyframes fly{from{transform:translate(-60px,30px)}to{transform:translate(1260px,30px)}}
+.bob{animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.run{animation:run 3s linear infinite}
+@keyframes run{from{transform:translateX(-300px)}to{transform:translateX(1200px)}}
+</style>
+<rect x="0" y="29" width="1200" height="2" fill="url(#dv-l)" opacity=".7"/>
+<rect class="run" x="0" y="28" width="300" height="4" fill="url(#dv-r)"/>
+<path d="M600 18l12 12 -12 12 -12 -12z" fill="#030c2c" stroke="#5fe3ff" stroke-width="2"/><path d="M600 25l5 5 -5 5 -5 -5z" fill="#ff2f55"/>
+<g class="fly"><g class="bob"><g filter="url(#dv-glow)"><g class="wing--1">
+<path d="M0 -1 C -2.475 -5.94 -8.415000000000001 -12.870000000000001 -15.345 -11.682 C -17.622 -11.088000000000001 -16.830000000000002 -7.128 -14.652000000000001 -4.752 C -11.385 -1.188 -5.445 0.594 0 0.594Z" fill="url(#dv-g)" stroke="#0a2a9e" stroke-width="0.5"/>
+<path d="M0 0.594 C -5.94 0.198 -10.89 3.168 -9.9 7.722 C -9.405 10.395000000000001 -6.138 11.088000000000001 -4.158 9.702 L -3.564 14.058 L -2.376 9.306 C -1.188 6.534000000000001 -0.297 3.3660000000000005 0 1.3860000000000001Z" fill="url(#dv-g)" stroke="#0a2a9e" stroke-width="0.5"/>
+<circle cx="-14.058" cy="-9.9" r="0.6930000000000001" fill="#fff"/>
+</g><g class="wing-1">
+<path d="M0 -1 C 2.475 -5.94 8.415000000000001 -12.870000000000001 15.345 -11.682 C 17.622 -11.088000000000001 16.830000000000002 -7.128 14.652000000000001 -4.752 C 11.385 -1.188 5.445 0.594 0 0.594Z" fill="url(#dv-g)" stroke="#0a2a9e" stroke-width="0.5"/>
+<path d="M0 0.594 C 5.94 0.198 10.89 3.168 9.9 7.722 C 9.405 10.395000000000001 6.138 11.088000000000001 4.158 9.702 L 3.564 14.058 L 2.376 9.306 C 1.188 6.534000000000001 0.297 3.3660000000000005 0 1.3860000000000001Z" fill="url(#dv-g)" stroke="#0a2a9e" stroke-width="0.5"/>
+<circle cx="14.058" cy="-9.9" r="0.6930000000000001" fill="#fff"/>
+</g><ellipse cx="0" cy="1.782" rx="0.594" ry="4.158" fill="#eafcff"/><circle cx="0" cy="-1.9800000000000002" r="0.792" fill="#eafcff"/></g></g></g>
 </svg>
