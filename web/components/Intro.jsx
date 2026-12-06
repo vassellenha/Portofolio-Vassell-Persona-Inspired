@@ -629,6 +629,14 @@ export default function Intro({ cue = null, theme = null }) {
     // 24 frame animasi karakter (rambut, tangan, jas bergerak) untuk adegan tenggelam & akhir
     let vid = null;
     let vidOk = false;
+    // cut-in mata karakter (gaya summon P3R): tampil di pita, lalu berubah jadi mata jam di kick ketiga
+    let cutin = null;
+    if (OPENING_MODE === "abyss") {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => (cutin = im);
+      im.src = "/opening/cutin-eyes.webp";
+    }
     if (OPENING_MODE === "abyss") {
       try {
         vid = document.createElement("video");
@@ -2434,7 +2442,7 @@ export default function Intro({ cue = null, theme = null }) {
     /* ===== Pita cut-in ala P3R: saat summon, mata karakter tampil di pita horizontal, muncul "!!", lalu
        pita itu pecah seketika jadi keping besar yang terbang ke kamera (ref: cut-in summon Persona di P3R). ===== */
     const BAND_TILT = -0.035;
-    const bandFull = () => Math.min(H * 0.62, Math.min(W * 0.8, H * 0.85) * 0.8);
+    const bandFull = () => Math.min(H * 0.62, Math.min(W * 0.8, H * 0.85) * 0.8, W * 0.52);
     // pita membuka bertahap di tiap kick, sejalan dengan kelopak mata
     function bandOpen(t) {
       const step = (a, from, to, d = 0.1) => from + (to - from) * easeOut(seg(t, a, a + d));
@@ -2449,7 +2457,7 @@ export default function Intro({ cue = null, theme = null }) {
       const o = bandOpen(t);
       // pita "memukul" maju di kick, menarik napas di jeda hening
       let punch = 0;
-      [[AB.crack2, 0.035], [AB.drop, 0.06], [AB.only, 0.03]].forEach(([h, a]) => (punch = Math.max(punch, a * (1 - easeOut(seg(t, h, h + 0.2))))));
+      [[AB.crack2, 0.035], [AB.drop, 0.06], [AB.only, 0.03]].forEach(([h, a]) => (punch = t >= h ? Math.max(punch, a * (1 - easeOut(seg(t, h, h + 0.2)))) : punch));
       const breath = 0.025 * easeOut(seg(t, AB.gap, AB.gap + 0.12)) * (1 - seg(t, AB.drop, AB.drop + 0.05));
       return {
         cx: W / 2,
@@ -2503,9 +2511,9 @@ export default function Intro({ cue = null, theme = null }) {
       // isi pita: biru dalam + gelembung cyan besar yang bergeser pelan
       const top = -b.h / 2 - b.bow;
       const bg = ctx.createLinearGradient(0, top, 0, -top);
-      bg.addColorStop(0, "#0a2c86");
-      bg.addColorStop(0.5, "#0f5bd0");
-      bg.addColorStop(1, "#071f66");
+      bg.addColorStop(0, "#0a3fb0");
+      bg.addColorStop(0.5, "#1690ea");
+      bg.addColorStop(1, "#0a3fb0");
       ctx.fillStyle = bg;
       ctx.fillRect(-b.hw, top, b.hw * 2, -top * 2);
       ctx.globalCompositeOperation = "lighter";
@@ -2523,22 +2531,38 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.fillStyle = g;
         ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
       }
-      // garis gerak horizontal tipis
-      ctx.fillStyle = "rgba(200,245,255,0.1)";
-      for (let i = 0; i < 14; i++) {
+      // berkas cahaya vertikal di air terang
+      for (let i = 0; i < 12; i++) {
         const span = b.hw * 2.2;
-        const x = ((((i * 0.417) - t * 0.9) % 1) + 1) % 1 * span - span / 2;
-        const y = (((i * 0.731) % 1) - 0.5) * full;
-        ctx.fillRect(x, y, full * (0.3 + ((i * 0.53) % 1) * 0.6), (1 + (i % 3)) * U);
+        const x = ((((i * 0.417) - t * 0.05) % 1) + 1) % 1 * span - span / 2;
+        const w = full * (0.03 + ((i * 0.53) % 1) * 0.09);
+        const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+        g.addColorStop(0, "rgba(200,250,255,0)");
+        g.addColorStop(0.5, `rgba(200,250,255,${0.1 + ((i * 0.37) % 1) * 0.14})`);
+        g.addColorStop(1, "rgba(200,250,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x - w, top, w * 2, -top * 2);
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
+      // cut-in mata karakter: geser pelan, lalu di kick ketiga "ditembus" (membesar & lenyap) jadi mata jam
+      const swap = cutin ? seg(t, AB.o3, AB.o3 + 0.12) : 1;
+      if (cutin && swap < 1) {
+        const iw = cutin.naturalWidth;
+        const ih = cutin.naturalHeight;
+        const sc = Math.max((W * 1.06) / iw, (full * 1.1) / ih) * (1 + 0.05 * seg(t, AB.eyeIn, AB.o3) + 0.4 * easeIn(swap));
+        ctx.globalAlpha = fade * (1 - swap);
+        ctx.drawImage(cutin, -(iw * sc) / 2 + lerp(W * 0.012, -W * 0.012, seg(t, AB.eyeIn, AB.o3)), -(ih * sc) / 2, iw * sc, ih * sc);
+        ctx.globalAlpha = 1;
+      }
       bandUnXf(b);
       // mata jam di dalam pita
-      ctx.save();
-      ctx.globalAlpha = fade;
-      eye(t, eo);
-      ctx.restore();
+      if (swap > 0) {
+        ctx.save();
+        ctx.globalAlpha = fade * (cutin ? easeOut(seg(t, AB.o3, AB.o3 + 0.08)) : 1);
+        eye(t, eo);
+        ctx.restore();
+      }
       bandXf(b);
       // bayangan tipis di tepi atas/bawah pita (kedalaman)
       const sh = ctx.createLinearGradient(0, top, 0, -top);
@@ -2552,7 +2576,7 @@ export default function Intro({ cue = null, theme = null }) {
       const charge = 0.6 * easeIn(seg(t, AB.only, AB.impact));
       let pop = 0;
       if (!clean) {
-        [AB.drop, AB.only, AB.only + 0.05].forEach((h, i) => (pop = Math.max(pop, [0.5, 0.35, 0.3][i] * (1 - seg(t, h, h + 0.14)))));
+        [AB.drop, AB.only, AB.only + 0.05, AB.o3].forEach((h, i) => (pop = t >= h ? Math.max(pop, [0.5, 0.35, 0.3, cutin ? 0.6 : 0][i] * (1 - seg(t, h, h + 0.14))) : pop));
       }
       if (charge + pop > 0.005) {
         ctx.globalCompositeOperation = "lighter";
