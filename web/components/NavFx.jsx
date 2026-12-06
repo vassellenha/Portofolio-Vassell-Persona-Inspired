@@ -2,6 +2,8 @@
 // Transisi antarhalaman (tanpa reload, jadi musik tetap jalan):
 //  - a[data-nav="tide"]   : (proyek) riak air dari titik klik, gelembung naik, lalu pita biru diagonal ala layar
 //                           pergantian hari P3R menyapu layar membawa nama proyek; laut malam menutup, lalu pindah halaman.
+//  - a[data-nav="instant"]: pindah langsung tanpa layar loading (daftar proyek di halaman detail). Tujuannya
+//                           di-prefetch begitu halaman tampil, jadi pergantiannya terasa seketika.
 //  - a[data-nav="wipe"]   : transisi iris ala menu P3R (layar baru terbuka dari lingkaran di titik klik),
 //                           langsung ke anchor tujuan tanpa gulir. Lihat irisTransition di lib/sections.js.
 // Setelah halaman baru siap, penutup disapu keluar. Elemen dibuat langsung di DOM (bukan state React).
@@ -83,6 +85,15 @@ export default function NavFx() {
 
   useEffect(() => {
     if (st.current.pending) reveal();
+    // muat duluan halaman tujuan tautan "instant" supaya pindahnya tanpa jeda
+    const t = setTimeout(() => {
+      document.querySelectorAll('a[data-nav="instant"]').forEach((a) => {
+        try {
+          router.prefetch(new URL(a.href, location.href).pathname);
+        } catch {}
+      });
+    }, 400);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -109,6 +120,10 @@ export default function NavFx() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       e.preventDefault();
+      if (a.dataset.nav === "instant") {
+        router.push(url.pathname + url.search + url.hash, { scroll: false });
+        return;
+      }
       if (a.dataset.nav !== "tide") {
         const r = a.getBoundingClientRect();
         irisTransition(() => navTo(router, a.href), { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 });

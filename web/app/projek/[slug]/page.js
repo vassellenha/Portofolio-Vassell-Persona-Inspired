@@ -388,7 +388,7 @@ export default async function ProjekDetail({ params }) {
 
         {/* daftar Lv = semua proyek */}
         <nav className="bc-lv" aria-label={DICT.id["nav.projects"]}>
-          <a href={`/projek/${slugify(heists[prev], prev)}`} data-nav="tide" data-title={heists[prev].codename} data-key="prev" className="bc-step is-up" {...ax("Proyek sebelumnya", "Previous project")}>
+          <a href={`/projek/${slugify(heists[prev], prev)}`} data-nav="instant" data-key="prev" className="bc-step is-up" {...ax("Proyek sebelumnya", "Previous project")}>
             <Chev up />
           </a>
           <ol>
@@ -398,7 +398,7 @@ export default async function ProjekDetail({ params }) {
               const nn = two(i + 1);
               return (
                 <li key={x.code ?? i}>
-                  <a href={`/projek/${slugify(x, i)}`} data-nav={cur ? undefined : "tide"} data-title={x.codename} aria-current={cur ? "page" : undefined} className={`bc-row ${cur ? "is-cur" : ""}`} {...ax(x.codename, x.en?.codename ?? x.codename)}>
+                  <a href={`/projek/${slugify(x, i)}`} data-nav="instant" aria-current={cur ? "page" : undefined} className={`bc-row ${cur ? "is-cur" : ""}`} {...ax(x.codename, x.en?.codename ?? x.codename)}>
                     <span className="bc-row-n">{nn}</span>
                     <span className="bc-row-t">{x.short ?? splitName(x.codename)[0]}</span>
                     <span className={`bc-row-st ${s.done ? "is-done" : ""}`} aria-hidden="true" />
@@ -408,7 +408,7 @@ export default async function ProjekDetail({ params }) {
               );
             })}
           </ol>
-          <a href={`/projek/${slugify(heists[next], next)}`} data-nav="tide" data-title={heists[next].codename} data-key="next" className="bc-step" {...ax("Proyek berikutnya", "Next project")}>
+          <a href={`/projek/${slugify(heists[next], next)}`} data-nav="instant" data-key="next" className="bc-step" {...ax("Proyek berikutnya", "Next project")}>
             <Chev />
           </a>
         </nav>

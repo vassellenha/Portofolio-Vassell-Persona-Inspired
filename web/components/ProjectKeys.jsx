@@ -3,16 +3,21 @@
 // Memicu klik pada tautan yang sudah ada (data-key), jadi transisi riak air NavFx tetap jalan.
 // Juga memusatkan baris Lv aktif di daftar proyek yang digulir ke samping (HP).
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 const go = (key) => document.querySelector(`a[data-key="${key}"]`)?.click();
 const busy = () => document.querySelector(".menu-ov") || document.documentElement.classList.contains("intro");
 
 export default function ProjectKeys() {
+  const pathname = usePathname();
+  // daftar proyek versi HP digulir ke samping: pusatkan proyek yang sedang dibuka (tanpa menggulir halaman).
+  // Diulang tiap ganti proyek karena pindah dari daftar tidak memuat ulang halaman.
   useEffect(() => {
-    // daftar Lv versi HP digulir ke samping: pusatkan proyek yang sedang dibuka (tanpa menggulir halaman)
     const cur = document.querySelector(".bc-row.is-cur");
     const list = cur?.closest("ol");
-    if (cur && list && list.scrollWidth > list.clientWidth) list.scrollLeft += cur.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - cur.offsetWidth) / 2;
+    if (cur && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: list.scrollLeft + cur.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - cur.offsetWidth) / 2, behavior: "smooth" });
+  }, [pathname]);
+  useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       if (e.target?.closest?.("input,textarea,select,[contenteditable=true]") || busy()) return;
