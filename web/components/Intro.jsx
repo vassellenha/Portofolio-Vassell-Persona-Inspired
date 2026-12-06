@@ -71,8 +71,8 @@ const T = {
 // Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:58.75). Video diputar konstan AB.rate;
 // bagian air terang yang diam di video sudah dipotong (public/opening/abyss.mp4, 9.17 s) supaya tidak kelamaan. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
-// "Only" (2:09.30) = kaca hampir pecah, cahaya bocor dari retakan; impact frames 2:09.65; "time will tell" (2:09.95)
-// = kaca meledak + nama menghantam masuk, lalu ditahan sepanjang
+// "Only" (2:09.30) = "!!" menghantam pita cut-in mata; impact frames 2:09.65; "time will tell" (2:09.95)
+// = pita pecah seketika jadi keping besar ke arah kamera + nama menghantam masuk, lalu ditahan sepanjang
 // "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
 // Opening yang dibuka dari menu (Opening di menu pembuka / menu M) mulai sesaat sebelum nyebur:
 // layar putih dipersingkat, cipratan air tetap tampil, lalu tenggelam seperti biasa.
@@ -2206,12 +2206,12 @@ export default function Intro({ cue = null, theme = null }) {
       const amp = Math.pow(1 - q, 2) * U * 34;
       return [Math.sin(t * 173) * amp, Math.cos(t * 151) * amp, 1 + 0.14 * Math.pow(1 - easeOut(seg(t, IMPACT(), IMPACT() + 0.4)), 1)];
     }
-    function impactFx(t) {
+    function impactFx(t, soft = false) {
       const t0 = IMPACT();
       const q = seg(t, t0, t0 + 0.6);
       if (q <= 0 || q >= 1) return;
       const D2 = Math.hypot(W, H);
-      [0, 0.08, 0.18].forEach((d, i) => {
+      (soft ? [] : [0, 0.08, 0.18]).forEach((d, i) => {
         const k = seg(t, t0 + d, t0 + d + 0.6);
         if (k <= 0 || k >= 1) return;
         ctx.beginPath();
@@ -2236,7 +2236,10 @@ export default function Intro({ cue = null, theme = null }) {
         }
         ctx.restore();
       }
-      ctx.fillStyle = `rgba(255,255,255,${t < t0 + 0.05 ? 1 : 0.95 * Math.pow(1 - seg(t, t0 + 0.05, t0 + 0.3), 2)})`;
+      // soft (opening abyss): kilat singkat saja supaya kaca yang pecah langsung terlihat
+      ctx.fillStyle = soft
+        ? `rgba(235,250,255,${0.55 * Math.pow(1 - seg(t, t0, t0 + 0.12), 2)})`
+        : `rgba(255,255,255,${t < t0 + 0.05 ? 1 : 0.95 * Math.pow(1 - seg(t, t0 + 0.05, t0 + 0.3), 2)})`;
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -2427,7 +2430,208 @@ export default function Intro({ cue = null, theme = null }) {
       return { op, z, pupil, spin, glow };
     }
 
-    function abyssScene(t) {
+
+    /* ===== Pita cut-in ala P3R: saat summon, mata karakter tampil di pita horizontal, muncul "!!", lalu
+       pita itu pecah seketika jadi keping besar yang terbang ke kamera (ref: cut-in summon Persona di P3R). ===== */
+    const BAND_TILT = -0.035;
+    const bandFull = () => Math.min(H * 0.62, Math.min(W * 0.8, H * 0.85) * 0.8);
+    // pita membuka bertahap di tiap kick, sejalan dengan kelopak mata
+    function bandOpen(t) {
+      const step = (a, from, to, d = 0.1) => from + (to - from) * easeOut(seg(t, a, a + d));
+      let o = 0.035 * easeOut(seg(t, AB.eyeIn, AB.eyeIn + 0.3));
+      if (t >= AB.o1) o = step(AB.o1, 0.035, 0.5);
+      if (t >= AB.o2) o = step(AB.o2, 0.5, 0.82);
+      if (t >= AB.o3) o = step(AB.o3, 0.82, 1);
+      return o;
+    }
+    function bandGeom(t) {
+      const full = bandFull();
+      const o = bandOpen(t);
+      // pita "memukul" maju di kick, menarik napas di jeda hening
+      let punch = 0;
+      [[AB.crack2, 0.035], [AB.drop, 0.06], [AB.only, 0.03]].forEach(([h, a]) => (punch = Math.max(punch, a * (1 - easeOut(seg(t, h, h + 0.2))))));
+      const breath = 0.025 * easeOut(seg(t, AB.gap, AB.gap + 0.12)) * (1 - seg(t, AB.drop, AB.drop + 0.05));
+      return {
+        cx: W / 2,
+        cy: H / 2,
+        hw: Math.hypot(W, H) * 0.62 * easeOut(seg(t, AB.eyeIn, AB.eyeIn + 0.35)),
+        h: Math.max(2 * U, full * o),
+        bow: full * o * 0.22,
+        rot: BAND_TILT,
+        s: 1 + punch - breath,
+      };
+    }
+    function bandXf(b) {
+      ctx.translate(b.cx, b.cy);
+      ctx.rotate(b.rot);
+      ctx.scale(b.s, b.s);
+    }
+    function bandUnXf(b) {
+      ctx.scale(1 / b.s, 1 / b.s);
+      ctx.rotate(-b.rot);
+      ctx.translate(-b.cx, -b.cy);
+    }
+    // pita sedikit melebar di kedua ujung (kesan lengkung kamera seperti cut-in P3R)
+    function bandPath(b) {
+      const { hw, h, bow } = b;
+      ctx.beginPath();
+      ctx.moveTo(-hw, -h / 2 - bow);
+      ctx.quadraticCurveTo(0, -h / 2 + bow, hw, -h / 2 - bow);
+      ctx.lineTo(hw, h / 2 + bow);
+      ctx.quadraticCurveTo(0, h / 2 - bow, -hw, h / 2 + bow);
+      ctx.closePath();
+    }
+    function inBand(b, x, y) {
+      const dx = x - b.cx;
+      const dy = y - b.cy;
+      const c = Math.cos(-b.rot);
+      const sn = Math.sin(-b.rot);
+      const lx = (dx * c - dy * sn) / b.s;
+      const ly = (dx * sn + dy * c) / b.s;
+      return Math.abs(lx) <= b.hw && Math.abs(ly) <= b.h / 2 + b.bow * (lx / b.hw) ** 2;
+    }
+    function bandScene(t, eo, clean) {
+      const b = bandGeom(t);
+      if (b.hw < 1) return;
+      const fade = easeOut(seg(t, AB.eyeIn, AB.eyeIn + 0.4));
+      ctx.save();
+      bandXf(b);
+      bandPath(b);
+      ctx.save();
+      ctx.clip();
+      ctx.globalAlpha = fade;
+      // isi pita: biru dalam + gelembung cyan besar yang bergeser pelan
+      const top = -b.h / 2 - b.bow;
+      const bg = ctx.createLinearGradient(0, top, 0, -top);
+      bg.addColorStop(0, "#0a2c86");
+      bg.addColorStop(0.5, "#0f5bd0");
+      bg.addColorStop(1, "#071f66");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-b.hw, top, b.hw * 2, -top * 2);
+      ctx.globalCompositeOperation = "lighter";
+      const full = bandFull();
+      for (let i = 0; i < 9; i++) {
+        const span = b.hw * 2.4;
+        const x = ((((i * 0.293 + 0.07) - t * 0.03) % 1) + 1) % 1 * span - span / 2;
+        const y = (((i * 0.618) % 1) - 0.5) * full * 0.8;
+        const rr = full * (0.18 + ((i * 0.37) % 1) * 0.32);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+        g.addColorStop(0, "rgba(120,235,255,0)");
+        g.addColorStop(0.7, "rgba(120,235,255,0.07)");
+        g.addColorStop(0.93, "rgba(180,248,255,0.3)");
+        g.addColorStop(1, "rgba(180,248,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+      }
+      // garis gerak horizontal tipis
+      ctx.fillStyle = "rgba(200,245,255,0.1)";
+      for (let i = 0; i < 14; i++) {
+        const span = b.hw * 2.2;
+        const x = ((((i * 0.417) - t * 0.9) % 1) + 1) % 1 * span - span / 2;
+        const y = (((i * 0.731) % 1) - 0.5) * full;
+        ctx.fillRect(x, y, full * (0.3 + ((i * 0.53) % 1) * 0.6), (1 + (i % 3)) * U);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      bandUnXf(b);
+      // mata jam di dalam pita
+      ctx.save();
+      ctx.globalAlpha = fade;
+      eye(t, eo);
+      ctx.restore();
+      bandXf(b);
+      // bayangan tipis di tepi atas/bawah pita (kedalaman)
+      const sh = ctx.createLinearGradient(0, top, 0, -top);
+      sh.addColorStop(0, "rgba(2,8,34,0.55)");
+      sh.addColorStop(0.16, "rgba(2,8,34,0)");
+      sh.addColorStop(0.84, "rgba(2,8,34,0)");
+      sh.addColorStop(1, "rgba(2,8,34,0.55)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(-b.hw, top, b.hw * 2, -top * 2);
+      // muatan cahaya: dari "Only" sampai dentuman, tengah pita makin putih
+      const charge = 0.6 * easeIn(seg(t, AB.only, AB.impact));
+      let pop = 0;
+      if (!clean) {
+        [AB.drop, AB.only, AB.only + 0.05].forEach((h, i) => (pop = Math.max(pop, [0.5, 0.35, 0.3][i] * (1 - seg(t, h, h + 0.14)))));
+      }
+      if (charge + pop > 0.005) {
+        ctx.globalCompositeOperation = "lighter";
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.hw * 0.7);
+        g.addColorStop(0, `rgba(230,252,255,${Math.min(1, charge + pop)})`);
+        g.addColorStop(1, `rgba(94,231,255,${pop * 0.5})`);
+        ctx.fillStyle = g;
+        ctx.fillRect(-b.hw, top, b.hw * 2, -top * 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.restore();
+      // tepi pita: garis putih tegas + pendar cyan
+      const edge = (y0, dir) => {
+        ctx.beginPath();
+        ctx.moveTo(-b.hw, y0 - dir * b.bow);
+        ctx.quadraticCurveTo(0, y0 + dir * b.bow, b.hw, y0 - dir * b.bow);
+      };
+      ctx.globalAlpha = fade;
+      [[-b.h / 2, 1], [b.h / 2, -1]].forEach(([y0, dir]) => {
+        edge(y0, dir);
+        ctx.strokeStyle = "rgba(94,231,255,0.35)";
+        ctx.lineWidth = 7 * U;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(240,253,255,0.95)";
+        ctx.lineWidth = 2.2 * U;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    // "!!" khas cut-in P3R: dua jajar genjang tinggi (plus titiknya) menghantam masuk tepat di "Only"
+    function slashMarks(t) {
+      if (t < AB.only) return;
+      const b = bandGeom(t);
+      const full = bandFull();
+      ctx.save();
+      bandXf(b);
+      const x0 = Math.min(W * 0.26, full * 0.95);
+      [0, 1].forEach((i) => {
+        const a = AB.only + i * 0.05;
+        const q = easeOut(seg(t, a, a + 0.09));
+        if (q <= 0) return;
+        const hh = full * (i ? 0.74 : 0.9);
+        const ww = full * 0.1;
+        const sk = full * 0.2;
+        const sc = lerp(1.9, 1, q);
+        ctx.save();
+        ctx.translate(x0 + i * full * 0.17, -full * 0.04 + i * full * 0.07);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = q;
+        const para = (y0, y1) => {
+          const k0 = (y0 / hh) * sk;
+          const k1 = (y1 / hh) * sk;
+          ctx.moveTo(-ww / 2 - k0, y0);
+          ctx.lineTo(ww / 2 - k0, y0);
+          ctx.lineTo(ww / 2 - k1, y1);
+          ctx.lineTo(-ww / 2 - k1, y1);
+          ctx.closePath();
+        };
+        ctx.beginPath();
+        para(-hh / 2, hh * 0.28);
+        para(hh * 0.36, hh / 2);
+        const g = ctx.createLinearGradient(0, -hh / 2, 0, hh / 2);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(1, "#e3f0fa");
+        ctx.fillStyle = g;
+        ctx.lineJoin = "miter";
+        ctx.strokeStyle = "#071a52";
+        ctx.lineWidth = 4.5 * U;
+        ctx.stroke();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 1.2 * U;
+        ctx.stroke();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function abyssScene(t, clean = false) {
       if (!syncVid(t)) return sinking(t); // video belum siap: pakai adegan kanvas
       const cam = camAbyss(t);
       fillAll("#000208");
@@ -2500,45 +2704,14 @@ export default function Intro({ cue = null, theme = null }) {
         g.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
-        ctx.save();
-        ctx.globalAlpha = easeOut(seg(t, AB.eyeIn, AB.eyeIn + 0.4));
-        eye(t, eo);
-        ctx.restore();
+        bandScene(t, eo, clean);
       }
       const [bx, by] = flyPos(t);
       butterfly(bx, by, M() * 0.026, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
       blueFire(t, 0.55 * easeOut(seg(t, AB.o3, AB.gap)) + 0.6 * easeIn(seg(t, AB.gap, AB.impact)));
-      // retak kaca: kecil di kick ketiga, melebar, lalu menjalar penuh di jeda menjelang dentuman
-      const cp =
-        t < AB.o3 ? 0
-        : t < AB.crack2 ? 0.12 * easeOut(seg(t, AB.o3, AB.o3 + 0.08))
-        : t < AB.gap ? lerp(0.12, 0.32, easeOut(seg(t, AB.crack2, AB.crack2 + 0.08)))
-        : t < AB.drop ? lerp(0.32, 0.45, easeIn(seg(t, AB.gap, AB.drop)))
-        : t < AB.only ? lerp(0.45, 0.8, easeOut(seg(t, AB.drop, AB.drop + 0.1)))
-        : lerp(0.8, 1, easeOut(seg(t, AB.only, AB.only + 0.15)));
-      cracks(cp);
-      // hampir pecah: cahaya cyan bocor dari retakan, makin terang dari drop sampai "Only" lalu sampai impact
-      const leak = t < AB.drop ? 0 : 0.35 * seg(t, AB.drop, AB.only) + 0.65 * easeIn(seg(t, AB.only, AB.impact));
-      if (leak > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.lineCap = "round";
-        G.segs.forEach((sg) => {
-          ctx.beginPath();
-          ctx.moveTo(sg.a[0], sg.a[1]);
-          ctx.lineTo(sg.b[0], sg.b[1]);
-          ctx.strokeStyle = `rgba(94,231,255,${0.45 * leak})`;
-          ctx.lineWidth = (sg.w * 3 + 5) * U * leak;
-          ctx.stroke();
-        });
-        const bl = ctx.createRadialGradient(G.C[0], G.C[1], 0, G.C[0], G.C[1], M() * (0.2 + 0.5 * leak));
-        bl.addColorStop(0, `rgba(230,252,255,${0.85 * leak})`);
-        bl.addColorStop(1, "rgba(94,231,255,0)");
-        ctx.fillStyle = bl;
-        ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-      }
-      // kilat retak di kick drop
+      slashMarks(t);
+      if (clean) return;
+      // kilat di kick drop
       const dq = seg(t, AB.drop, AB.drop + 0.16);
       if (dq > 0 && dq < 1) {
         ctx.fillStyle = `rgba(210,245,255,${0.55 * (1 - dq)})`;
@@ -2566,63 +2739,156 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     let aSnap = null;
-    // Kaca meledak ke arah kamera: tiap keping membawa potongan gambar mata, berputar 3D (memipih saat
-    // menyamping), berkilau saat memantulkan cahaya, ditambah serpih kecil yang berkilat.
-    function abyssShards(t) {
+    let SH = null; // keping pita: dibuat sekali saat potret pita diambil
+    // Pola pecah: kipas dari pusat mata, cincin makin jauh makin besar -> keping kecil di tengah, keping
+    // raksasa di tepi. Hanya keping yang mengenai pita yang dipakai (yang di luar pita memang bukan kaca).
+    function buildShards(b) {
+      const r = rng(311);
+      const C = [b.cx, b.cy];
+      const D = Math.hypot(W, H) / 2;
+      const n = 10;
+      const radii = [0.085, 0.21, 0.42, 1.3];
+      const base = r() * TAU;
+      const ang = Array.from({ length: n }, (_, i) => base + ((i + (r() - 0.5) * 0.55) / n) * TAU);
+      const P = radii.map((rr) => ang.map((a) => {
+        const jit = ((r() - 0.5) * 0.35 * TAU) / n;
+        const d = rr * D * (1 + (r() - 0.5) * 0.25);
+        return [C[0] + Math.cos(a + jit) * d, C[1] + Math.sin(a + jit) * d];
+      }));
+      const polys = [];
+      for (let i = 0; i < n; i++) {
+        const i2 = (i + 1) % n;
+        polys.push([C, P[0][i], P[0][i2]]);
+        for (let j = 0; j < radii.length - 1; j++) {
+          const a = P[j][i], bq = P[j][i2], c = P[j + 1][i2], d = P[j + 1][i];
+          if (j >= 1 && r() < 0.55) {
+            if (r() < 0.5) polys.push([a, bq, c], [a, c, d]);
+            else polys.push([a, bq, d], [bq, c, d]);
+          } else polys.push([a, bq, c, d]);
+        }
+      }
+      const cells = [];
+      polys.forEach((poly) => {
+        const m = poly.length;
+        const cx = poly.reduce((v, p) => v + p[0], 0) / m;
+        const cy = poly.reduce((v, p) => v + p[1], 0) / m;
+        const probes = [[cx, cy], ...poly];
+        poly.forEach((p, k) => {
+          const q = poly[(k + 1) % m];
+          probes.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]);
+        });
+        if (!probes.some(([x, y]) => inBand(b, x, y))) return;
+        const xs = poly.map((p) => p[0]);
+        const ys = poly.map((p) => p[1]);
+        const bx = clamp(Math.min(...xs), 0, W);
+        const by = clamp(Math.min(...ys), 0, H);
+        const bw = clamp(Math.max(...xs), 0, W) - bx;
+        const bh = clamp(Math.max(...ys), 0, H) - by;
+        if (bw < 1 || bh < 1) return;
+        const dist = Math.hypot(cx - C[0], cy - C[1]);
+        cells.push({
+          poly, cx, cy, bx, by, bw, bh,
+          q: clamp(dist / D, 0, 1.2),
+          dir: dist < 4 ? r() * TAU : Math.atan2(cy - C[1], cx - C[0]) + (r() - 0.5) * 0.35,
+          R: Math.max(...poly.map((p) => Math.hypot(p[0] - cx, p[1] - cy))),
+          spin: (r() - 0.5) * 2,
+          ax: r() * Math.PI,
+          w: 1.0 + r() * 3.0,
+          ph0: (r() - 0.5) * 0.7,
+          lp: r() * TAU,
+          kick: r(),
+          away: dist < D * 0.2 && r() < 0.45,
+        });
+      });
+      return { cells, band: b, k: aSnap ? aSnap.width / W : dpr };
+    }
+    // Pita pecah seketika: keping besar terbang ke kamera dan keluar layar, berputar 3D (sisi depan membawa
+    // gambar pita, sisi belakang biru tua), berkilat putih saat menghadap cahaya. Tanpa garis tepi tebal.
+    function bandShards(t) {
+      if (!SH || !aSnap) return;
       const t0 = IMPACT();
-      const k = seg(t, t0, t0 + 0.95);
-      if (k >= 1 || !aSnap) return;
-      const e = 1 - Math.pow(1 - k, 3);
-      const C = G.C;
-      G.cells.forEach((c) => {
-        const dx = c.cx - C[0];
-        const dy = c.cy - C[1];
-        const near = 1 - clamp(c.r / G.far);
-        const flip = Math.cos(c.tilt + e * (3 + 6 * Math.abs(c.spin)));
-        const zoom = 1 + e * (0.25 + near * 1.6 * c.tone);
+      const D = Math.hypot(W, H) / 2;
+      const sb = SH.band;
+      const K = SH.k;
+      let alive = false;
+      SH.cells.forEach((c) => {
+        const st = t0 + c.q * 0.035; // retakan menjalar dari tengah dalam sekejap
+        const k = seg(t, st, st + 0.8);
+        if (k >= 1) return;
+        alive = true;
+        const e = 1 - Math.pow(1 - k, 3.2);
+        const out = D * e * (0.22 + 1.1 * c.q + 0.25 * c.kick);
+        const px = c.cx + Math.cos(c.dir) * out;
+        const py = c.cy + Math.sin(c.dir) * out + e * e * H * 0.06 * c.kick;
+        const z = c.away ? 1 - 0.55 * e : 1 + e * c.q * (1.4 + 2.6 * c.kick);
+        const ph = c.ph0 + e * c.w;
+        const fl = Math.cos(ph);
+        const rad = c.R * z * 1.1;
+        if (px + rad < 0 || px - rad > W || py + rad < 0 || py - rad > H) return;
         ctx.save();
-        ctx.globalAlpha = 1 - seg(k, 0.55, 1);
-        ctx.translate(c.cx + dx * e * (2.4 + near * 2), c.cy + dy * e * (2.4 + near * 2) + e * e * H * 0.3 * c.tone);
-        ctx.rotate(c.spin * e * 3.2);
-        ctx.scale(zoom * (0.25 + 0.75 * Math.abs(flip)), zoom);
+        ctx.globalAlpha = 1 - seg(k, 0.6, 1);
+        ctx.translate(px, py);
+        ctx.rotate(c.spin * e * 1.8);
+        ctx.rotate(c.ax);
+        ctx.scale(Math.max(0.06, Math.abs(fl)) * z, z);
+        ctx.rotate(-c.ax);
         ctx.translate(-c.cx, -c.cy);
         path(c.poly);
-        ctx.save();
         ctx.clip();
-        ctx.drawImage(aSnap, 0, 0, W, H);
-        // kilau saat keping menghadap cahaya
-        const sh = Math.pow(1 - Math.abs(flip), 3) * 0.9 + 0.12 * c.sheen;
-        ctx.fillStyle = `rgba(225,250,255,${sh})`;
-        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        bandXf(sb);
+        bandPath(sb);
         ctx.restore();
+        ctx.clip();
+        if (fl > 0) {
+          ctx.drawImage(aSnap, c.bx * K, c.by * K, c.bw * K, c.bh * K, c.bx, c.by, c.bw, c.bh);
+          const lit = Math.pow(Math.max(0, Math.sin(ph + c.lp)), 6);
+          const side = Math.pow(1 - fl, 2);
+          const wa = Math.min(1, 0.95 * lit + 0.75 * side);
+          if (wa > 0.01) {
+            ctx.fillStyle = `rgba(236,250,255,${wa})`;
+            ctx.fillRect(c.bx, c.by, c.bw, c.bh);
+          }
+        } else {
+          const g = ctx.createLinearGradient(c.bx, c.by, c.bx + c.bw, c.by + c.bh);
+          g.addColorStop(0, "#1c4fb6");
+          g.addColorStop(1, "#06185a");
+          ctx.fillStyle = g;
+          ctx.fillRect(c.bx, c.by, c.bw, c.bh);
+          const side = Math.pow(1 + fl, 2) * 0.8;
+          if (side > 0.01) {
+            ctx.fillStyle = `rgba(200,240,255,${side})`;
+            ctx.fillRect(c.bx, c.by, c.bw, c.bh);
+          }
+        }
+        // tepi kaca tipis, makin terang saat keping miring
         path(c.poly);
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "rgba(94,231,255,0.55)";
-        ctx.lineWidth = 6 * U;
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(240,253,255,0.98)";
-        ctx.lineWidth = 1.8 * U;
+        ctx.strokeStyle = `rgba(240,253,255,${0.2 + 0.6 * (1 - Math.abs(fl))})`;
+        ctx.lineWidth = (2.4 * U) / z;
         ctx.stroke();
         ctx.restore();
       });
-      // serpih kecil berkilat
+      // serpih kecil berkilat dari pita
+      const k = seg(t, t0, t0 + 0.95);
+      if (k >= 1 || !alive) return;
+      const e = 1 - Math.pow(1 - k, 3);
       const r = rng(77);
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < 140; i++) {
+      for (let i = 0; i < 110; i++) {
         const an = r() * TAU;
-        const sp = (0.2 + r() * 1.1) * G.D * 0.7;
-        const x = C[0] + Math.cos(an) * sp * e;
-        const y = C[1] + Math.sin(an) * sp * e + e * e * H * 0.25 * r();
-        const sz = (2 + r() * 7) * U * (1 + e);
+        const sp = (0.15 + r() * 1.1) * D * 0.8;
+        const x = sb.cx + Math.cos(an) * sp * e;
+        const y = sb.cy + Math.sin(an) * sp * e * 0.55 + e * e * H * 0.2 * r();
+        const sz = (2 + r() * 6) * U * (1 + e);
         const tw = 0.5 + 0.5 * Math.sin(t * 40 + i);
         ctx.globalAlpha = (1 - k) * (0.4 + 0.6 * tw);
         ctx.fillStyle = i % 3 ? "#bff3ff" : "#ffffff";
         ctx.beginPath();
         const a0 = r() * TAU + t * 8 * (r() - 0.5);
-        ctx.moveTo(x + Math.cos(a0) * sz, y + Math.sin(a0) * sz);
-        ctx.lineTo(x + Math.cos(a0 + 2.3) * sz * 0.6, y + Math.sin(a0 + 2.3) * sz * 0.6);
-        ctx.lineTo(x + Math.cos(a0 + 4) * sz * 0.4, y + Math.sin(a0 + 4) * sz * 0.4);
+        ctx.moveTo(x + Math.cos(a0) * sz * 1.6, y + Math.sin(a0) * sz * 1.6);
+        ctx.lineTo(x + Math.cos(a0 + 2.6) * sz * 0.5, y + Math.sin(a0 + 2.6) * sz * 0.5);
+        ctx.lineTo(x + Math.cos(a0 + 3.7) * sz * 0.4, y + Math.sin(a0 + 3.7) * sz * 0.4);
         ctx.fill();
       }
       ctx.restore();
@@ -2707,6 +2973,24 @@ export default function Intro({ cue = null, theme = null }) {
     }
     // retak kaca sebagai tinta tebal (dipakai di impact frames)
     function inkCracks(col, mul) {
+      if (SH) {
+        // garis pecah = tepi keping pita yang sebentar lagi lepas
+        ctx.save();
+        ctx.save();
+        bandXf(SH.band);
+        bandPath(SH.band);
+        ctx.restore();
+        ctx.clip();
+        ctx.strokeStyle = col;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 1.5 * mul * U;
+        SH.cells.forEach((c) => {
+          path(c.poly);
+          ctx.stroke();
+        });
+        ctx.restore();
+        return;
+      }
       ctx.save();
       ctx.strokeStyle = col;
       ctx.lineCap = "round";
@@ -2819,13 +3103,15 @@ export default function Intro({ cue = null, theme = null }) {
         // keping kaca putih meledak di atas hitam
         fillAll("#02040e");
         ctx.save();
-        G.cells.forEach((c) => {
-          const dx = c.cx - G.C[0];
-          const dy = c.cy - G.C[1];
+        const cellsIF = SH ? SH.cells : G.cells;
+        const cIF = SH ? [SH.band.cx, SH.band.cy] : G.C;
+        cellsIF.forEach((c) => {
+          const dx = c.cx - cIF[0];
+          const dy = c.cy - cIF[1];
           ctx.save();
-          ctx.translate(dx * 0.18, dy * 0.18);
+          ctx.translate(dx * 0.1, dy * 0.1);
           path(c.poly);
-          ctx.fillStyle = c.sheen > 0.5 ? "#ffffff" : "#5ee7ff";
+          ctx.fillStyle = (SH ? Math.sin(c.lp) > 0.2 : c.sheen > 0.5) ? "#ffffff" : "#5ee7ff";
           ctx.fill();
           ctx.strokeStyle = "#02040e";
           ctx.lineWidth = 5 * U;
@@ -2918,8 +3204,8 @@ export default function Intro({ cue = null, theme = null }) {
         ctx.restore();
       }
       ctx.restore();
-      abyssShards(te);
-      impactFx(te);
+      impactFx(te, true);
+      bandShards(te);
     }
 
     function draw(t) {
@@ -2938,13 +3224,15 @@ export default function Intro({ cue = null, theme = null }) {
           return abyssScene(t);
         }
         if (!aSnap) {
-          // potret mata retak sebelum cahaya memutihkan layar: dipakai keping kaca & impact frames
-          abyssScene(AB.only - 0.06);
+          // potret pita (sesudah "!!" mendarat, tanpa vinyet/kilat): dipakai keping kaca & impact frames
+          const SNAP_T = AB.only + 0.18;
+          abyssScene(SNAP_T, true);
           aSnap = document.createElement("canvas");
           aSnap.width = canvas.width;
           aSnap.height = canvas.height;
           aSnap.getContext("2d").drawImage(canvas, 0, 0);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          SH = buildShards(bandGeom(SNAP_T));
         }
         return abyssFinale(t);
       }
