@@ -356,7 +356,8 @@ export default function DarkHour() {
   const x = useX();
   const router = useRouter();
   const path = usePathname();
-  const on = !!t && isDarkHour(t);
+  const admin = !!path && path.startsWith("/admin"); // panel admin tidak ikut Dark Hour
+  const on = !!t && isDarkHour(t) && !admin;
   const [show, setShow] = useState(false); // Home Dark Hour aktif
   const [trans, setTrans] = useState(null); // "in" | "out" | null
   const [toast, setToast] = useState(0);

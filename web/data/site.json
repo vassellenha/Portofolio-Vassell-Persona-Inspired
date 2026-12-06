@@ -1,0 +1,25 @@
+{
+  "features": {
+    "opening": true,
+    "darkHour": true,
+    "jukebox": true
+  },
+  "recruiterMode": false,
+  "openToWork": true,
+  "defaults": {
+    "music": "off",
+    "sfx": "on",
+    "lang": "id",
+    "theme": "system"
+  },
+  "announcement": {
+    "on": false,
+    "text": "",
+    "en": "",
+    "link": ""
+  },
+  "seo": {
+    "title": "Vassell Enha Atthayya — Full Stack Developer",
+    "description": "Portofolio Vassell Enha Atthayya, Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3."
+  }
+}

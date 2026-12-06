@@ -2,6 +2,7 @@
 // Kartu nama yang digantung dengan lanyard di Home. Geraknya bandul teredam: tarik kartu ke kiri/kanan
 // lalu lepas, ia berayun halus sampai diam. Klik/Enter membalik kartu ke sisi belakang ("Hire Me", font Expose).
 // Depan = foto formal (/foto.jpg) + nama & peran. Tanpa library; loop berhenti saat kartu diam.
+import site from "../data/site.json";
 import { useEffect, useRef, useState } from "react";
 import { playSfx } from "../lib/sfx";
 import { prefersReduced } from "../lib/prefs";
@@ -328,7 +329,7 @@ export default function HeroCard({ name, role }) {
             <Burn />
             {/* kartu tarot orisinal: bingkai perak berukir, kaca patri kotak-kotak, lambang bulan sabit memeluk jam XII */}
             <div className="hc-win is-dark hc-tarot">
-              <span className="hc-num">Open to work</span>
+              {site.openToWork !== false && <span className="hc-num">Open to work</span>}
               <div className="hc-sun">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <defs>

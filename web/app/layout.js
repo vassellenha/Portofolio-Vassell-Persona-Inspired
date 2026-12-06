@@ -10,6 +10,8 @@ import Intro from "../components/Intro";
 import MenuPortal from "../components/MenuPortal";
 import DateHud from "../components/DateHud";
 import DarkHour from "../components/DarkHour";
+import Announce from "../components/Announce";
+import site from "../data/site.json";
 import T from "../components/T";
 
 
@@ -29,17 +31,19 @@ const fontLato = localFont({
 });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://web-nu-wine-25.vercel.app";
-const DESC = "Portofolio Vassell Enha Atthayya, Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
+// Judul & deskripsi bisa diubah dari panel admin (SISTEM > SEO) lewat data/site.json
+const DESC = site.seo?.description || "Portofolio Vassell Enha Atthayya, Full Stack Developer & mahasiswa Sistem Informasi Telkom University — bertema Persona 3.";
+const TITLE = site.seo?.title || "Vassell Enha Atthayya — Full Stack Developer";
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "Vassell Enha Atthayya — Full Stack Developer", template: "%s | Vassell Enha Atthayya" },
+  title: { default: TITLE, template: "%s | Vassell Enha Atthayya" },
   description: DESC,
   keywords: ["Vassell Enha Atthayya", "Marcell", "Full Stack Developer", "Next.js", "Telkom University", "portfolio"],
   authors: [{ name: "Vassell Enha Atthayya", url: SITE }],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: SITE, siteName: "Vassell Enha Atthayya", title: "Vassell Enha Atthayya — Full Stack Developer", description: DESC, locale: "id_ID" },
-  twitter: { card: "summary_large_image", title: "Vassell Enha Atthayya — Full Stack Developer", description: DESC },
+  openGraph: { type: "website", url: SITE, siteName: "Vassell Enha Atthayya", title: TITLE, description: DESC, locale: "id_ID" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESC },
 };
 
 export const viewport = {
@@ -53,7 +57,17 @@ export const viewport = {
 
 // Dijalankan sebelum paint: tema, bahasa (vea:lang), dan motion (vea:motion; tanpa nilai = setelan OS).
 // Mencegah kedip tema/bahasa. html.rm = gerak dikurangi (menggantikan media query prefers-reduced-motion).
-const THEME_SCRIPT = `(function(){try{var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':mm('(prefers-color-scheme: dark)'));var l=localStorage.getItem('vea:lang')==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','');if(localStorage.getItem('vea:music')!=='on')sessionStorage.setItem('p5:bgm-off','1')}catch(e){}})()`;
+// Bawaan untuk pengunjung baru (tema, bahasa, musik, SFX, opening, mode perekrut) diatur dari panel admin (data/site.json).
+// Halaman /admin: tanpa layar judul, elemen situs disembunyikan (html.is-admin).
+const CFG = JSON.stringify({
+  theme: site.defaults?.theme || "system",
+  lang: site.defaults?.lang || "id",
+  music: site.defaults?.music || "off",
+  sfx: site.defaults?.sfx || "on",
+  opening: site.features?.opening !== false,
+  recruiter: !!site.recruiterMode,
+});
+const THEME_SCRIPT = `(function(){try{var C=${CFG};var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var adm=location.pathname.indexOf('/admin')===0;if(adm)r.classList.add('is-admin');var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':C.theme==='system'?mm('(prefers-color-scheme: dark)'):C.theme!=='light');var l=(localStorage.getItem('vea:lang')||C.lang)==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!adm&&C.opening&&!C.recruiter&&!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','');var mu=localStorage.getItem('vea:music');if(mu==='off'||(mu!=='on'&&(C.music!=='on'||C.recruiter)))sessionStorage.setItem('p5:bgm-off','1');if(C.sfx==='off'&&localStorage.getItem('p5:sfx')===null)localStorage.setItem('p5:sfx','0')}catch(e){}})()`;
 
 // Baca playlist.json di server saat build; hanya lagu yang file-nya benar-benar ada yang dikirim ke client.
 async function loadTracks() {
@@ -133,13 +147,14 @@ export default async function RootLayout({ children }) {
         <Header />
         {children}
         {/* Di root layout: tetap bermain saat navigasi antar halaman */}
-        <JukeboxLoader tracks={tracks} />
+        {site.features?.jukebox !== false && <JukeboxLoader tracks={tracks} />}
         <GlobalFx />
         <NavFx />
         <MenuPortal />
         {/* HUD gaya game: tanggal + fase bulan, lantai Tartarus + Guide, dan easter egg Dark Hour */}
         <DateHud />
-        <DarkHour />
+        {site.features?.darkHour !== false && <DarkHour />}
+        {site.announcement?.on && (site.announcement.text || site.announcement.en) && <Announce cfg={site.announcement} />}
       </body>
     </html>
   );

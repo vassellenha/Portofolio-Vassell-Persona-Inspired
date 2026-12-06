@@ -29,7 +29,7 @@ export default function MenuPortal() {
   useEffect(() => {
     const onOpen = () => {
       const c = document.documentElement.classList;
-      if (c.contains("intro") || c.contains("iris") || c.contains("darkhour")) return; // bukan di portofolio aktif / sedang Dark Hour
+      if (c.contains("intro") || c.contains("iris") || c.contains("darkhour") || c.contains("is-admin")) return; // bukan di portofolio aktif / sedang Dark Hour
       closing.current = false;
       setKey((k) => k + 1);
       setOpen(true);
