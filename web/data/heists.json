@@ -2,6 +2,7 @@
   {
     "id": 1,
     "codename": "Enterprise IT Helpdesk System",
+    "short": "IT Helpdesk",
     "target": "Platform manajemen tiket helpdesk internal untuk PT Adhi Karya, dilengkapi asisten virtual E.V.A yang membantu karyawan membuat dan melacak permintaan layanan TI.",
     "loot": [
       "React.js",
@@ -334,6 +335,7 @@
   {
     "id": 6,
     "codename": "Interactive Game-Inspired Portfolio",
+    "short": "Portfolio",
     "target": "Situs portofolio interaktif yang sedang kamu lihat, terinspirasi bahasa visual menu Persona 3 Reload, tetap mudah dibaca recruiter.",
     "loot": [
       "Next.js",

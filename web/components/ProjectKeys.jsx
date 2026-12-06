@@ -1,6 +1,7 @@
 "use client";
 // Kontrol halaman detail proyek: ← / → (atau geser kiri/kanan di HP) pindah proyek, Esc kembali ke daftar.
 // Memicu klik pada tautan yang sudah ada (data-key), jadi transisi riak air NavFx tetap jalan.
+// Juga memusatkan baris Lv aktif di daftar proyek yang digulir ke samping (HP).
 import { useEffect } from "react";
 
 const go = (key) => document.querySelector(`a[data-key="${key}"]`)?.click();
@@ -8,6 +9,10 @@ const busy = () => document.querySelector(".menu-ov") || document.documentElemen
 
 export default function ProjectKeys() {
   useEffect(() => {
+    // daftar Lv versi HP digulir ke samping: pusatkan proyek yang sedang dibuka (tanpa menggulir halaman)
+    const cur = document.querySelector(".bc-row.is-cur");
+    const list = cur?.closest("ol");
+    if (cur && list && list.scrollWidth > list.clientWidth) list.scrollLeft += cur.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - cur.offsetWidth) / 2;
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       if (e.target?.closest?.("input,textarea,select,[contenteditable=true]") || busy()) return;
