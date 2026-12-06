@@ -29,6 +29,7 @@ function status(h) {
   const en = h.en?.status ?? { Selesai: "Completed", Berjalan: "In Progress" }[id] ?? id;
   return { id, en, done: id === "Selesai" };
 }
+const BF_BUBBLES = [[4, 10, 0], [11, 6, 3], [19, 14, 6], [27, 8, 1.5], [36, 12, 8], [47, 7, 4], [55, 16, 10], [63, 9, 2.5], [71, 6, 7], [79, 13, 5], [87, 8, 9], [94, 11, 1]];
 const two = (n) => String(n).padStart(2, "0");
 // "Pharvia: Pharmaceutical Traceability Platform" -> ["Pharvia", "Pharmaceutical Traceability Platform"]
 function splitName(s = "") {
@@ -299,11 +300,11 @@ export default async function ProjekDetail({ params }) {
 
       <section className="bc" aria-label={h.codename}>
         <div className="bc-bg" aria-hidden="true">
+          <span className="bc-water" />
           <span className="bc-strip">
             <b>PROJECTS</b>
           </span>
           <span className="bc-navy" />
-          <span className="bc-water" />
           <span className="bc-dia">
             <i />
           </span>
@@ -508,21 +509,40 @@ export default async function ProjekDetail({ params }) {
         </div>
       </section>
 
-      {/* ===== detail di bawah layar utama ===== */}
+      {/* ===== detail di bawah layar utama: latar bawah air P3R (kilau, berkas cahaya, gelembung) ===== */}
+      <section className="bf-wrap" aria-label={h.codename}>
+        <div className="bf-bg" aria-hidden="true">
+          <span className="bf-caus" />
+          <span className="bf-shafts">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="bf-bubbles">
+            {BF_BUBBLES.map(([x, sz, d], i) => (
+              <i key={i} style={{ left: `${x}%`, width: sz, height: sz, animationDelay: `${-d}s`, animationDuration: `${12 + (i % 5) * 3}s` }} />
+            ))}
+          </span>
+          <span className="bf-ghost">{name}</span>
+        </div>
       <div className="bf">
         {/* BRIEFING: tantangan -> solusi -> hasil */}
         {(h.problem || h.solution || h.outcome) && (
           <section className="bf-sec" aria-labelledby="bf-brief">
             <h2 className="bf-h" id="bf-brief" data-ghost="BRIEFING">
+              <span className="bf-h-no" aria-hidden="true">I</span>
               <T id="Ringkasan Misi" en="Mission Briefing" />
             </h2>
             <ol className="bf-flow">
               {h.problem && (
                 <li className="bf-card">
-                  <span className="bf-card-no">01</span>
-                  <h3 className="bf-card-h">
-                    <T id="Tantangan" en="The Challenge" />
-                  </h3>
+                  <div className="bf-card-top">
+                    <span className="bf-card-no">01</span>
+                    <h3 className="bf-card-h">
+                      <T id="Tantangan" en="The Challenge" />
+                    </h3>
+                  </div>
                   <p>
                     <L o={h} k="problem" />
                   </p>
@@ -530,10 +550,12 @@ export default async function ProjekDetail({ params }) {
               )}
               {h.solution && (
                 <li className="bf-card">
-                  <span className="bf-card-no">02</span>
-                  <h3 className="bf-card-h">
-                    <T id="Solusi" en="The Solution" />
-                  </h3>
+                  <div className="bf-card-top">
+                    <span className="bf-card-no">02</span>
+                    <h3 className="bf-card-h">
+                      <T id="Solusi" en="The Solution" />
+                    </h3>
+                  </div>
                   <p>
                     <L o={h} k="solution" />
                   </p>
@@ -541,10 +563,12 @@ export default async function ProjekDetail({ params }) {
               )}
               {(h.outcome || h.award) && (
                 <li className="bf-card is-win">
-                  <span className="bf-card-no">03</span>
-                  <h3 className="bf-card-h">
-                    <T id="Hasil" en="Outcome" />
-                  </h3>
+                  <div className="bf-card-top">
+                    <span className="bf-card-no">03</span>
+                    <h3 className="bf-card-h">
+                      <T id="Hasil" en="Outcome" />
+                    </h3>
+                  </div>
                   {h.award && (
                     <p className="bf-award">
                       <Ico name="star" size={18} />
@@ -566,6 +590,7 @@ export default async function ProjekDetail({ params }) {
         <section className="bf-sec bf-two" aria-labelledby="bf-role">
           <div>
             <h2 className="bf-h" id="bf-role" data-ghost="PARTY">
+              <span className="bf-h-no" aria-hidden="true">II</span>
               <T id="Peran Saya" en="My Role" />
             </h2>
             <div className="bf-role">
@@ -642,6 +667,7 @@ export default async function ProjekDetail({ params }) {
         {shots.length > 1 && (
           <section className="bf-sec" aria-labelledby="bf-shots">
             <h2 className="bf-h" id="bf-shots" data-ghost="VIEW">
+              <span className="bf-h-no" aria-hidden="true">III</span>
               <T k="pd.shots" />
             </h2>
             <ul className="bf-gallery">
@@ -690,6 +716,7 @@ export default async function ProjekDetail({ params }) {
           })}
         </nav>
       </div>
+      </section>
     </main>
   );
 }

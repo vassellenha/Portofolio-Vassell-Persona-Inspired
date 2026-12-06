@@ -154,6 +154,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
         show("tm", BLEND);
         when(tm, MENU_AT, () => phaseRef.current === "toMenu" && set("menuIn"));
         tm.addEventListener("ended", finish, { once: true });
+        setTimeout(finish, ((tm.duration || 3) + 1.2) * 1000); // cadangan: video macet di browser in-app
       })
       .catch(finish);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -184,6 +185,7 @@ export default function TitleScreen({ onChoose, start = "title" }) {
         show("mt", BLEND);
         when(mt, TITLE_AT, () => phaseRef.current === "toTitle" && set("titleIn"));
         mt.addEventListener("ended", finish, { once: true });
+        setTimeout(finish, ((mt.duration || 3) + 1.2) * 1000); // cadangan: video macet di browser in-app
       })
       .catch(finish);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

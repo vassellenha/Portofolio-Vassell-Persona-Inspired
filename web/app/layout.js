@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "../components/Header";
 import JukeboxLoader from "../components/JukeboxLoader";
 import GlobalFx from "../components/GlobalFx";
+import PerfGuard from "../components/PerfGuard";
 import NavFx from "../components/NavFx";
 import Intro from "../components/Intro";
 import MenuPortal from "../components/MenuPortal";
@@ -67,7 +68,7 @@ const CFG = JSON.stringify({
   opening: site.features?.opening !== false,
   recruiter: !!site.recruiterMode,
 });
-const THEME_SCRIPT = `(function(){try{var C=${CFG};var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var adm=location.pathname.indexOf('/admin')===0;if(adm)r.classList.add('is-admin');var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':C.theme==='system'?mm('(prefers-color-scheme: dark)'):C.theme!=='light');var l=(localStorage.getItem('vea:lang')||C.lang)==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!adm&&C.opening&&!C.recruiter&&!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','');var mu=localStorage.getItem('vea:music');if(mu==='off'||(mu!=='on'&&(C.music!=='on'||C.recruiter)))sessionStorage.setItem('p5:bgm-off','1');if(C.sfx==='off'&&localStorage.getItem('p5:sfx')===null)localStorage.setItem('p5:sfx','0')}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var C=${CFG};var r=document.documentElement,mm=function(q){return window.matchMedia(q).matches};var adm=location.pathname.indexOf('/admin')===0;if(adm)r.classList.add('is-admin');var t=localStorage.getItem('theme');r.classList.toggle('dark',t?t==='dark':C.theme==='system'?mm('(prefers-color-scheme: dark)'):C.theme!=='light');var l=(localStorage.getItem('vea:lang')||C.lang)==='en'?'en':'id';r.setAttribute('data-lang',l);r.lang=l;var m=localStorage.getItem('vea:motion');var rm=m?m==='reduced':mm('(prefers-reduced-motion: reduce)');r.classList.toggle('rm',rm);if(!adm&&C.opening&&!C.recruiter&&!sessionStorage.getItem('p5:intro')&&!rm)r.classList.add('intro');if(localStorage.getItem('p5:secret')==='1')r.setAttribute('data-secret','');var mu=localStorage.getItem('vea:music');if(mu==='off'||(mu!=='on'&&(C.music!=='on'||C.recruiter)))sessionStorage.setItem('p5:bgm-off','1');if(C.sfx==='off'&&localStorage.getItem('p5:sfx')===null)localStorage.setItem('p5:sfx','0');var nv=navigator,ua=nv.userAgent||'';if(sessionStorage.getItem('vea:lite')==='1'||/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\\/|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(ua)||(nv.connection&&nv.connection.saveData)||(mm('(pointer: coarse)')&&((nv.deviceMemory&&nv.deviceMemory<=4)||(nv.hardwareConcurrency&&nv.hardwareConcurrency<=4))))r.classList.add('lite')}catch(e){}})()`;
 
 // Baca playlist.json di server saat build; hanya lagu yang file-nya benar-benar ada yang dikirim ke client.
 async function loadTracks() {
@@ -149,6 +150,8 @@ export default async function RootLayout({ children }) {
         {/* Di root layout: tetap bermain saat navigasi antar halaman */}
         {site.features?.jukebox !== false && <JukeboxLoader tracks={tracks} />}
         <GlobalFx />
+        {/* mode ringan otomatis untuk HP lemah & browser bawaan Instagram/WhatsApp (html.lite) */}
+        <PerfGuard />
         <NavFx />
         <MenuPortal />
         {/* HUD gaya game: tanggal + fase bulan, lantai Tartarus + Guide, dan easter egg Dark Hour */}

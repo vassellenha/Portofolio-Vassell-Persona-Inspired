@@ -440,7 +440,19 @@ export default function Intro({ cue = null, theme = null }) {
     if (!root.classList.contains("intro")) return autoBgm(theme);
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25); // dibatasi supaya animasi tetap ringan
+    // dibatasi supaya animasi tetap ringan; mode ringan (HP lemah / browser in-app) pakai resolusi lebih kecil
+    let dpr = Math.min(window.devicePixelRatio || 1, root.classList.contains("lite") ? 0.85 : 1.25);
+    let audLast = -1;
+    let audPerf = performance.now();
+    window.addEventListener(
+      "vea:lite",
+      () => {
+        if (dead || dpr <= 0.85) return;
+        dpr = 0.85;
+        if (running) size();
+      },
+      { once: true }
+    );
     const P0 = src ? at - T.art : -1; // posisi lagu saat t = 0
     let W = 0;
     let H = 0;
@@ -2953,13 +2965,24 @@ export default function Intro({ cue = null, theme = null }) {
     /* ----- jam + audio ----- */
     function clock() {
       if (window.__introDebug && typeof window.__introT === "number") return window.__introT; // uji: bekukan waktu
-      let t = aT + (performance.now() - aPerf) / 1000;
-      if (musicOn && !audio.paused && !audio.seeking) {
+      const pnow = performance.now();
+      let t = aT + (pnow - aPerf) / 1000;
+      if (musicOn && !audio.paused && !audio.seeking && audio.readyState >= 3) {
         const now = audio.currentTime - P0;
-        if (Math.abs(now - t) > 0.07) {
+        if (now !== audLast) {
+          audLast = now;
+          audPerf = pnow;
+        }
+        // lagu tersendat (jaringan lambat / browser in-app): animasi jalan sendiri, jangan ikut membeku
+        const stalled = pnow - audPerf > 250;
+        if (!stalled && now - t > 0.07) {
           aT = now;
-          aPerf = performance.now();
+          aPerf = pnow;
           t = now;
+        } else if (!stalled && t - now > 0.25) {
+          try {
+            audio.currentTime = P0 + t; // lagu tertinggal: susulkan lagunya, bukan memundurkan gambar
+          } catch {}
         }
       }
       return t;
