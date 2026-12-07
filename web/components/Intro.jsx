@@ -71,13 +71,14 @@ const T = {
 // Opening "abyss": momen-momen yang dikunci ke lagu (detik sejak 1:58.75). Video diputar konstan AB.rate;
 // bagian air terang yang diam di video sudah dipotong (public/opening/abyss.mp4, 9.17 s) supaya tidak kelamaan. Kick di 2:07.45, 2:07.90, 2:08.37;
 // jeda hening sesaat di 2:08.75; drop (kick besar) di 2:09.006 = impact frames; vokal "Only time will tell"
-// "Only" (2:09.30) = "!!" menghantam pita cut-in mata; impact frames 2:09.65; "time will tell" (2:09.95)
+// "!!" menghantam bersama cut-in mata (kick pertama); lagu diredam selama cut-in; kartu Arcana jatuh masuk di drop
+// (2:09.006); "Only" (2:09.30) kartu bersinar; impact frames 2:09.65 sambil lagu naik lagi; "TIME will tell" (2:09.95)
 // = pita pecah seketika jadi keping besar ke arah kamera + nama menghantam masuk, lalu ditahan sepanjang
 // "...magnitude of deeds" dan "Longer we wait (2:13.86) ... sweeter kiss", lalu ke beranda di 2:17.3 (LRCLIB).
 // Opening yang dibuka dari menu (Opening di menu pembuka / menu M) mulai sesaat sebelum nyebur:
 // layar putih dipersingkat, cipratan air tetap tampil, lalu tenggelam seperti biasa.
 const MENU_START = 0.95;
-const AB = { drop: 10.252, only: 10.547, reveal: 11.197, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.9, rate: 0.72 };
+const AB = { drop: 10.252, card: 10.252, only: 10.547, reveal: 11.197, longer: 15.107, splash: 1.247, dimStart: 3.685, descend: 5.074, dark: 8.686, eyeIn: 8.386, o1: 8.699, o2: 9.149, o3: 9.614, crack2: 9.847, gap: 9.997, snap: 10.146, impact: 10.9, rate: 0.72 };
 const HITS = [4.364, 4.675, 4.988, 5.3, 5.611, 5.922, 6.235, 6.547, 6.859, 7.17, 7.482, 7.795];
 const STRONG = new Set([4.988, 6.235, 7.482]);
 const FADE = 2.2; // musik naik pelan dari 2:00
@@ -2498,6 +2499,339 @@ export default function Intro({ cue = null, theme = null }) {
       const ly = (dx * sn + dy * c) / b.s;
       return Math.abs(lx) <= b.hw && Math.abs(ly) <= b.h / 2 + b.bow * (lx / b.hw) ** 2;
     }
+
+    /* ===== Kartu Arcana: di P3, saat Persona dipanggil sebuah kartu tarot muncul lalu pecah. Di sini kartu
+       "0 · THE FOOL" (arcana protagonis P3, lambang awal perjalanan) masuk berputar di kick ketiga dan ikut
+       pecah bersama pita di "time will tell". Desain kartunya original (bukan salinan kartu Atlus). ===== */
+    let cardCache = null;
+    function roundRect(x, c, y, w, h, r) {
+      x.beginPath();
+      x.roundRect(c, y, w, h, r);
+    }
+    function buildCards(cw, ch) {
+      const k = dpr;
+      const mk = () => {
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(cw * k);
+        c.height = Math.ceil(ch * k);
+        const x = c.getContext("2d");
+        x.scale(k, k);
+        return [c, x];
+      };
+      const r = cw * 0.05;
+      const bw = cw * 0.075; // tebal bingkai
+      const ix = bw;
+      const iy = bw;
+      const iw = cw - bw * 2;
+      const ih = ch - bw * 2;
+      // bingkai biru bertekstur seperti kartu tarot P3
+      const frame = (x, seed) => {
+        let g = x.createLinearGradient(0, 0, cw, ch);
+        g.addColorStop(0, "#5f8fcf");
+        g.addColorStop(0.5, "#2c5a9e");
+        g.addColorStop(1, "#4a7cc0");
+        x.fillStyle = g;
+        roundRect(x, 0, 0, cw, ch, r);
+        x.fill();
+        const rs = rng(seed);
+        x.save();
+        roundRect(x, 0, 0, cw, ch, r);
+        x.clip();
+        for (let i = 0; i < 260; i++) {
+          x.strokeStyle = rs() < 0.5 ? `rgba(200,230,255,${0.08 + rs() * 0.18})` : `rgba(10,30,80,${0.1 + rs() * 0.2})`;
+          x.lineWidth = cw * (0.003 + rs() * 0.006);
+          const px = rs() * cw;
+          const py = rs() * ch;
+          const a = rs() * TAU;
+          const l = cw * (0.02 + rs() * 0.05);
+          x.beginPath();
+          x.moveTo(px, py);
+          x.quadraticCurveTo(px + Math.cos(a + 1) * l * 0.6, py + Math.sin(a + 1) * l * 0.6, px + Math.cos(a) * l, py + Math.sin(a) * l);
+          x.stroke();
+        }
+        x.restore();
+        x.strokeStyle = "#0b2350";
+        x.lineWidth = cw * 0.012;
+        roundRect(x, 0, 0, cw, ch, r);
+        x.stroke();
+      };
+      const panelEdge = (x) => {
+        x.strokeStyle = "#eaf6ff";
+        x.lineWidth = cw * 0.012;
+        x.strokeRect(ix, iy, iw, ih);
+        x.strokeStyle = "#0b2350";
+        x.lineWidth = cw * 0.006;
+        x.strokeRect(ix - cw * 0.012, iy - cw * 0.012, iw + cw * 0.024, ih + cw * 0.024);
+      };
+      // latar belah ketupat dengan kilau mutiara
+      const checker = (x, light, dark) => {
+        x.save();
+        x.beginPath();
+        x.rect(ix, iy, iw, ih);
+        x.clip();
+        x.fillStyle = dark;
+        x.fillRect(ix, iy, iw, ih);
+        const d = iw * 0.2;
+        x.fillStyle = light;
+        for (let row = -1; row < ih / d + 2; row++) {
+          for (let col = -1; col < iw / d + 2; col++) {
+            const cx = ix + col * d;
+            const cy = iy + row * d;
+            x.beginPath();
+            x.moveTo(cx, cy - d / 2);
+            x.lineTo(cx + d / 2, cy);
+            x.lineTo(cx, cy + d / 2);
+            x.lineTo(cx - d / 2, cy);
+            x.closePath();
+            x.fill();
+          }
+        }
+        let g = x.createRadialGradient(ix + iw * 0.35, iy + ih * 0.3, 0, ix + iw * 0.35, iy + ih * 0.3, ih * 0.9);
+        g.addColorStop(0, "rgba(255,255,255,0.22)");
+        g.addColorStop(0.5, "rgba(170,220,255,0.08)");
+        g.addColorStop(1, "rgba(20,40,90,0.3)");
+        x.fillStyle = g;
+        x.fillRect(ix, iy, iw, ih);
+        x.restore();
+      };
+      // --- sisi depan ---
+      const [front, f] = mk();
+      frame(f, 515);
+      checker(f, "#e6eef6", "#6c84a3");
+      // siluet hitam: karakter Vassell (rambut ikal berantakan, jas, dua jari di pelipis) + kupu-kupu
+      f.save();
+      f.beginPath();
+      f.rect(ix, iy, iw, ih);
+      f.clip();
+      const X = (v) => ix + v * iw;
+      const Y = (v) => iy + v * iw;
+      f.fillStyle = "#04060c";
+      // badan & bahu (jas)
+      f.beginPath();
+      f.moveTo(X(-0.02), Y(1.7));
+      f.lineTo(X(-0.01), Y(1.0));
+      f.quadraticCurveTo(X(0.04), Y(0.84), X(0.24), Y(0.81));
+      f.lineTo(X(0.42), Y(0.77));
+      f.lineTo(X(0.5), Y(0.8));
+      f.lineTo(X(0.58), Y(0.77));
+      f.lineTo(X(0.76), Y(0.81));
+      f.quadraticCurveTo(X(0.96), Y(0.84), X(1.01), Y(1.0));
+      f.lineTo(X(1.02), Y(1.7));
+      f.closePath();
+      f.fill();
+      // leher
+      f.beginPath();
+      f.moveTo(X(0.44), Y(0.62));
+      f.lineTo(X(0.56), Y(0.62));
+      f.lineTo(X(0.58), Y(0.79));
+      f.lineTo(X(0.42), Y(0.79));
+      f.closePath();
+      f.fill();
+      // kepala
+      f.beginPath();
+      f.ellipse(X(0.5), Y(0.5), iw * 0.155, iw * 0.185, -0.08, 0, TAU);
+      f.fill();
+      // rambut ikal berantakan: gumpalan + jumput runcing
+      const rh = rng(77);
+      for (let i = 0; i < 18; i++) {
+        const a = Math.PI * (0.98 + (i / 17) * 1.06) + (rh() - 0.5) * 0.12;
+        const rr = iw * (0.14 + rh() * 0.03);
+        f.beginPath();
+        f.arc(X(0.5) + Math.cos(a) * rr, Y(0.46) + Math.sin(a) * rr, iw * (0.032 + rh() * 0.026), 0, TAU);
+        f.fill();
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * (1.0 + (i / 8) * 1.0) + (rh() - 0.5) * 0.2;
+        const r0 = iw * 0.16;
+        const r1 = iw * (0.21 + rh() * 0.05);
+        const w = 0.16;
+        f.beginPath();
+        f.moveTo(X(0.5) + Math.cos(a - w) * r0, Y(0.46) + Math.sin(a - w) * r0);
+        f.quadraticCurveTo(X(0.5) + Math.cos(a + 0.25) * r1 * 0.95, Y(0.46) + Math.sin(a + 0.25) * r1 * 0.95, X(0.5) + Math.cos(a + 0.3) * r1, Y(0.46) + Math.sin(a + 0.3) * r1);
+        f.lineTo(X(0.5) + Math.cos(a + w) * r0, Y(0.46) + Math.sin(a + w) * r0);
+        f.fill();
+      }
+      // poni jatuh di dahi
+      [[0.4, 0.4, 0.36, 0.55], [0.5, 0.39, 0.46, 0.56], [0.6, 0.4, 0.6, 0.53]].forEach(([x0, y0, x1, y1]) => {
+        f.beginPath();
+        f.moveTo(X(x0 - 0.05), Y(y0));
+        f.quadraticCurveTo(X(x1 + 0.04), Y((y0 + y1) / 2), X(x1), Y(y1));
+        f.lineTo(X(x0 + 0.05), Y(y0));
+        f.fill();
+      });
+      // lengan terangkat, dua jari menyentuh pelipis
+      f.beginPath();
+      f.moveTo(X(0.08), Y(1.0));
+      f.lineTo(X(-0.06), Y(0.74));
+      f.quadraticCurveTo(X(0.0), Y(0.56), X(0.2), Y(0.5));
+      f.lineTo(X(0.3), Y(0.46));
+      f.lineTo(X(0.37), Y(0.45));
+      f.lineTo(X(0.37), Y(0.49));
+      f.lineTo(X(0.31), Y(0.51));
+      f.lineTo(X(0.29), Y(0.57));
+      f.quadraticCurveTo(X(0.14), Y(0.62), X(0.11), Y(0.74));
+      f.lineTo(X(0.22), Y(0.93));
+      f.closePath();
+      f.fill();
+      // mata putih (khas siluet kartu P3)
+      f.fillStyle = "#eaf8ff";
+      f.beginPath();
+      f.ellipse(X(0.57), Y(0.51), iw * 0.032, iw * 0.011, -0.12, 0, TAU);
+      f.fill();
+      // kerah & lapel jas (garis putih tipis)
+      f.strokeStyle = "rgba(234,248,255,0.85)";
+      f.lineWidth = iw * 0.012;
+      f.beginPath();
+      f.moveTo(X(0.42), Y(0.8));
+      f.lineTo(X(0.5), Y(0.97));
+      f.lineTo(X(0.58), Y(0.8));
+      f.stroke();
+      f.strokeStyle = "rgba(234,248,255,0.4)";
+      f.lineWidth = iw * 0.008;
+      f.beginPath();
+      f.moveTo(X(0.34), Y(0.83));
+      f.lineTo(X(0.45), Y(1.08));
+      f.moveTo(X(0.66), Y(0.83));
+      f.lineTo(X(0.55), Y(1.08));
+      f.stroke();
+      // kupu-kupu kecil
+      f.fillStyle = "#04060c";
+      const bx = X(0.8);
+      const by = Y(0.3);
+      const bs = iw * 0.06;
+      [-1, 1].forEach((d) => {
+        f.beginPath();
+        f.ellipse(bx + d * bs * 0.55, by - bs * 0.2, bs * 0.55, bs * 0.38, d * 0.5, 0, TAU);
+        f.fill();
+        f.beginPath();
+        f.ellipse(bx + d * bs * 0.4, by + bs * 0.3, bs * 0.35, bs * 0.25, d * -0.4, 0, TAU);
+        f.fill();
+      });
+      f.restore();
+      // lengkung angka di bawah
+      const ay = iy + ih - iw * 0.36;
+      const arch = (x) => {
+        x.beginPath();
+        x.moveTo(ix, iy + ih);
+        x.lineTo(ix, ay + iw * 0.12);
+        x.ellipse(ix + iw / 2, ay + iw * 0.12, iw / 2, iw * 0.2, 0, Math.PI, 0);
+        x.lineTo(ix + iw, iy + ih);
+        x.closePath();
+      };
+      let g = f.createLinearGradient(0, ay - iw * 0.1, 0, iy + ih);
+      g.addColorStop(0, "#5d8fd2");
+      g.addColorStop(1, "#1f4a8c");
+      f.fillStyle = g;
+      arch(f);
+      f.fill();
+      f.strokeStyle = "#eaf6ff";
+      f.lineWidth = cw * 0.012;
+      arch(f);
+      f.stroke();
+      f.textAlign = "center";
+      f.textBaseline = "middle";
+      f.font = `900 ${iw * 0.26}px "Arial Black", Impact, sans-serif`;
+      f.lineWidth = iw * 0.03;
+      f.strokeStyle = "#0b2350";
+      f.strokeText("0", ix + iw / 2, ay + iw * 0.16);
+      f.fillStyle = "#ffffff";
+      f.fillText("0", ix + iw / 2, ay + iw * 0.16);
+      panelEdge(f);
+      // --- sisi belakang ---
+      const [back, b] = mk();
+      frame(b, 616);
+      checker(b, "#2a4f8f", "#16326a");
+      b.save();
+      b.translate(cw / 2, ch / 2);
+      b.strokeStyle = "#cfe6ff";
+      b.lineWidth = cw * 0.012;
+      b.beginPath();
+      b.arc(0, 0, cw * 0.22, 0, TAU);
+      b.stroke();
+      b.fillStyle = "#0b2350";
+      b.beginPath();
+      b.arc(0, 0, cw * 0.2, 0, TAU);
+      b.fill();
+      b.fillStyle = "#f6ec4a";
+      b.beginPath();
+      b.arc(0, 0, cw * 0.1, 0, TAU);
+      b.fill();
+      b.fillStyle = "#0b2350";
+      b.beginPath();
+      b.arc(cw * 0.04, -cw * 0.025, cw * 0.09, 0, TAU);
+      b.fill();
+      b.restore();
+      panelEdge(b);
+      return { front, back, cw, ch, dpr: k };
+    }
+    function arcana(t) {
+      const full = bandFull();
+      const ch = full * 0.9;
+      const cw = ch * 0.62;
+      if (!cardCache || Math.abs(cardCache.ch - ch) > 0.5 || cardCache.dpr !== dpr) cardCache = buildCards(cw, ch);
+      const early = !cutin && t < AB.card; // cadangan bila gambar cut-in gagal dimuat: punggung kartu melayang
+      const k = early ? 0 : seg(t, AB.card, AB.card + 0.5);
+      // jatuh dari atas sambil berputar 2 putaran yang makin pelan, lalu mendarat menghadap depan
+      // (saat-saat kartu menyamping sinkron dengan desis di SFX: +0.022, +0.072, +0.139, +0.25 detik)
+      const back = (x) => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+      const ang = early ? Math.PI + Math.sin(t * 1.1) * 0.5 : TAU * 2 * Math.pow(1 - k, 3) + Math.sin(t * 1.3) * 0.12 * easeOut(k);
+      const sx = Math.cos(ang);
+      const land = early ? 1 : back(seg(t, AB.card, AB.card + 0.45));
+      let sc = early ? 0.8 : lerp(0.55, 1, land);
+      sc *= 1 - 0.06 * easeOut(seg(t, AB.gap, AB.gap + 0.12)) * (1 - seg(t, AB.drop, AB.drop + 0.05));
+      [[AB.only, 0.05]].forEach(([h, a]) => t >= h && (sc *= 1 + a * (1 - easeOut(seg(t, h, h + 0.22)))));
+      const y = H / 2 + Math.sin(t * 1.7) * full * 0.015 - (early ? 0 : full * 0.55 * (1 - land));
+      ctx.save();
+      // pendar di belakang kartu
+      const glow = 0.35 + 0.45 * seg(t, AB.only, AB.impact);
+      const gr = ctx.createRadialGradient(W / 2, y, 0, W / 2, y, ch * 0.75);
+      gr.addColorStop(0, `rgba(140,240,255,${glow * Math.min(1, k * 3 + (early ? 0.4 : 0))})`);
+      gr.addColorStop(1, "rgba(94,231,255,0)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(W / 2 - ch, y - ch, ch * 2, ch * 2);
+      const lr = early ? 1 : seg(t, AB.card + 0.38, AB.card + 0.72);
+      if (lr > 0 && lr < 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(200,245,255,${0.8 * (1 - lr)})`;
+        ctx.lineWidth = (6 * (1 - lr) + 1) * U;
+        ctx.beginPath();
+        ctx.ellipse(W / 2, y, cw * (0.6 + 0.9 * easeOut(lr)), ch * (0.55 + 0.6 * easeOut(lr)), 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.translate(W / 2, y);
+      ctx.rotate(-0.04);
+      ctx.scale(Math.max(0.03, Math.abs(sx)) * sc, sc);
+      ctx.shadowColor = "rgba(2,8,40,0.6)";
+      ctx.shadowBlur = 18 * U;
+      ctx.drawImage(sx >= 0 ? cardCache.front : cardCache.back, -cw / 2, -ch / 2, cw, ch);
+      ctx.shadowBlur = 0;
+      // kilau saat kartu menyamping + sapuan cahaya di kick drop
+      const side = Math.pow(1 - Math.abs(sx), 2) * 0.85;
+      const sw = seg(t, AB.only, AB.only + 0.35);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-cw / 2, -ch / 2, cw, ch, cw * 0.06);
+      ctx.clip();
+      if (side > 0.01) {
+        ctx.fillStyle = `rgba(235,250,255,${side})`;
+        ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+      }
+      if (sw > 0 && sw < 1) {
+        const bx = lerp(-cw * 1.2, cw * 1.2, easeIO(sw));
+        const lg = ctx.createLinearGradient(bx - cw * 0.4, 0, bx + cw * 0.4, 0);
+        lg.addColorStop(0, "rgba(255,255,255,0)");
+        lg.addColorStop(0.5, "rgba(255,255,255,0.7)");
+        lg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = lg;
+        ctx.rotate(0.35);
+        ctx.fillRect(-cw * 1.5, -ch, cw * 3, ch * 2);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
     function bandScene(t, eo, clean) {
       const b = bandGeom(t);
       if (b.hw < 1) return;
@@ -2545,22 +2879,27 @@ export default function Intro({ cue = null, theme = null }) {
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      // cut-in mata karakter: geser pelan, lalu di kick ketiga "ditembus" (membesar & lenyap) jadi mata jam
-      const swap = cutin ? seg(t, AB.o3, AB.o3 + 0.12) : 1;
-      if (cutin && swap < 1) {
+      // cut-in mata karakter: geser pelan, lalu di kick ketiga "ditembus" (membesar & lenyap) jadi kartu Arcana
+      const swap = cutin ? seg(t, AB.card, AB.card + 0.12) : 1;
+      if (cutin) {
+        // sesudah kick ketiga mata tetap ada di belakang kartu: dihentak, lalu meredup & kebiruan
         const iw = cutin.naturalWidth;
         const ih = cutin.naturalHeight;
-        const sc = Math.max((W * 1.06) / iw, (full * 1.1) / ih) * (1 + 0.05 * seg(t, AB.eyeIn, AB.o3) + 0.4 * easeIn(swap));
-        ctx.globalAlpha = fade * (1 - swap);
-        ctx.drawImage(cutin, -(iw * sc) / 2 + lerp(W * 0.012, -W * 0.012, seg(t, AB.eyeIn, AB.o3)), -(ih * sc) / 2, iw * sc, ih * sc);
+        const sc = Math.max((W * 1.06) / iw, (full * 1.1) / ih) * (1 + 0.07 * seg(t, AB.eyeIn, AB.card) + 0.18 * Math.sin(Math.PI * swap) + 0.04 * swap + 0.03 * seg(t, AB.o3, AB.impact));
+        ctx.globalAlpha = fade * (1 - 0.6 * easeOut(swap));
+        ctx.drawImage(cutin, -(iw * sc) / 2 + lerp(W * 0.012, -W * 0.02, seg(t, AB.eyeIn, AB.impact)), -(ih * sc) / 2, iw * sc, ih * sc);
         ctx.globalAlpha = 1;
+        if (swap > 0) {
+          ctx.fillStyle = `rgba(8,40,140,${0.4 * swap})`;
+          ctx.fillRect(-b.hw, top, b.hw * 2, -top * 2);
+        }
       }
       bandUnXf(b);
-      // mata jam di dalam pita
-      if (swap > 0) {
+      // kartu Arcana di dalam pita (menggantikan mata jam)
+      if (swap > 0 || !cutin) {
         ctx.save();
-        ctx.globalAlpha = fade * (cutin ? easeOut(seg(t, AB.o3, AB.o3 + 0.08)) : 1);
-        eye(t, eo);
+        ctx.globalAlpha = fade * (cutin ? easeOut(seg(t, AB.card, AB.card + 0.08)) : 1);
+        arcana(t);
         ctx.restore();
       }
       bandXf(b);
@@ -2576,7 +2915,7 @@ export default function Intro({ cue = null, theme = null }) {
       const charge = 0.6 * easeIn(seg(t, AB.only, AB.impact));
       let pop = 0;
       if (!clean) {
-        [AB.drop, AB.only, AB.only + 0.05, AB.o3].forEach((h, i) => (pop = t >= h ? Math.max(pop, [0.5, 0.35, 0.3, cutin ? 0.6 : 0][i] * (1 - seg(t, h, h + 0.14))) : pop));
+        [AB.only, AB.only + 0.05, AB.card].forEach((h, i) => (pop = t >= h ? Math.max(pop, [0.3, 0.25, cutin ? 0.6 : 0.5][i] * (1 - seg(t, h, h + 0.14))) : pop));
       }
       if (charge + pop > 0.005) {
         ctx.globalCompositeOperation = "lighter";
@@ -2606,49 +2945,56 @@ export default function Intro({ cue = null, theme = null }) {
       });
       ctx.restore();
     }
-    // "!!" khas cut-in P3R: dua jajar genjang tinggi (plus titiknya) menghantam masuk tepat di "Only"
-    function slashMarks(t) {
-      if (t < AB.only) return;
+    // "!!" khas cut-in P3R, diukur dari tangkapan layar cut-in P3R: dua bilah miring yang meruncing ke bawah
+    // plus "titik" jajar genjang, isi gelap tembus pandang, garis tepi putih tipis, bayangan gelap bergeser ke
+    // kanan-bawah, dan menyembul keluar dari tepi atas pita. Satuan = tinggi pita penuh, pusat = tengah pita.
+    const BANG = [
+      { bar: [[0.92, -0.763], [1.134, -0.858], [0.817, -0.034], [0.699, 0.014]], dot: [[0.653, 0.108], [0.807, 0.037], [0.746, 0.196], [0.618, 0.247]] },
+      { bar: [[1.153, -0.581], [1.342, -0.659], [1.077, -0.148], [0.945, -0.105]], dot: [[0.884, 0.004], [1.023, -0.067], [0.969, 0.081], [0.835, 0.131]] },
+    ];
+    // out: 0..1 sesudah pita pecah, "!!" ikut terlempar ke kanan-atas dan lenyap
+    function slashMarks(t, out = 0) {
+      if (t < AB.o1 || out >= 1) return;
       const b = bandGeom(t);
-      const full = bandFull();
+      const F = bandFull();
+      // di layar sempit/pendek dikecilkan & digeser supaya tidak keluar layar
+      const k = Math.min(1, (W * 0.47) / (1.36 * F), (H * 0.46) / (0.86 * F)); // juga jangan menembus tepi atas layar
       ctx.save();
       bandXf(b);
-      const x0 = Math.min(W * 0.26, full * 0.95);
-      [0, 1].forEach((i) => {
-        const a = AB.only + i * 0.05;
-        const q = easeOut(seg(t, a, a + 0.09));
+      ctx.translate(-F * 0.1 * (1 - k), F * 0.12 * (1 - k));
+      ctx.scale(k, k);
+      BANG.forEach((m, i) => {
+        const a = AB.o1 + i * 0.06;
+        const q = easeOut(seg(t, a, a + 0.1));
         if (q <= 0) return;
-        const hh = full * (i ? 0.74 : 0.9);
-        const ww = full * 0.1;
-        const sk = full * 0.2;
-        const sc = lerp(1.9, 1, q);
+        const cxm = m.bar.reduce((v, p) => v + p[0], 0) / 4;
+        const cym = m.bar.reduce((v, p) => v + p[1], 0) / 4;
         ctx.save();
-        ctx.translate(x0 + i * full * 0.17, -full * 0.04 + i * full * 0.07);
+        ctx.translate(cxm * F, cym * F);
+        const sc = lerp(1.7, 1, q) * (1 + 0.5 * out);
+        ctx.translate(F * 0.45 * out * (1 + i * 0.3), -F * 0.35 * out);
+        ctx.rotate(0.25 * out * (i ? -1 : 1));
         ctx.scale(sc, sc);
-        ctx.globalAlpha = q;
-        const para = (y0, y1) => {
-          const k0 = (y0 / hh) * sk;
-          const k1 = (y1 / hh) * sk;
-          ctx.moveTo(-ww / 2 - k0, y0);
-          ctx.lineTo(ww / 2 - k0, y0);
-          ctx.lineTo(ww / 2 - k1, y1);
-          ctx.lineTo(-ww / 2 - k1, y1);
-          ctx.closePath();
+        ctx.translate(-cxm * F, -cym * F);
+        ctx.globalAlpha = q * (1 - out);
+        const shape = (dx, dy) => {
+          ctx.beginPath();
+          [m.bar, m.dot].forEach((poly) => {
+            poly.forEach(([x, y], j) => (j ? ctx.lineTo(x * F + dx, y * F + dy) : ctx.moveTo(x * F + dx, y * F + dy)));
+            ctx.closePath();
+          });
         };
-        ctx.beginPath();
-        para(-hh / 2, hh * 0.28);
-        para(hh * 0.36, hh / 2);
-        const g = ctx.createLinearGradient(0, -hh / 2, 0, hh / 2);
-        g.addColorStop(0, "#ffffff");
-        g.addColorStop(1, "#e3f0fa");
-        ctx.fillStyle = g;
-        ctx.lineJoin = "miter";
-        ctx.strokeStyle = "#071a52";
-        ctx.lineWidth = 4.5 * U;
-        ctx.stroke();
+        // bayangan gelap
+        shape(F * 0.021, F * 0.017);
+        ctx.fillStyle = "rgba(0,8,22,0.55)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.9)";
-        ctx.lineWidth = 1.2 * U;
+        // isi gelap tembus pandang + tepi putih
+        shape(0, 0);
+        ctx.fillStyle = "rgba(10,24,44,0.34)";
+        ctx.fill();
+        ctx.lineJoin = "miter";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(2, F * 0.009);
         ctx.stroke();
         ctx.restore();
       });
@@ -2656,10 +3002,17 @@ export default function Intro({ cue = null, theme = null }) {
     }
 
     function abyssScene(t, clean = false) {
-      if (!syncVid(t)) return sinking(t); // video belum siap: pakai adegan kanvas
+      const vok = syncVid(t);
+      // video belum siap di awal: pakai adegan kanvas. Sesudah itu adegan kanvas lama (berisi mata jam) tidak
+      // dipakai lagi: bila video tersendat (HP lemah / seek), tetap lanjut dengan frame terakhir atau latar gelap.
+      if (!vok && t < AB.eyeIn - 0.3) return sinking(t);
       const cam = camAbyss(t);
       fillAll("#000208");
-      cover(vid, vid.videoWidth, vid.videoHeight, 0.2, cam.z, cam.dy, cam.rot);
+      if (vid && vid.videoWidth) {
+        try {
+          cover(vid, vid.videoWidth, vid.videoHeight, 0.2, cam.z, cam.dy, cam.rot);
+        } catch {}
+      }
       // seberapa terang airnya: satu kurva halus yang mengikuti video menggelap (dangkal -> dalam)
       const lit = 1 - easeIO(seg(t, AB.dimStart, AB.dark));
       const live = easeOut(seg(t, AB.splash + 0.2, AB.splash + 0.9));
@@ -2733,8 +3086,8 @@ export default function Intro({ cue = null, theme = null }) {
       const [bx, by] = flyPos(t);
       butterfly(bx, by, M() * 0.026, t, easeOut(seg(t, AB.descend, AB.descend + 0.5)) * (1 - seg(t, AB.gap - 0.1, AB.gap)), Math.sin(t * 1.7) * 0.25);
       blueFire(t, 0.55 * easeOut(seg(t, AB.o3, AB.gap)) + 0.6 * easeIn(seg(t, AB.gap, AB.impact)));
-      slashMarks(t);
       if (clean) return;
+      slashMarks(t);
       // kilat di kick drop
       const dq = seg(t, AB.drop, AB.drop + 0.16);
       if (dq > 0 && dq < 1) {
@@ -3230,6 +3583,7 @@ export default function Intro({ cue = null, theme = null }) {
       ctx.restore();
       impactFx(te, true);
       bandShards(te);
+      slashMarks(te, seg(te, IMPACT(), IMPACT() + 0.3));
     }
 
     function draw(t) {
@@ -3249,7 +3603,7 @@ export default function Intro({ cue = null, theme = null }) {
         }
         if (!aSnap) {
           // potret pita (sesudah "!!" mendarat, tanpa vinyet/kilat): dipakai keping kaca & impact frames
-          const SNAP_T = AB.only + 0.18;
+          const SNAP_T = AB.impact - 0.05;
           abyssScene(SNAP_T, true);
           aSnap = document.createElement("canvas");
           aSnap.width = canvas.width;
@@ -3365,15 +3719,17 @@ export default function Intro({ cue = null, theme = null }) {
       const bv = musicMuted() ? 0 : baseVol;
       const v = bv * OPEN_MUSIC;
       const fadeIn = easeOut(seg(t, startAt, startAt + (startAt ? 1.1 : FADE))); // masuk dari menu: naik lebih cepat
-      if (t < AB.drop) {
-        // antisipasi: musik turun pelan ke 55% selama mata jam terbuka dan jeda, lalu dilepas di drop
-        const duck = 1 - 0.45 * easeIO(seg(t, AB.o1, AB.gap));
-        return v * fadeIn * duck;
+      if (t < AB.reveal) {
+        // cut-in summon: lagu diredam pelan (tidak berhenti) supaya SFX summon terdengar, lalu naik lagi
+        // selama impact frames sehingga pecah kaca kena penuh di "TIME will tell"
+        const low = lerp(1, 0.22, easeOut(seg(t, AB.eyeIn - 0.1, AB.eyeIn + 0.35)));
+        const up = easeIn(seg(t, AB.impact - 0.15, AB.reveal));
+        return lerp(v * fadeIn * low, Math.min(1, v * 1.3), up);
       }
-      // drop: langsung kembali penuh dengan sedikit lonjakan, mereda, lalu naik ke level Jukebox
+      // "TIME will tell": kaca pecah, musik penuh dengan sedikit lonjakan, mereda, lalu ke level Jukebox
       const peak = Math.min(1, v * 1.3);
-      const settle = AB.drop + 1.4;
-      if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.drop + 0.2, settle));
+      const settle = AB.reveal + 1.4;
+      if (t < settle) return peak + (v - peak) * easeIO(seg(t, AB.reveal + 0.2, settle));
       return v + (bv - v) * easeIO(seg(t, settle, T.out));
     }
     function playFromCue() {
